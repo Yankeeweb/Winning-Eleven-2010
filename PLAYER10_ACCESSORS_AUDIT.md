@@ -141,11 +141,43 @@ El setter también modifica el byte 212. La separación exacta de los bits resta
 |---:|---:|---|---|
 | 216–217 | 2 bytes | Nationality | Confirmado como palabra de 16 bits codificada |
 
-## 9. Confirmación del artefacto .player10
+## 9. Importación y exportación .player10: rutinas verificadas
 
-`Dummy.player10` tiene exactamente 220 bytes. Empieza con un ID nulo y el nombre japonés de prueba `ダミー` en +4; su bloque de datos empieza en +112. El ejecutable del editor incluye acciones explícitas de importación/exportación `.player10`, y `Readme.txt` también declara esa función.
+Se inspeccionaron los cuerpos IL de estos handlers de la clase `PROEVOEditeur2010.Editeur` dentro de `PRO EVO Editing Studio 2010.exe`:
 
-Esto respalda la relación estructural entre el archivo de muestra y el registro de jugador. Sigue pendiente demostrar desde el código de importación/exportación que el editor copia los 220 bytes sin transformar.
+- `ImportPlayerFromplayer10FileToolStripMenuItem1_Click` (MethodDef row 8917).
+- `ExportPlayerplayer10ToolStripMenuItem_Click` (MethodDef row 8920).
+
+### Exportación
+
+La rutina de exportación:
+
+1. Crea un arreglo `System.Byte[220]` para el registro que va a exportar.
+2. Calcula el desplazamiento del registro en el arreglo plano `Players_Data` como `220 * índice`.
+3. Ejecuta `System.Buffer.BlockCopy` con longitud 220, copiando el registro completo al arreglo nuevo.
+4. Escribe el arreglo mediante `FileSystemProxy.WriteAllBytes`.
+
+**Confirmado:** la exportación genera un archivo de 220 bytes que contiene el registro completo, incluidos los cuatro bytes de ID.
+
+### Importación
+
+La rutina de importación:
+
+1. Lee el archivo seleccionado mediante `System.IO.File.ReadAllBytes`.
+2. Usa `System.Buffer.BlockCopy` con origen en el offset 4 del archivo y longitud 216.
+3. Calcula el destino en `Players_Data` como `4 + (220 * índice)`.
+
+Por tanto, el importador copia los bytes del archivo `+4..+219` al registro de destino `+4..+219`. **No copia los cuatro bytes iniciales del archivo importado**: conserva el ID que ya tenía el jugador de destino.
+
+La llamada de copia requiere que el archivo de entrada tenga al menos 220 bytes. No se ha demostrado todavía una comprobación previa de tamaño exacto; cualquier byte posterior al 219 no participa en esta copia.
+
+### Consecuencia
+
+El formato exportado es un registro completo de 220 bytes, pero la importación es deliberadamente asimétrica: reemplaza nombre japonés, nombre latino, nombre de camiseta y datos +112..+219, mientras conserva el ID del registro de destino.
+
+Esto demuestra la serialización práctica del archivo `.player10` para el editor. No demuestra que todos los programas externos deban interpretar el ID importado del mismo modo.
+
+`Dummy.player10` tiene exactamente 220 bytes. Empieza con un ID nulo y el nombre japonés de prueba `ダミー` en +4; su bloque de datos empieza en +112.
 
 ## 10. Precauciones y tareas siguientes
 

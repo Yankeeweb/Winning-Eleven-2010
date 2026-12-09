@@ -6,7 +6,8 @@
 - **Identificado:** su disposición inicial coincide con el comienzo del registro de jugador de 220 bytes reconstruido en `BLJM60224EEDIT.BIN`.
 - **Confirmado en la base Aoki:** el CSV derivado del BIN conserva los campos de identidad y el bloque binario de jugador usando esos mismos offsets.
 - **Identificado en el ejecutable:** PRO-EVO Editing Studio 2010 contiene recursos/acciones de interfaz separados para importar y exportar archivos `.player10`.
-- **Pendiente:** demostrar desde el código de importación/exportación que el formato se copia directamente, byte por byte, desde/hacia el registro del BIN.
+- **Confirmado en el código de exportación:** se copian exactamente 220 bytes desde `Players_Data` a un archivo `.player10`.
+- **Confirmado en el código de importación:** se copian 216 bytes desde el offset 4 del archivo al offset `4 + 220 * índice` del registro destino; los cuatro bytes del ID del destino se conservan.
 
 ## Evidencia inspeccionada
 

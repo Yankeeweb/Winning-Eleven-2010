@@ -27,7 +27,6 @@ def main():
     if not source.exists():
         print(f"No encuentro {SOURCE_NAME} junto al script.")
         print("Descargalo desde el repositorio y dejalo en esta misma carpeta.")
-        input("Presiona Enter para salir...")
         return
 
     original = source.read_bytes()
@@ -88,12 +87,10 @@ def main():
     print(f"SHA-256 original: {sha256(original)}")
     print(f"SHA-256 traducido: {sha256(result)}")
     print(f"Archivo creado: {output}")
-    input("Presiona Enter para cerrar...")
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
         print(f"ERROR: {exc}")
-        input("Presiona Enter para cerrar...")
         sys.exit(1)

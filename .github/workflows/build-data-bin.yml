@@ -1,0 +1,24 @@
+name: Build translated DATA BIN
+on:
+  push:
+    branches:
+      - data-bin-traducido-20261209
+    paths:
+      - '.github/workflows/build-data-bin.yml'
+      - 'tools/traducir_DATA_BIN.py'
+      - 'DATA_166Duplicado.BIN'
+  workflow_dispatch:
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Translate player names
+        run: python3 tools/traducir_DATA_BIN.py
+      - name: Upload translated BIN
+        uses: actions/upload-artifact@v4
+        with:
+          name: DATA-TRADUCIDO
+          path: DATA_TRADUCIDO.BIN
+          if-no-files-found: error
+          retention-days: 30

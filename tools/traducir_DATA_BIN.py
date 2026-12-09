@@ -22,12 +22,11 @@ def sha256(data):
 
 def main():
     folder = Path(__file__).resolve().parent
-    source = folder / SOURCE_NAME
+    repo_root = folder.parent
+    source = repo_root / SOURCE_NAME
 
     if not source.exists():
-        print(f"No encuentro {SOURCE_NAME} junto al script.")
-        print("Descargalo desde el repositorio y dejalo en esta misma carpeta.")
-        return
+        raise FileNotFoundError(f"No encuentro {SOURCE_NAME} en la raiz del repositorio: {source}")
 
     original = source.read_bytes()
     if len(original) != EXPECTED_SIZE:
@@ -76,7 +75,7 @@ def main():
             if rel % RECORD_SIZE < NAME_JP_OFFSET or rel % RECORD_SIZE >= NAME_JP_OFFSET + NAME_SIZE:
                 raise RuntimeError(f"Cambio fuera del campo de nombre en 0x{i:X}")
 
-    output = folder / OUTPUT_NAME
+    output = repo_root / OUTPUT_NAME
     output.write_bytes(result)
 
     print("Traduccion terminada.")

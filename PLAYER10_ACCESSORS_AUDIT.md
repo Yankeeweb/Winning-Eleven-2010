@@ -1,0 +1,160 @@
+# Auditoría de getters y setters de Player10 — Winning Eleven 2010 PS3
+
+## Alcance y método
+
+Auditoría de solo lectura de la biblioteca .NET `PES2010Lib.dll`, centrada en la clase `PES2010Lib.Player10`. Se inspeccionaron la tabla de metadatos .NET y los cuerpos IL de los métodos de acceso. La referencia de datos sigue siendo el registro de 220 bytes del BIN Aoki.
+
+Fuentes y huellas observadas:
+
+| Archivo | Tamaño | SHA/blob Git |
+|---|---:|---|
+| `PES2010Lib.dll` | 112.128 bytes | `20384736312a64e2c88cfdc4bd614d754549c48f` |
+| `BLJM60224EEDIT.BIN` | 5.632.584 bytes | `60514e384d59b3bbce003cd0fba1cf61e6aaa274` |
+| `Dummy.player10` | 220 bytes | `d88c27887e2e1c8a8df6605d211975fd04503361` |
+| `Players_AOKI.csv` | 3.945.324 bytes | `fe468987326d971eb4ca185fd08135aaa3a6d4df` |
+
+La clase `Player10` contiene un campo `playerData` (Field token `0x04000009`). Los getters examinados acceden a ese arreglo mediante índices constantes. La presencia de un acceso directo demuestra el offset leído, pero no implica que el valor de salida sea siempre idéntico al byte: varios métodos aplican conversiones, comprobaciones o máscaras.
+
+## 1. Estadísticas principales: offsets confirmados por IL
+
+Los 26 getters de estadísticas leen un byte de `playerData` mediante `ldelem.u1`. Los índices constantes corresponden exactamente a la secuencia siguiente:
+
+| Offset | Getter de Player10 |
+|---:|---|
+| 118 | Attack |
+| 119 | Defence |
+| 120 | BodyBalance |
+| 121 | Stamina |
+| 122 | TopSpeed |
+| 123 | Acceleration |
+| 124 | Response |
+| 125 | Agility |
+| 126 | DribbleAcc |
+| 127 | DribbleSpeed |
+| 128 | ShortPassAcc |
+| 129 | ShortPassSpeed |
+| 130 | LongPassAcc |
+| 131 | LongPassSpeed |
+| 132 | ShootAcc |
+| 133 | ShootPower |
+| 134 | ShootTechnique |
+| 135 | FKAcc |
+| 136 | Swerve |
+| 137 | Header |
+| 138 | Jump |
+| 139 | TeamWork |
+| 140 | Technique |
+| 141 | Aggression |
+| 142 | Mentality |
+| 143 | GKSkill |
+
+**Estado: confirmado el índice de lectura de cada estadística.** Los setters correspondientes también operan sobre el arreglo de bytes; no debe asumirse todavía que todos aceptan cualquier valor sin validación. Los cuerpos IL contienen lógica adicional y el CSV conserva deliberadamente los valores originales como bytes crudos.
+
+## 2. Campos de identidad y control anteriores a las estadísticas
+
+| Offset | Método / campo | Hallazgo IL | Estado |
+|---:|---|---|---|
+| 112–113 | CallName | El getter usa el bloque desde el índice 112 y una rutina auxiliar. | Identificado |
+| 114 | Spacing | Getter y setter acceden a `playerData[114]`. | Confirmado offset |
+| 115 | ActiveCallname | Getter y setter acceden a `playerData[115]`; hay conversión lógica. | Confirmado offset |
+| 116 | StrongerFoot | Accede a `playerData[116]` y aplica operaciones de módulo/comparación. | Confirmado como campo codificado |
+| 117 | Registered | Accede a `playerData[117]` y divide el valor para mapearlo a estados. | Confirmado como campo codificado |
+
+No se debe tratar StrongerFoot ni Registered como valores escalares simples hasta completar el mapa de sus subcampos.
+
+## 3. Lesión, reputación y crecimiento
+
+| Offset | Propiedad | Hallazgo IL | Estado |
+|---:|---|---|---|
+| 144 | Injury | El getter lee el byte 144 y lo divide por 64 antes de mapear el resultado. Esto sitúa el estado de lesión en la parte alta del byte. | Codificación parcial confirmada |
+| 149 | Reputation | El getter lee el byte 149 y utiliza operaciones de módulo con 128, 64, 32 y 16. Es un byte con subcampos, no un entero simple. | Campo empaquetado confirmado; subcampos pendientes |
+| 150 | GrowthType | Getter y setter acceden directamente a `playerData[150]`. | Confirmado offset |
+
+El resto de los bytes 145–148 y 151–159 no queda explicado por esta inspección. No asignarles funciones por proximidad.
+
+## 4. Altura, peso y edad
+
+| Offset | Propiedad | Hallazgo IL |
+|---:|---|---|
+| 160 | Height | Acceso al byte 160; el getter/setter incluyen comprobaciones de rango. |
+| 161 | Weight | Acceso al byte 161; el getter/setter incluyen comprobaciones de rango. |
+| 218 | Age | Acceso al byte 218; el setter limita el valor. |
+
+Los offsets quedan confirmados como puntos de acceso del modelo. Los rangos y transformaciones exactos deben documentarse por separado antes de construir un escritor binario.
+
+## 5. Rostro y cabello: campos de dos bytes
+
+Los métodos `get_HairSlot` y `set_HairSlot` trabajan desde el offset 164. Los métodos `get_FaceSlot` y `set_FaceSlot` trabajan desde el offset 166.
+
+La evidencia IL identifica:
+
+- `BitConverter.ToUInt16(byte[], int)` para leer los valores.
+- `BitConverter.GetBytes(...)` y `Buffer.BlockCopy(...)` en las rutinas de escritura.
+
+Por lo tanto:
+
+| Offset | Tamaño | Propiedad | Estado |
+|---:|---:|---|---|
+| 164–165 | 2 bytes | HairSlot | Confirmado como palabra de 16 bits |
+| 166–167 | 2 bytes | FaceSlot | Confirmado como palabra de 16 bits |
+
+En el entorno x86/.NET del editor, `BitConverter` interpreta estos valores en little-endian. La interpretación de los bits internos y los rangos válidos de IDs todavía debe contrastarse con los recursos de modelos.
+
+## 6. Flags de apariencia y modo facial
+
+La inspección encontró los siguientes métodos de `Player10`:
+
+- `get_Activation` / `set_Activation`: acceden a `playerData[163]` y llaman a rutinas auxiliares.
+- `get_ActivationDefault` / `set_ActivationDefault`: acceden a `playerData[215]` y llaman a rutinas auxiliares.
+- `get_FaceMode` / `set_FaceMode`: consultan y modifican combinaciones de bits que involucran los bytes 163 y 215.
+- `get_HasLinkedHair` y `get_HasLinkedFace`: consultan ambos bytes y evalúan múltiples máscaras.
+- Los setters `set_HasLinkedHair` y `set_HasLinkedFace` actualizan campos internos del objeto (`HasLinkedHair2` y `HasLinkedFace2`); no escriben directamente un byte de `playerData`.
+
+Esto corrige la idea de que toda la apariencia estaría contenida en un único byte 163: hay al menos dos bytes implicados en los estados de activación/vinculación y modo facial, 163 y 215.
+
+| Offset | Campo | Estado |
+|---:|---|---|
+| 163 | Activation / flags de apariencia | Confirmado como entrada del getter/setter |
+| 215 | ActivationDefault / flags adicionales | Confirmado como entrada del getter/setter |
+
+No se han identificado getters o setters llamados Beard, Mustache, Moustache o FacialHair en la clase Player10. Esto **no demuestra** que barba y bigote no existan en el juego: podrían estar incluidos en el modelo facial, en FaceMode o en datos de recursos externos.
+
+## 7. Color de piel
+
+`get_SkinColor` lee `playerData[212]`, divide el byte por 32 y resta 1 al resultado. Por tanto, el getter deriva el color de piel de la parte alta del byte 212; no utiliza el byte completo como un ID simple.
+
+El setter también modifica el byte 212. La separación exacta de los bits restantes queda pendiente de contrastar con registros y modelos.
+
+## 8. Nacionalidad
+
+`get_Nationality` y `set_Nationality` usan `BitConverter.ToUInt16` y rutinas auxiliares desde el offset 216. El campo ocupa los bytes 216–217 y contiene subcampos/flags; no debe interpretarse como un byte independiente.
+
+| Offset | Tamaño | Propiedad | Estado |
+|---:|---:|---|---|
+| 216–217 | 2 bytes | Nationality | Confirmado como palabra de 16 bits codificada |
+
+## 9. Confirmación del artefacto .player10
+
+`Dummy.player10` tiene exactamente 220 bytes. Empieza con un ID nulo y el nombre japonés de prueba `ダミー` en +4; su bloque de datos empieza en +112. El ejecutable del editor incluye acciones explícitas de importación/exportación `.player10`, y `Readme.txt` también declara esa función.
+
+Esto respalda la relación estructural entre el archivo de muestra y el registro de jugador. Sigue pendiente demostrar desde el código de importación/exportación que el editor copia los 220 bytes sin transformar.
+
+## 10. Precauciones y tareas siguientes
+
+1. No utilizar el CRC32 del script anterior: esta auditoría no ha demostrado checksum, offset ni alcance.
+2. No escribir 46 bytes en +96: el nombre de camiseta ocupa 16 bytes.
+3. No interpretar como escalares simples StrongerFoot, Registered, Injury, Reputation, HairSlot, FaceSlot, SkinColor o Nationality.
+4. Decodificar los masks de FaceMode, Activation y ActivationDefault en 163/215.
+5. Recuperar los rangos admitidos y las transformaciones de cada setter antes de implementar escritura.
+6. Inspeccionar la rutina del ejecutable que importa/exporta `.player10` para probar si el archivo es una copia byte a byte del registro.
+
+## Fuentes del repositorio
+
+- [PES2010Lib.dll](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/PES2010Lib.dll)
+- [BLJM60224EEDIT.BIN](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/BLJM60224EEDIT.BIN)
+- [Dummy.player10](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/Dummy.player10)
+- [Players_AOKI.csv](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/Players_AOKI.csv)
+- [PLAYER10_RECORD_FORMAT.md](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/PLAYER10_RECORD_FORMAT.md)
+- [AOKI_PLAYERS_DATABASE.md](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/AOKI_PLAYERS_DATABASE.md)
+
+**Modo de trabajo:** solo lectura sobre los BIN originales. Este documento registra el análisis de la DLL; no modifica archivos del juego.

@@ -57,16 +57,22 @@ Los offsets son relativos al comienzo del registro de 220 bytes:
 
 ## Consecuencia para la ingeniería inversa
 
-`Dummy.player10` proporciona un segundo artefacto de referencia, independiente del registro extraído del BIN. El ejecutable confirma que ese formato participa en flujos de importación y exportación del editor. Ambos hallazgos permiten enfocar la siguiente etapa en las rutinas concretas de lectura/escritura.
+La inspección de los handlers de importación/exportación del ejecutable confirmó la serialización práctica:
+
+- Exportación: crea un arreglo de 220 bytes y copia 220 bytes desde `Players_Data`, en el desplazamiento `220 * índice`. Después escribe ese arreglo como archivo.
+- Importación: lee el archivo y copia 216 bytes desde el offset 4 hacia `Players_Data`, en el desplazamiento `4 + 220 * índice`.
+
+Por tanto, la exportación incluye el ID, pero la importación ignora los primeros cuatro bytes del archivo y conserva el ID del jugador de destino. El resto del registro, desde +4 hasta +219, sí se reemplaza.
+
+La copia de importación requiere que el archivo tenga al menos 220 bytes. No se ha confirmado una comprobación previa de tamaño exacto ni el tratamiento de bytes adicionales.
 
 No se deduce de estos hallazgos ningún checksum ni algoritmo CRC. Tampoco se asigna significado a los bytes de apariencia o estadísticas únicamente por observar sus valores.
 
-## Próxima comprobación pendiente
+## Comprobaciones que siguen pendientes
 
-Inspeccionar las rutinas del editor que leen y escriben archivos `.player10` y confirmar si:
-1. cargan exactamente 220 bytes;
-2. interpretan el ID y los tres campos de nombre en los offsets indicados;
-3. copian o transforman el bloque +112..+219;
-4. validan algún encabezado, checksum o dato externo.
+1. Confirmar si el importador valida previamente la longitud del archivo o deja que `Buffer.BlockCopy` produzca el error.
+2. Comprobar cómo el handler determina el índice del jugador de destino en cada modo de importación.
+3. Validar las transformaciones de getters/setters de la DLL contra una fuente de estadísticas conocida de la misma edición PS3.
+4. Determinar si existe checksum en el BIN de PS3; no se ha identificado ninguno en esta auditoría.
 
-Hasta completar esa inspección, la equivalencia entre `.player10` y el registro bruto del BIN queda como **identificada con evidencia estructural fuerte**, no como una equivalencia de serialización demostrada por código.
+La equivalencia del archivo exportado con el registro de 220 bytes está **confirmada por el código de exportación**. La importación tiene la excepción documentada de conservar el ID del registro de destino.

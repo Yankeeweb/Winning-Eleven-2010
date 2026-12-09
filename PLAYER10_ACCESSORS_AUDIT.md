@@ -48,7 +48,15 @@ Los 26 getters de estadísticas leen un byte de `playerData` mediante `ldelem.u1
 | 142 | Mentality |
 | 143 | GKSkill |
 
-**Estado: confirmado el índice de lectura de cada estadística.** Los setters correspondientes también operan sobre el arreglo de bytes; no debe asumirse todavía que todos aceptan cualquier valor sin validación. Los cuerpos IL contienen lógica adicional y el CSV conserva deliberadamente los valores originales como bytes crudos.
+**Estado: confirmado el índice de lectura de cada estadística.** Además, la inspección de los 26 getters y setters encontró la misma regla condicional en todos:
+
+- Getter: lee el byte. Si el valor almacenado es mayor que 99, devuelve el valor menos 128; si no, devuelve el byte sin esa resta.
+- Setter: comprueba el byte que ya estaba almacenado en esa posición. Si era mayor que 99, suma 128 al nuevo valor antes de escribirlo; si no, escribe el nuevo valor directamente.
+- Los setters terminan escribiendo un byte en el índice correspondiente.
+
+Esto demuestra una representación condicional en la DLL de PC. **No debemos aplicar automáticamente esa transformación a los bytes del BIN Aoki de PS3.** Por ejemplo, la fila ABE de `Players_AOKI.csv` contiene valores crudos como 126, 145 y 153; aplicar la regla del getter de PC a 126 daría -2. Esa diferencia exige una validación cruzada con una fuente de estadísticas conocida del mismo jugador y de la misma edición antes de afirmar que la codificación es idéntica.
+
+Los cuerpos IL contienen lógica adicional y el CSV conserva deliberadamente los valores originales como bytes crudos.
 
 ## 2. Campos de identidad y control anteriores a las estadísticas
 

@@ -28,16 +28,16 @@ Resultados para 6.678 jugadores:
 
 Cada uno de los 1.002 registros con índice distinto de 1 utiliza un índice único: no se encontraron índices no-1 repetidos entre esos registros.
 
-La correlación con `Faces.txt` es por índice de lista empezando en cero. Ejemplos:
+La correlación observada con `Faces.txt` es **1-based**: el valor `slot >> 5` coincide directamente con el número de línea del archivo contado desde 1. No se debe sumar ni restar 1. Ejemplos:
 
 | Jugador | FaceSlot crudo | Índice (`>> 5`) | Entrada de `Faces.txt` |
 |---|---:|---:|---|
-| ABE | `4A20` | 593 | Alex Santos |
-| SATO | `4D60` | 619 | Suzuki Tagayuki |
-| NAKAZAWA | `4CA0` | 613 | NARAZAKI |
-| NAKAMURA | `4C40` | 610 | Hidetoshi Nakata |
+| ABE | `4A20` | 593 | ABE (línea 593) |
+| SATO | `4D60` | 619 | Sato (línea 619) |
+| NAKAZAWA | `4CA0` | 613 | NAKAZAWA (línea 613) |
+| NAKAMURA | `4C40` | 610 | NAKAMURA (línea 610) |
 
-La lista se indexa desde cero: el índice 593 corresponde a la línea 594 de un archivo de texto contado desde 1.
+**Corrección de la versión anterior:** la afirmación de indexación desde cero era incorrecta. La comprobación directa de `Faces.txt` confirma que `slot >> 5 = 593` apunta a la línea 593 (`ABE`), no a la línea 594 (`Alex Santos`).
 
 **Límite:** la coincidencia de índice no demuestra que el modelo visible del jugador sea la persona escrita en esa línea. Solo demuestra la correspondencia numérica con la tabla de nombres.
 

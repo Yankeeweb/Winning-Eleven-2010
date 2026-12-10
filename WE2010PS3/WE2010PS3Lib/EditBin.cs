@@ -23,6 +23,8 @@ namespace WE2010PS3Lib
             StoredCrc32 = PlayerRecord.ReadUInt32BE(bytes, 8);
         }
 
+        public bool HasValidStoredSize { get { return StoredSize == (uint)(FileLength - 32); } }
+
         public uint CalculateCrc32()
         {
             byte[] copy = (byte[])bytes.Clone();

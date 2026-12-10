@@ -168,3 +168,14 @@ La convención comprobada para FaceSlot es **1-based**: `slot >> 5` coincide dir
 Se corrigieron `PLAYER10_SLOT_DISTRIBUTION_AOKI.md` y `PLAYER10_APPEARANCE_MODE_AUDIT.md` para fijar la convención y evitar extenderla indebidamente a HairSlot. No se modificaron BIN, CSV ni `Faces.txt`.
 
 Fuentes: `Faces.txt`, `PLAYER10_SLOT_DISTRIBUTION_AOKI.md`, `PLAYER10_APPEARANCE_MODE_AUDIT.md`.
+
+
+## 2026-12-10 — validación integral de IDPlayers_AOKI.ini
+
+Se verificó el archivo existente `IDPlayers_AOKI.ini` contra las 6.678 filas de `Players_AOKI.csv`, comparando cada par `player_id=name_latin` en el orden de los registros.
+
+Resultado: **6.678/6.678 coincidencias exactas**, cero IDs faltantes, cero entradas sobrantes y cero IDs duplicados. Primer par: `72=ABE`. Último par: `105893=NOIMEIT`.
+
+La tabla Aoki ya está construida desde el BIN Aoki; no necesita derivarse de la tabla antigua. Desde esta fecha, para toda operación de WE2010/Aoki se debe utilizar exclusivamente `IDPlayers_AOKI.ini` (o el CSV maestro `Players_AOKI.csv` para consultas con más campos). `IDPlayers.ini` queda preservado como referencia histórica de otra versión y no debe utilizarse para resolver nombres Aoki.
+
+No se modificaron BIN, CSV ni registros del juego. Esta actualización solo documenta la verificación de la tabla de nombres.

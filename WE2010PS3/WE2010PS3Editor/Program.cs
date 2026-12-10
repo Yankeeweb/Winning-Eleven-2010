@@ -1,7 +1,5 @@
 using System;
 using System.Globalization;
-using System.IO;
-using System.Text;
 using WE2010PS3Lib;
 
 namespace WE2010PS3Editor
@@ -20,6 +18,7 @@ namespace WE2010PS3Editor
                 EditBin bin = new EditBin(args[1]);
                 Console.WriteLine("Tamaño: " + bin.FileLength);
                 Console.WriteLine("Tamaño cabecera: 0x" + bin.StoredSize.ToString("X8"));
+                Console.WriteLine("Tamaño válido (archivo - 32): " + bin.HasValidStoredSize);
                 Console.WriteLine("CRC guardado: 0x" + bin.StoredCrc32.ToString("X8"));
                 Console.WriteLine("CRC calculado: 0x" + bin.CalculateCrc32().ToString("X8"));
                 Console.WriteLine("CRC válido: " + bin.HasValidCrc32);

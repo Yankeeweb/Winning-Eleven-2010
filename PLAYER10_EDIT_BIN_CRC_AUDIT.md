@@ -129,3 +129,20 @@ La simulación no creó ni sobrescribió ningún archivo. El CRC `BAFEC07A` es e
 - Prueba de aceptación del BIN traducido dentro del juego: **pendiente**.
 
 No se modificaron archivos del juego.
+
+
+## 8. Comparación binaria ampliada: Aoki vs DATA_166Duplicado
+
+Se realizó una comparación byte a byte independiente entre `BLJM60224EEDIT.BIN` y `DATA_166Duplicado.BIN` del repositorio.
+
+- Ambos archivos miden 5.632.584 bytes.
+- Los 6.678 registros Player10 (`0xFC–0x166BE3`) son idénticos byte a byte.
+- No hay diferencias en los IDs de la tabla ni en ningún otro byte de esos 220-byte records.
+- Se encontraron 742 bytes distintos en todo el archivo: 4 bytes del CRC de cabecera, 166 bytes en referencias de jugadores de planteles y 572 bytes en un campo de dos bytes del catálogo de equipos.
+- Las 166 referencias modificadas pasan de `00 01 xx xx` en Aoki a `00 00 xx xx` en DATA; las 1.058 referencias de DATA coinciden con `WE2010_rosters_con_numero.csv`.
+- Las otras 572 diferencias son 286 ocurrencias de `F5 80` → `FE 00`, alineadas con el paso de 1.896 bytes del catálogo, en el offset relativo `+0x764` desde el ancla de nombre `0x1F9AC2`. El significado de ese campo sigue pendiente.
+- Los últimos 4.200 bytes son idénticos.
+
+El informe completo, con offsets, ejemplos, hashes y limitaciones, está en [BIN_VARIANT_COMPARISON_AOKI_DATA.md](BIN_VARIANT_COMPARISON_AOKI_DATA.md).
+
+**Importante:** esta comparación no modifica ni normaliza los BIN. Los dos archivos comparten la tabla de jugadores, pero no son idénticos en las referencias de plantel ni en el campo repetido del catálogo.

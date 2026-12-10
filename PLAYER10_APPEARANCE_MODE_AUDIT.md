@@ -380,3 +380,23 @@ En HairSlot, 215 índices base contienen jugadores con ambos estados de HasLinke
 En FaceSlot, los 22 registros HasLinkedFace=true se reparten entre 10 índices base; uno de esos índices también aparece en registros false y otros nueve aparecen solo en registros true. Esto descarta que HasLinkedFace sea simplemente una propiedad de un único índice fijo.
 
 **Resultado:** los flags se derivan de la codificación de modo en bytes 163/215, no de una comparación directa del HairSlot/FaceSlot ni de su base_index. Los cinco bits bajos tampoco representan directamente esos booleanos.
+
+
+## 14. Patrón adicional de slots iguales en los modos de apariencia
+
+Se compararon los valores completos de HairSlot y FaceSlot en cada registro:
+
+| FaceMode | Registros | HairSlot = FaceSlot | Slots diferentes |
+|---|---:|---:|---:|
+| Default | 6.335 | 1.058 | 5.277 |
+| Special | 22 | 9 | 13 |
+| Build | 149 | 0 | 149 |
+| Scan | 172 | 57 | 115 |
+
+En los 22 registros Special se observa una partición concreta:
+- 9 tienen HairSlot y FaceSlot idénticos; en esos casos ambos slots también comparten el mismo base_index y low5=0.
+- 13 tienen FaceSlot entre `0x0020` y `0x003F` (base_index 1, low5 variable) y HairSlot distinto.
+
+Este patrón merece seguimiento porque podría reflejar dos formas de representar el rostro en registros Special: reutilizar el mismo slot de cabello/rostro o usar el bloque de FaceSlot con base 1 y una variante low5. Sin embargo, **no se asigna todavía un significado a base 1 ni a esos valores low5**. La igualdad de slots también aparece en Default y Scan, por lo que no es exclusiva de Special. En los 149 registros Build no hay ningún caso de igualdad.
+
+Siguiente prueba: inspeccionar las rutinas del editor que procesan `HairSlot` y `FaceSlot` para ver si tratan de forma especial los valores `0x0020–0x003F`, si extraen low5 o si solo presentan el ushort completo como un valor de selección.

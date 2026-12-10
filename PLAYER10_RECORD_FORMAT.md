@@ -77,3 +77,17 @@ No se deduce de estos hallazgos ningún checksum ni algoritmo CRC. Tampoco se as
 4. Determinar si existe checksum en el BIN de PS3; no se ha identificado ninguno en esta auditoría.
 
 La equivalencia del archivo exportado con el registro de 220 bytes está **confirmada por el código de exportación**. La importación tiene la excepción documentada de conservar el ID del registro de destino.
+
+
+## Auditorías ampliadas del bloque +112..+219
+
+La reconstrucción detallada de subcampos de Player10 está separada por tema para distinguir los offsets identificados de los que siguen siendo opacos:
+
+- [Atributos secundarios, posiciones y habilidades](PLAYER10_SECONDARY_ATTRIBUTES_SKILLS_AUDIT.md)
+- [Distribución empírica de los 6.678 registros Aoki](PLAYER10_AOKI_SECONDARY_FIELDS_DISTRIBUTION.md)
+- [Apariencia, accesorios y equipamiento](PLAYER10_APPEARANCE_ACCESSORIES_AUDIT.md)
+- [Modos de apariencia y FaceMode](PLAYER10_APPEARANCE_MODE_AUDIT.md)
+- [Bytes opacos](PLAYER10_UNMAPPED_BYTES_AUDIT.md)
+- [Consistencia de getters/setters](PLAYER10_GETTER_SETTER_CONSISTENCY_AUDIT.md)
+
+El mapa de 220 bytes permanece como estructura base; las interpretaciones de campos se deben consultar en estas auditorías especializadas y no extrapolar a bytes todavía desconocidos.

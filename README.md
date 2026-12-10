@@ -17,3 +17,5 @@ PS3 Editing
 - [Atributos secundarios, posiciones y habilidades (offsets 116–159)](PLAYER10_SECONDARY_ATTRIBUTES_SKILLS_AUDIT.md)
 - [Auditoría de modos de apariencia](PLAYER10_APPEARANCE_MODE_AUDIT.md)
 - [Reconstrucción de FaceMode](PLAYER10_FACEMODE_RECONSTRUCTION.md)
+
+- [Apariencia, accesorios y equipamiento (offsets 161–213)](PLAYER10_APPEARANCE_ACCESSORIES_AUDIT.md)

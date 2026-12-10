@@ -349,3 +349,34 @@ La siguiente prueba útil es agrupar registros por `base_index = slot >> 5` y co
 4. Casos conocidos con apariencia especial/escaneada/build.
 
 No se debe cambiar ni normalizar `low5` al editar slots hasta conocer su función.
+
+
+## 12. Distribución conjunta de FaceMode y flags derivados
+
+El cruce de los 6.678 registros produce esta tabla:
+
+| FaceMode | HasLinkedFace=true | HasLinkedFace=false | HasLinkedHair=true | HasLinkedHair=false |
+|---|---:|---:|---:|---:|
+| Default | 0 | 6.335 | 3.873 | 2.462 |
+| Special | 22 | 0 | 4 | 18 |
+| Build | 0 | 149 | 149 | 0 |
+| Scan | 0 | 172 | 0 | 172 |
+
+En esta base, los 22 registros Special tienen HasLinkedFace=true, aunque solo 4 tienen HasLinkedHair=true. Los 172 registros Scan tienen ambos flags false. Los 149 registros Build tienen HasLinkedHair=true y HasLinkedFace=false. Default contiene ambos estados de HasLinkedHair, pero ninguno de HasLinkedFace=true.
+
+Esto confirma que los dos flags no son equivalentes. También explica las condiciones del setter: en los registros Special existentes, F || H siempre resulta true porque F es true; en los registros Scan existentes, F || !H también resulta true porque ambos flags son false. Son propiedades de los registros actuales, no reglas universales para cualquier transición futura.
+
+## 13. Cruce por base_index de los slots
+
+Se agruparon los registros por base_index = slot >> 5 y se comprobó si un mismo índice aparece con ambos resultados del getter correspondiente.
+
+| Slot | Bases distintas | Bases con registros true y false | Solo true | Solo false |
+|---|---:|---:|---:|---:|
+| HairSlot / HasLinkedHair | 1.093 | 215 | 42 | 836 |
+| FaceSlot / HasLinkedFace | 1.003 | 1 | 9 | 993 |
+
+En HairSlot, 215 índices base contienen jugadores con ambos estados de HasLinkedHair. Por lo tanto, ni siquiera el índice base del recurso determina por sí solo el flag.
+
+En FaceSlot, los 22 registros HasLinkedFace=true se reparten entre 10 índices base; uno de esos índices también aparece en registros false y otros nueve aparecen solo en registros true. Esto descarta que HasLinkedFace sea simplemente una propiedad de un único índice fijo.
+
+**Resultado:** los flags se derivan de la codificación de modo en bytes 163/215, no de una comparación directa del HairSlot/FaceSlot ni de su base_index. Los cinco bits bajos tampoco representan directamente esos booleanos.

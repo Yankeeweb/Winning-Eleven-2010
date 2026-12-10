@@ -80,7 +80,9 @@ Los siguientes getters aplican `floor(byte / 32) + 1`. El resultado expuesto por
 | 201 | SkinTexture |
 | 212 | SkinColor |
 
-Los setters de estos campos conservan el resto del byte y sustituyen el componente de 32 unidades. La fórmula de lectura no debe confundirse con una conversión de color RGB: identifica un índice/código de la biblioteca, no el color visual final del modelo.
+Los setters de los campos de color enumerados conservan el resto del byte y sustituyen el componente de 32 unidades, **con una excepción crítica: `set_SkinColor`**. El getter `get_SkinColor` lee el offset 212, pero el setter escribe en el offset 208 después de leer el valor anterior desde 212. Por tanto, el setter no actualiza el byte que consulta el getter y sobrescribe un byte distinto. No utilizar `set_SkinColor` de esta DLL como referencia de escritura hasta validar si se trata de un error de la biblioteca o de una particularidad del formato.
+
+La fórmula de lectura no debe confundirse con una conversión de color RGB: identifica un índice/código de la biblioteca, no el color visual final del modelo.
 
 ### Offset 213: UniformSocks
 
@@ -129,3 +131,20 @@ El setter es considerablemente más largo: separa tres ramas principales mediant
 - `PLAYER10_RECORD_FORMAT.md` — registro PS3 de 220 bytes.
 - `PLAYER10_APPEARANCE_MODE_AUDIT.md` — offsets 163 y 215.
 - `Players_AOKI.csv` — registros Aoki para futuras pruebas de distribución.
+
+
+## 7. Error de offset en set_SkinColor
+
+La inspección completa del método IL revela una discrepancia:
+
+| Operación | Offset |
+|---|---:|
+| `get_SkinColor` lee | 212 |
+| `set_SkinColor` lee el valor anterior | 212 |
+| `set_SkinColor` escribe el resultado | **208** |
+
+La instrucción de destino del setter es `ldc.i4 208`, seguida por el cálculo que utiliza el valor leído desde 212 y termina en `stelem.i1`. El getter continúa leyendo 212.
+
+**Conclusión:** el setter no es simétrico con el getter. Su uso puede modificar el byte 208, que no tiene una propiedad nombrada en la clase, y dejar intacto el valor que muestra `get_SkinColor`. El comportamiento se considera un defecto o desajuste de la DLL hasta que una prueba contra la aplicación original demuestre otra cosa.
+
+No corregir automáticamente el setter a 212 sin comparar la DLL y el formato PS3; para nuestra herramienta, el campo crudo 212 debe conservarse y cualquier escritura de SkinColor debe implementarse por separado y con validación.

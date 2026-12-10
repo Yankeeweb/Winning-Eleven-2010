@@ -25,3 +25,4 @@ PS3 Editing
 - [Cruce del selector Boot con Boots.ini](PLAYER10_BOOT_LABELS_CROSSCHECK.md): 25 etiquetas para un selector de 32 valores; equivalencias aún provisionales.
 - [Revisión técnica de la rama WE2010PS3](WE2010PS3_CODE_REVIEW.md): hallazgos, correcciones del mapper y límites de la primera herramienta C#.
 - [Catálogo de API de jugadores PES2008Lib](PES2008_PLAYER_API_CATALOG.md): 268 miembros documentados del modelo Player, con estadísticas, habilidades, apariencia, accesorios y movimiento; sin offsets confirmados.
+- [Revisión del traductor DATA BIN](DATA_BIN_TRANSLATOR_REVIEW.md): validación de cabecera, CRC original/salida y estado de GitHub Actions.

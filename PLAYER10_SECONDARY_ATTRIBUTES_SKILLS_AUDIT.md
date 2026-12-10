@@ -267,3 +267,15 @@ No se asigna significado a los componentes restantes de 156–157.
 - `PLAYER10_RECORD_FORMAT.md` — formato de registro de 220 bytes.
 - `Players_AOKI.csv` — datos crudos de los 6.678 registros.
 - `PES2010Lib.dll` — biblioteca inspeccionada.
+
+
+## 11. Empirical Aoki distribution and setter edge cases
+
+The distribution of the 6,678 Aoki records is documented in [PLAYER10_AOKI_SECONDARY_FIELDS_DISTRIBUTION.md](PLAYER10_AOKI_SECONDARY_FIELDS_DISTRIBUTION.md).
+
+Two setter asymmetries are important:
+
+- `FlipFlap` getter is true for byte 149 >= 64, but its setter subtracts only 64. In 830 Aoki records byte 149 is >=128, so a single `set_FlipFlap(false)` leaves the getter true.
+- `CR7` getter is true for byte 151 >= 64, but its setter subtracts only 64. In 1,188 Aoki records byte 151 is >=128, so a single `set_CR7(false)` leaves the getter true.
+
+`LongThrow` also has 13 Aoki records with byte 148 in 72–127; the false setter subtracts 128 and can underflow on those records.

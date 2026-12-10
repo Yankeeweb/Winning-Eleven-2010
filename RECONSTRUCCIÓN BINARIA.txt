@@ -1,0 +1,253 @@
+WINNING ELEVEN 2010 PS3
+RECONSTRUCCIÓN BINARIA DEL EDIT.BIN
+AUDITORÍA DE CABECERA, CRC32 Y BLOQUE FINAL
+
+==================================================
+
+1. RECONSTRUCCIÓN DE LA CABECERA
+
+CRC32 CONFIRMADO
+
+La cabecera ocupa exactamente 252 bytes (0xFC).
+El primer registro de jugador comienza inmediatamente después.
+
+MAPA DE LA CABECERA:
+
+Offset 0x00–03 | Tamaño: 4 bytes
+Contenido: 01 00 0F 01
+Estado: Identificador/versión, significado pendiente.
+
+Offset 0x04–07 | Tamaño: 4 bytes
+Contenido: Tamaño del archivo menos 32.
+Estado: Confirmado.
+
+Offset 0x08–0B | Tamaño: 4 bytes
+Contenido: CRC32 en big-endian.
+Estado: Confirmado.
+
+Offset 0x0C–0F | Tamaño: 4 bytes
+Contenido: Ceros.
+Estado: Observado.
+
+Offset 0x10–23 | Tamaño: 20 bytes
+Contenido: Metadatos/reservado.
+Estado: Sin identificar.
+
+Offset 0x24–2C | Tamaño: 9 bytes
+Contenido: Texto japonés ダミー.
+Estado: Confirmado.
+
+Offset 0x2D–51 | Tamaño: 37 bytes
+Contenido: Relleno.
+Estado: Observado.
+
+Offset 0x52–56 | Tamaño: 5 bytes
+Contenido: DUMMY.
+Estado: Confirmado.
+
+Offset 0x57–7F | Tamaño: 41 bytes
+Contenido: Relleno.
+Estado: Observado.
+
+Offset 0x80–84 | Tamaño: 5 bytes
+Contenido: DUMMY.
+Estado: Confirmado.
+
+Offset 0x85–FB | Tamaño: 119 bytes
+Contenido: Datos de control y campos desconocidos.
+Estado: Parcialmente identificado.
+
+Dos bytes merecen especial atención:
+
+- 0xBC: cambia entre los dos EDIT japoneses.
+- 0xED: también cambia entre las dos versiones.
+
+Todavía no sabemos qué representan. Deben conservarse intactos.
+
+==================================================
+
+2. CAMPO DE TAMAÑO DEL ARCHIVO
+
+Se comprobó la siguiente relación:
+
+BLJM60224EEDIT.BIN
+Tamaño real: 5.632.584 bytes
+Valor almacenado: 5.632.552 bytes.
+
+BLJM60176EEDIT.BIN
+Tamaño real: 5.259.784 bytes
+Valor almacenado: 5.259.752 bytes.
+
+La diferencia es exactamente 32 bytes.
+
+FÓRMULA:
+
+Tamaño almacenado = Tamaño real del archivo - 32
+
+Como nuestra traducción no modifica el tamaño, este campo debe permanecer igual.
+
+==================================================
+
+3. CRC32: ALGORITMO CONFIRMADO
+
+El campo 0x08–0B contiene un CRC32 estándar IEEE.
+
+Procedimiento:
+
+1. Se toma el archivo completo.
+2. Se reemplazan temporalmente los cuatro bytes de 0x08–0B por ceros.
+3. Se calcula CRC32 estándar (IEEE).
+4. El resultado se guarda en 0x08–0B en big-endian.
+
+COMPROBACIÓN CONTRA LOS ARCHIVOS ORIGINALES:
+
+BLJM60224EEDIT.BIN
+CRC almacenado: C4566C52
+CRC calculado:  C4566C52
+
+DATA_166Duplicado.BIN
+CRC almacenado: 7E0FE777
+CRC calculado:  7E0FE777
+
+BLJM60176EEDIT.BIN
+CRC almacenado: C4A7DA02
+CRC calculado:  C4A7DA02
+
+RESULTADO:
+Tres coincidencias exactas.
+
+La comprobación se realizó sobre los archivos completos, incluyendo las regiones posteriores a los jugadores.
+
+IMPORTANTE:
+
+El primer script de traducción modificaba los nombres, pero conservaba el CRC original.
+
+Esto probablemente explica por qué el juego rechazó aquella traducción.
+
+==================================================
+
+4. RECONSTRUCCIÓN DEL BLOQUE FINAL
+
+Se identificó una estructura repetitiva de 30 registros.
+
+BLOQUE FINAL DEL EDIT:
+
+Tamaño total: 4.200 bytes.
+Tamaño hexadecimal: 0x1068.
+Cantidad de registros: 30.
+Tamaño individual: 140 bytes (0x8C).
+
+Inicio: 0x55E1E0
+Final: 0x55F247
+
+ESTRUCTURA DE CADA REGISTRO:
+
+- 138 bytes en cero.
+- 2 bytes finales FF FF.
+
+Separación entre marcadores: 140 bytes.
+
+El último FF FF aparece exactamente en los dos últimos bytes del archivo.
+
+El patrón fue comprobado en:
+
+- BLJM60224EEDIT.BIN
+- DATA_166Duplicado.BIN
+- BLJM60176EEDIT.BIN
+
+Todavía no sabemos qué representan semánticamente estos 30 registros.
+
+Podrían ser espacios reservados o entradas vacías de una tabla.
+
+Por ahora deben conservarse sin modificaciones.
+
+==================================================
+
+5. CÓDIGO PARA RECALCULAR EL CRC32
+
+Este código debe incorporarse al traductor después de modificar los nombres y antes de escribir el archivo.
+
+------------------------------------------
+import zlib
+
+# Recalcular CRC32 del archivo completo
+# El campo CRC está en 0x08-0x0B
+
+resultado[0x08:0x0C] = b"\x00\x00\x00\x00"
+
+nuevo_crc = zlib.crc32(resultado) & 0xFFFFFFFF
+
+resultado[0x08:0x0C] = nuevo_crc.to_bytes(4, "big")
+
+# Verificar el CRC
+
+verificacion = bytearray(resultado)
+
+crc_guardado = int.from_bytes(
+    verificacion[0x08:0x0C], "big"
+)
+
+verificacion[0x08:0x0C] = b"\x00\x00\x00\x00"
+
+crc_calculado = zlib.crc32(verificacion) & 0xFFFFFFFF
+
+if crc_guardado != crc_calculado:
+    raise ValueError("Error: CRC32 incorrecto")
+------------------------------------------
+
+No debemos modificar:
+
+- El bloque final.
+- Los campos desconocidos de la cabecera.
+- El campo de tamaño del archivo.
+- Los datos de jugadores que no queremos alterar.
+
+==================================================
+
+6. ESTADO DE LA RECONSTRUCCIÓN
+
+CABECERA DE 252 BYTES:
+Reconstruida parcialmente.
+
+CAMPO DE TAMAÑO:
+Confirmado.
+
+CRC32:
+Confirmado.
+
+TEXTOS Y MARCADORES DE CABECERA:
+Identificados.
+
+CAMPOS DESCONOCIDOS DE CABECERA:
+Pendientes.
+
+BLOQUE FINAL:
+30 registros de 140 bytes.
+
+MARCADOR FINAL FF FF:
+Confirmado.
+
+SIGNIFICADO DE LOS 30 REGISTROS:
+Pendiente.
+
+==================================================
+
+7. PRÓXIMO OBJETIVO
+
+Preparar una segunda versión del traductor que:
+
+1. Conserve todos los bytes originales.
+2. Modifique únicamente los campos de nombres.
+3. Recalcule correctamente el CRC32.
+4. Verifique el CRC antes de guardar.
+5. Compruebe que el tamaño final sea idéntico al original.
+6. Compruebe que ningún byte ajeno a los nombres y al CRC haya cambiado.
+
+La validez del CRC no garantiza por sí sola que el juego acepte el archivo, pero ya tenemos identificada y corregida una condición real que el primer traductor incumplía.
+
+==================================================
+
+PROYECTO: WINNING ELEVEN 2010 PS3
+MODO DE INVESTIGACIÓN: SOLO LECTURA
+ARCHIVOS ORIGINALES: INTACTOS
+MODIFICACIONES: NINGUNA

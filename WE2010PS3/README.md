@@ -4,18 +4,23 @@ Herramientas de investigación y edición conservadora para archivos EDIT.BIN de
 
 ## Estado
 
-Primera base de desarrollo: lector binario de solo lectura, modelo de registro de jugador de 220 bytes y CLI para inspección/exportación CSV.
+Primera base de desarrollo: lector binario de solo lectura, modelo de registro de jugador de 220 bytes, CLI de inspección y mapeador experimental de registros en memoria.
 
 - Objetivo: .NET Framework 3.5 SP1 / C# compatible con compiladores antiguos.
 - Endianness del formato PS3: big-endian para los campos numéricos identificados.
-- No se escriben archivos EDIT.BIN en esta etapa.
+- La CLI solo inspecciona; no exporta CSV ni escribe archivos EDIT.BIN.
+- El mapeador devuelve un nuevo registro en memoria; no escribe el BIN ni integra todavía un lector de origen WE/PES 2008/2009.
 - Los campos desconocidos se conservan como bytes y no se interpretan.
 
 ## Estructura
 
-- `WE2010PS3Lib`: biblioteca de lectura.
+- `WE2010PS3Lib`: biblioteca de lectura y mapeo experimental.
 - `WE2010PS3Editor`: herramienta de línea de comandos.
 - `WE2010PS3Tests`: pruebas autocontenidas sin dependencias externas.
-- `docs`: especificación y límites conocidos.
+- `docs`: especificación, revisión y límites conocidos.
 
 Abrir `WE2010PS3.sln` con Visual Studio compatible con .NET Framework 3.5.
+
+## Estado de validación
+
+Las reglas de CRC, offsets y transformaciones de campos proceden de auditorías estáticas y pruebas sintéticas. No se ha ejecutado todavía una compilación ni una prueba con un EDIT.BIN real en esta rama. No habilitar escritura de archivos de juego.

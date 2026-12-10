@@ -111,7 +111,7 @@ El setter es considerablemente más largo: separa tres ramas principales mediant
 1. Weight y Untucked_shirt comparten el offset 161.
 2. Undershorts y UniformSleeves comparten el offset 172.
 3. Las banderas de pulseras y muñequeras usan bytes separados de sus códigos de color.
-4. SkinTexture y SkinColor devuelven índices 1–8; no son valores RGB.
+4. SkinTexture y SkinColor devuelven índices 1–8; no son valores RGB. El setter de SkinColor es inconsistente: lee 212 y escribe 208.
 5. Boot depende de los dos bytes 204–205 y requiere reconstrucción adicional.
 6. Los campos no listados en la tabla no deben recibir una función por analogía.
 7. La presencia de un getter/setter en la DLL demuestra la interfaz de esa biblioteca, no una validación visual en el motor PS3.

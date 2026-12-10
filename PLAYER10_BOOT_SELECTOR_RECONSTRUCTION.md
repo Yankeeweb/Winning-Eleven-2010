@@ -183,3 +183,11 @@ Los ejemplos muestran que el byte 205 no debe tratarse como un entero simple: el
 - `Players_AOKI.csv`
 - `PLAYER10_APPEARANCE_ACCESSORIES_AUDIT.md`
 - `PLAYER10_UNMAPPED_BYTES_AUDIT.md`
+
+## 9. Cruce posterior con Boots.ini
+
+El repositorio contiene `Boots.ini` con 25 etiquetas no vacías, desde `Unliked boot` hasta `Konami Boot DarkNavy`. El selector de la DLL admite 32 valores (0–31), y en los registros Aoki aparecen valores de hasta 31.
+
+El orden de `Boots.ini` permite una tabla candidata 0–24 si la aplicación usa el índice de la lista como valor Boot, pero esa conexión todavía no está probada. Los valores 25–31 no tienen etiqueta en el archivo.
+
+Ver [PLAYER10_BOOT_LABELS_CROSSCHECK.md](PLAYER10_BOOT_LABELS_CROSSCHECK.md). No asignar nombres a los índices hasta encontrar el enlace entre el control de UI, la lista y `set_Boot`.

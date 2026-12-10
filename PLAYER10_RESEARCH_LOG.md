@@ -117,3 +117,17 @@ Informe: [WE2010PS3_CODE_REVIEW.md](WE2010PS3_CODE_REVIEW.md).
 Además, `Boots.ini` contiene 25 etiquetas no vacías mientras el selector reconstruido admite 32 valores. Se documentó el orden como tabla candidata, no como equivalencia confirmada: [PLAYER10_BOOT_LABELS_CROSSCHECK.md](PLAYER10_BOOT_LABELS_CROSSCHECK.md).
 
 **Limitación:** las pruebas C# no se pudieron ejecutar en el entorno de revisión porque no había compilador .NET disponible. La rama sigue sin escritura de EDIT.BIN y sin adaptadores de origen WE/PES 2008/2009.
+
+## 2026-12-10 — Catálogo de API PES2008Lib
+
+Se inspeccionó `PES2008Lib.xml` (511.781 bytes). El XML contiene 1.531 miembros documentados; 268 pertenecen al espacio `PESLib.Player.`, incluyendo 179 propiedades.
+
+Se identificaron las familias BasicSettings, Position, Physique, Appearance, SpecialAbilities, Abilities, Motion, Accessories y PlayerName. La API cubre 26 estadísticas, 22 habilidades especiales, datos físicos, rasgos faciales, barba, botas, muñequeras y estilos de movimiento.
+
+Advertencias:
+- El XML documenta la API, no offsets ni fórmulas de serialización.
+- `GrowthType` aparece documentado como propiedad defectuosa que siempre devuelve -1.
+- FaceSlot, HairSlot, Boot, nacionalidad y roles no deben copiarse por ID entre ediciones sin equivalencias.
+- El siguiente paso de mayor valor es inspeccionar los cuerpos IL de `PESLib.Player.Main.GetValue/SetValue` y los accesores de las clases de jugador.
+
+Informe: [PES2008_PLAYER_API_CATALOG.md](PES2008_PLAYER_API_CATALOG.md).

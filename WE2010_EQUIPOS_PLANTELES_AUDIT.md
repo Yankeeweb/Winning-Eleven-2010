@@ -95,3 +95,19 @@ Algunos valores coinciden con números de camiseta conocidos y otros equipos con
 2. Reconstruir la estructura de los cinco bloques `MASTERLEAGUE HIDE` por separado.
 3. Identificar los campos restantes del registro de equipo de 1.896 bytes (logos, colores, estadio, cantos y otros), contrastándolos con `Team10`/`TeamByte` de `PES2010Lib.dll`.
 4. Resolver Venezuela/Acosta y comprobar si `Fakes.ini` refleja la misma versión de plantilla que este BIN editado.
+
+
+## 8. Comparación de una segunda variante del catálogo
+
+En la comparación independiente entre `BLJM60224EEDIT.BIN` y el archivo actual `DATA_166Duplicado.BIN` del repositorio se detectaron 286 ocurrencias de un campo de dos bytes dentro de registros espaciados cada 1.896 bytes (`0x768`).
+
+Tomando el nombre de Austria en `0x1F9AC2` como ancla, el campo está en `+0x764` respecto de cada posición de registro examinada. Los valores comparados son:
+
+- Aoki: `F5 80`.
+- DATA: `FE 00`.
+
+Las ocurrencias están en los índices 0–282 y 315–317. El campo está localizado estructuralmente, pero **su significado todavía no está identificado**. No se lo debe etiquetar como logo, color, estadio o propiedad específica hasta extraer y contrastar los accesores correspondientes de `Team10`/`TeamByte`.
+
+**Alcance de esta comparación:** corresponde a `DATA_166Duplicado.BIN` con Git blob SHA `97113252a4d00b43ab5a2141ea9f9441a74a02cd`. No se debe mezclar automáticamente con el archivo histórico `DATA_166Duplicado(1).BIN` citado al comienzo de esta auditoría, cuyo Git blob SHA es diferente.
+
+Detalle y distribución de todas las diferencias: [BIN_VARIANT_COMPARISON_AOKI_DATA.md](BIN_VARIANT_COMPARISON_AOKI_DATA.md).

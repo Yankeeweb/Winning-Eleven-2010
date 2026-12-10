@@ -5,7 +5,7 @@
 - Repositorio: `Yankeeweb/Winning-Eleven-2010`.
 - Rama revisada: `dev/we2010ps3`.
 - Commit inicial revisado: `0f09e7c930dd85eae62bd0876aa9508226278849`.
-- Commit de esta revisión: `fcdc97301abae75149fcb8cfba7ae3c6e0599005`.
+- Commit de esta revisión: `be55c0f73f5eb2b4639d21fee3141ebb9a862830`.
 - La rama es independiente de `main`; estos cambios no se integraron automáticamente en la rama principal.
 
 ## Qué se encontró
@@ -69,8 +69,9 @@ La suite ahora incluye pruebas sintéticas para:
 - Codificación de altura en ambas ramas.
 - Preservación de Untucked_shirt al cambiar Weight.
 - Rechazo de estadísticas neutrales fuera de 0–99.
+- Comportamiento conservador por defecto: no sobrescribir estadísticas ni datos físicos sin opt-in explícito.
 
-**No se declara que las pruebas hayan sido ejecutadas:** en el entorno de esta revisión no hay compilador `dotnet`, `csc`, `mcs`, `msbuild` ni `xbuild`. Los cambios son inspección estática y ampliación de la suite; requieren compilación local con .NET Framework 3.5.
+**No se declara que las pruebas hayan sido ejecutadas:** en el entorno de esta revisión no hay compilador `dotnet`, `csc`, `mcs`, `msbuild` ni `xbuild`. Los cambios son inspección estática y ampliación de la suite; requieren compilación local con .NET Framework 3.5. La importación de estadísticas y datos físicos queda desactivada por defecto para que un perfil incompleto no borre valores del destino.
 
 ## Límites actuales
 

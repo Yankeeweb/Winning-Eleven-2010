@@ -21,11 +21,11 @@ Permitir traer futbolistas desde Winning Eleven / PES anteriores a WE2010 PS3 si
 
 Cada edición necesita su propio adaptador. No existe todavía un lector binario validado para los datos internos de jugadores de WE 2008/2009 PS3 ni para todos los formatos PS2.
 
-## Primera capacidad implementada
+## Capacidad implementada en memoria
 
-`PlayerTransferMapper` puede aplicar un perfil neutral sobre un registro destino existente de 220 bytes:
+`PlayerTransferMapper` aplica un perfil neutral sobre un registro destino existente de 220 bytes y devuelve un arreglo nuevo:
 
-- Nombre latino: offset +50, 46 bytes UTF-8 (codificación pendiente de validar en todos los casos).
+- Nombre latino: offset +50, 46 bytes UTF-8.
 - Nombre de camiseta: offset +96, 16 bytes.
 - 26 estadísticas: offsets +118 a +143.
 - ID de destino: se conserva.
@@ -33,13 +33,60 @@ Cada edición necesita su propio adaptador. No existe todavía un lector binario
 - Altura/peso: opcionales y desactivados por defecto.
 - Nacionalidad/apariencia: bloqueadas hasta disponer de tablas de equivalencia probadas.
 
+La implementación no escribe un EDIT.BIN y todavía no existe un lector de origen que alimente automáticamente el perfil.
+
+## Codificación de destino que debe respetar el mapper
+
+La inspección de los getters/setters de `PES2010Lib.Player10` muestra que varios campos no son bytes planos:
+
+### Estadísticas (118–143)
+
+El getter devuelve el byte crudo si es <=99 y resta 128 si es >99. El mismo byte también alimenta un getter booleano de rol/habilidad que evalúa raw >99. El setter usa el estado previo del byte para conservar esa marca y escribe el nuevo valor más 128 cuando la marca estaba activa.
+
+El mapper actualizado:
+- Acepta estadísticas neutrales de 0 a 99.
+- Conserva la marca preexistente del registro destino (raw >99).
+- Escribe valor o valor+128 según el estado previo.
+- Rechaza valores >99 en lugar de generar bytes que puedan decodificarse como estadísticas negativas o ambiguas.
+
+Esto replica la regla observada del setter de PC; la equivalencia semántica con el motor PS3 todavía requiere validación en juego.
+
+### Altura (160)
+
+El getter usa dos ramas:
+- raw <=57: altura = raw + 148.
+- raw >57: altura = raw + 84.
+
+El mapper conserva la rama de codificación que ya tiene el registro destino y rechaza un valor si el byte resultante cruzaría el umbral 57. La fórmula proviene del IL de la DLL; todavía falta validar rangos prácticos con registros editados y observación en juego.
+
+### Peso y camiseta por dentro/fuera (161)
+
+El getter de Weight devuelve raw si raw <=127 y raw-128 si raw >127. El mismo bit alto controla `Untucked_shirt`. El mapper:
+- Acepta peso de 0 a 127.
+- Conserva el bit alto existente al escribir el peso.
+- Evita destruir el flag `Untucked_shirt` mediante una asignación directa.
+
 ## Diferencias que no se deben ignorar
 
 - Los IDs de jugador no son universales entre ediciones. `IDPlayers_08.ini` y `IDPlayers_09.ini` son índices/nombres de cada base, no un mapeo global garantizado.
 - Una misma persona puede aparecer con ID distinto, desaparecer o ser reemplazada por un jugador ficticio.
-- Las escalas de atributos deben compararse antes de copiar valores directamente. El mapeador actual conserva valores 0–255; la normalización de escalas queda a cargo del adaptador de cada origen.
+- Las escalas de atributos deben compararse antes de copiar valores. El mapper recibe valores neutrales 0–99 y los codifica para el estado actual del registro destino; cada adaptador de origen debe normalizar su escala.
 - HairSlot, FaceSlot, boots, callnames y flags de apariencia no se copian. Sus índices dependen de la base de recursos y de la edición.
 - Las bases PS2 y PS3 no se mezclan sin evidencia de equivalencia.
+
+## Pruebas añadidas
+
+Las pruebas sintéticas cubren:
+- ID big-endian y nombre latino.
+- CRC32 IEEE conocido.
+- Tamaño de cabecera y lectura de un registro.
+- Conservación de ID, apariencia y buffer original.
+- Preservación de la marca de rol/habilidad en estadísticas.
+- Codificación de Height en ambas ramas.
+- Preservación de `Untucked_shirt` al cambiar Weight.
+- Rechazo de estadísticas neutrales fuera de 0–99.
+
+No se ha ejecutado todavía un compilador C#/.NET en el entorno de esta revisión; las pruebas están añadidas al proyecto pero no se declaran como ejecutadas.
 
 ## Siguiente trabajo
 
@@ -53,8 +100,9 @@ Cada edición necesita su propio adaptador. No existe todavía un lector binario
 ## Estado
 
 - Modelo neutral: implementado.
-- Mapeo neutral → registro PS3: implementado parcialmente.
+- Mapeo neutral → registro PS3: prototipo en memoria, con codificación parcial de campos compuestos.
 - Adaptador WE/PES 2008: pendiente de reconstrucción.
 - Adaptador WE/PES 2009: pendiente de reconstrucción.
 - Adaptadores PS2: pendiente de identificar sus formatos y plataforma de cada muestra.
 - Importación de apariencia: bloqueada intencionalmente.
+- Escritura de EDIT.BIN: no implementada.

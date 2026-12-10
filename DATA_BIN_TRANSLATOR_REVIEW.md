@@ -52,7 +52,7 @@ Runs visibles del workflow:
 
 El run exitoso 48424329558 produjo el artefacto `DATA-TRADUCIDO` (ID 16344580815). **Ese run corresponde al commit anterior a la corrección CRC. El artefacto no debe usarse como salida final**, porque el script ejecutado entonces no recalculaba el CRC.
 
-La versión actual corregida quedó en el commit `da2d08ab8e24e0ad9c5d1e5b9c4bcfaaeb02f5e1`, pero todavía no hay una ejecución Actions asociada a ese commit. Por eso, la corrección está subida y revisada estáticamente, pero su ejecución CI permanece pendiente.
+La versión actual corregida quedó en el commit `da2d08ab8e24e0ad9c5d1e5b9c4bcfaaeb02f5e1` y **sí se ejecutó correctamente** en GitHub Actions: [run 48627902010](https://github.com/Yankeeweb/Winning-Eleven-2010/actions/runs/48627902010). Los pasos de traducción y subida del artefacto finalizaron en `success`.
 
 ## 5. Evaluación
 
@@ -62,7 +62,8 @@ La versión actual corregida quedó en el commit `da2d08ab8e24e0ad9c5d1e5b9c4bcf
 - Recalculo y verificación del CRC de salida: añadidos.
 - Restricción de cambios a nombres y CRC: implementada.
 - Artefacto de la versión anterior: no aprobado para uso.
-- Artefacto generado por la versión corregida: pendiente de ejecutar Actions.
+- Artefacto de la versión corregida: generado correctamente (ID `16444819691`, nombre `DATA-TRADUCIDO`, ZIP SHA-256 `f28f87414a0549eb1b3ef23e91d2475ace0fadb1d547c650d42bdc95baef797a`, disponible hasta 2027-01-09).
+- El script validó el CRC original, recalculó el CRC de salida y comprobó el valor antes de escribir el artefacto. El run exitoso confirma que el proceso terminó, aunque no reemplaza la aceptación dentro del juego.
 - Aceptación dentro del juego PS3: pendiente.
 
 **No se modificó ningún BIN original ni se descargó/instaló el artefacto antiguo como archivo de juego.**

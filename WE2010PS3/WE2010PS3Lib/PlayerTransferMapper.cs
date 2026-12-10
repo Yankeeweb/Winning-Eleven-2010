@@ -16,7 +16,7 @@ namespace WE2010PS3Lib
         {
             ImportName = true;
             ImportShirtName = true;
-            ImportStatistics = true;
+            ImportStatistics = false;
             ImportPhysicalData = false;
             ImportNationality = false;
             ImportAppearance = false;

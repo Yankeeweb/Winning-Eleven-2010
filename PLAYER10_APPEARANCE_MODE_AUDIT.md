@@ -116,7 +116,7 @@ Definimos:
 
 Para los estados listados, byte 215 termina en cero:
 
-| Byte 163 de origen | Byte 215 permitido | Si F o H es true | Si ambos son false |
+| Byte 163 de origen | Byte 215 permitido | F=true y H=true | F=true y H=false |
 |---|---:|---:|---:|
 | 1–8 | 0–31 o 96–127 | A + 80 | A + 16 |
 | 129–144 | 0–31 o 96–127 | A + 80 | A + 16 |
@@ -147,8 +147,8 @@ No consulta F ni H. Escribe byte 215 = 128.
 
 Escribe byte 215 = 0. Usa `F && !H` para seleccionar el desplazamiento 32; todas las demás combinaciones F/H seleccionan 96:
 
-- Si F es true o H es false, el desplazamiento efectivo corresponde a 32.
-- Si F es false y H es true, corresponde a 96.
+- Si F es true y H es false, el desplazamiento efectivo corresponde a 32.
+- En cualquier otra combinación de F/H, corresponde a 96.
 
 Transformaciones reconstruidas:
 

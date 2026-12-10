@@ -21,7 +21,7 @@ En el BIN Aoki, la tabla principal empieza en `0xFC`, usa stride de 220 bytes y 
 - `base_index = slot >> 5`
 - `low5 = slot & 0x1F`
 
-El índice base coincide con la línea correspondiente de `Faces.txt` para los nombres de cabello/rostro en numerosos registros. Los cinco bits bajos no son ruido: aparecen valores 0–7 y 25–31; su significado sigue pendiente.
+Para `FaceSlot`, el índice base `slot >> 5` coincide con el número de línea **1-based** de `Faces.txt` en los registros comprobados. Esta convención no se ha demostrado para `HairSlot`. Los cinco bits bajos no son ruido: aparecen valores 0–7 y 25–31; su significado sigue pendiente.
 
 ## 2. Campos de apariencia identificados por la DLL
 

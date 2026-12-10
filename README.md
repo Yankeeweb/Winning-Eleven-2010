@@ -23,3 +23,5 @@ PS3 Editing
 - [Distribución empírica de atributos secundarios y apariencia Aoki](PLAYER10_AOKI_SECONDARY_FIELDS_DISTRIBUTION.md)
 
 - [Bytes opacos y offsets sin propiedad identificada](PLAYER10_UNMAPPED_BYTES_AUDIT.md)
+
+- [Consistencia entre getters y setters de Player10](PLAYER10_GETTER_SETTER_CONSISTENCY_AUDIT.md)

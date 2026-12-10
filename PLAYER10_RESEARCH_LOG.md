@@ -153,3 +153,18 @@ La versión con validación de CRC se ejecutó en GitHub Actions:
 - Artefacto: `DATA-TRADUCIDO`, ID `16444819691`, ZIP SHA-256 `f28f87414a0549eb1b3ef23e91d2475ace0fadb1d547c650d42bdc95baef797a`, expira 2027-01-09.
 
 El artefacto anterior del run `48424329558` corresponde a la versión sin recálculo CRC y no debe usarse. La salida actual pasó las validaciones programadas del script; sigue pendiente probarla en el juego PS3.
+
+
+## 2026-12-10 — Corrección documental: índice FaceSlot y Faces.txt
+
+Se reabrieron los archivos actuales de la rama `main` y se contrastó el texto completo de `Faces.txt` con los valores crudos de FaceSlot. La versión anterior de `PLAYER10_SLOT_DISTRIBUTION_AOKI.md` describía erróneamente la correlación como índice de lista 0-based y asignaba los nombres de la línea siguiente.
+
+La convención comprobada para FaceSlot es **1-based**: `slot >> 5` coincide directamente con el número de línea contado desde 1. Casos contrastados:
+- ABE: `0x4A20 >> 5 = 593`; línea 593 = ABE (línea 594 = Alex Santos).
+- NAKAMURA: `0x4C40 >> 5 = 610`; línea 610 = NAKAMURA.
+- NAKAZAWA: `0x4CA0 >> 5 = 613`; línea 613 = NAKAZAWA.
+- SATO: `0x4D60 >> 5 = 619`; línea 619 = Sato.
+
+Se corrigieron `PLAYER10_SLOT_DISTRIBUTION_AOKI.md` y `PLAYER10_APPEARANCE_MODE_AUDIT.md` para fijar la convención y evitar extenderla indebidamente a HairSlot. No se modificaron BIN, CSV ni `Faces.txt`.
+
+Fuentes: `Faces.txt`, `PLAYER10_SLOT_DISTRIBUTION_AOKI.md`, `PLAYER10_APPEARANCE_MODE_AUDIT.md`.

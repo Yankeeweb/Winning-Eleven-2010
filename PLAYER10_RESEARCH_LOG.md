@@ -77,3 +77,26 @@ Se revisaron 155 pares homónimos. Las diferencias iniciales FavouredSide, FaceM
 5. Después construir un decodificador de solo lectura para los registros, sin modificar los BIN originales.
 
 **Regla permanente:** mantener separados los datos observados en BIN/CSV, el comportamiento de la DLL, las inferencias y las validaciones en juego. No promover una hipótesis a confirmación sin evidencia.
+
+## 2026-12-10 — Reconstrucción del selector Boot
+
+Se recuperaron los cuerpos completos de `get_Boot` y `set_Boot` en Player10 IL y se procesó la columna `boot_204_205_hex` de los 6.678 registros Aoki.
+
+Hallazgos:
+- El selector válido se reconstruye como 5 bits (0–31), distribuidos entre los bits 5–7 de byte 204 y los bits 0–1 de byte 205.
+- El setter conserva `byte204 % 32` y el nibble alto de byte 205; normaliza el nibble bajo al grupo 0–3.
+- Se validó por simulación el round-trip de los 32 valores en los 6.678 registros: 213.696/213.696 sin discrepancias.
+- El getter usa una constante 769 para el grupo 3; ningún registro Aoki presenta el residuo 31 que podría activar el acarreo adicional.
+- 565 registros tienen nibble bajo 4–15 y el getter no los decodifica como valores de selector normales. No se debe alterar ese estado al editar otros campos.
+
+Informe: [PLAYER10_BOOT_SELECTOR_RECONSTRUCTION.md](PLAYER10_BOOT_SELECTOR_RECONSTRUCTION.md).
+
+## Próximo punto de continuación actualizado
+
+1. Resolver la discrepancia SkinColor 212 → 208 y determinar si el byte 208 es un error del setter de la DLL o una particularidad de la aplicación.
+2. Investigar los bytes opacos 158–159, 162, 202–203, 206–211, 214 y 219 con nuevas variantes de jugador o recursos correlacionables.
+3. Identificar la tabla/recursos que asignan significado visual a los valores Boot 0–31.
+4. Continuar la reconstrucción de apariencia Face/Hair/Face Hair y sus flags, separando equivalencias confirmadas de coincidencias estadísticas.
+5. Preparar un decodificador de solo lectura una vez que el mapa de offsets esté suficientemente estable.
+
+La comparación Aoki vs DATA no sirve para ampliar la semántica de Player10 porque sus 6.678 registros son idénticos; se necesita otra variante genuinamente distinta o una fuente independiente.

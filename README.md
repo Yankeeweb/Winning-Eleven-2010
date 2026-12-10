@@ -19,3 +19,5 @@ PS3 Editing
 - [Reconstrucción de FaceMode](PLAYER10_FACEMODE_RECONSTRUCTION.md)
 
 - [Apariencia, accesorios y equipamiento (offsets 161–213)](PLAYER10_APPEARANCE_ACCESSORIES_AUDIT.md)
+
+- [Distribución empírica de atributos secundarios y apariencia Aoki](PLAYER10_AOKI_SECONDARY_FIELDS_DISTRIBUTION.md)

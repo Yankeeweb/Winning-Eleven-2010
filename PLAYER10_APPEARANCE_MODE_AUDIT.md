@@ -259,3 +259,56 @@ Esto explica por qué no era seguro asumir que las ramas de `set_FaceMode` se ba
 4. Comprobar si el importador/exportador de `.player10` pasa por esa misma inicialización o solo sustituye los bytes.
 
 **Conclusión provisional firme:** los flags internos no se derivan automáticamente de los bytes al construir o asignar el registro en la clase `Player10`; se inicializan en false y solo se modifican mediante sus setters. La procedencia de los valores que les asigna el programa editor queda pendiente de auditar en el ejecutable.
+
+
+## 10. Flujo real del ejecutable editor: sincronización de flags antes de set_FaceMode
+
+Se inspeccionó el IL de `PRO EVO Editing Studio 2010.exe` (SHA/blob `0c641b1dedd64f0c7d29fbc8199c9a2b748b2ba5`) y se resolvieron referencias a los métodos de `PES2010Lib.Player10`.
+
+### 10.1 Métodos que consultan los getters de apariencia
+
+Se encontraron llamadas a getters públicos en estas rutinas del ejecutable:
+
+| Método | Getters observados |
+|---|---|
+| `Read_data_players_OF` | `get_FaceMode`, `get_HairSlot`, `get_HasLinkedHair`, `get_FaceSlot`, `get_HasLinkedFace` |
+| `LireDataPlayer` | Los mismos getters de modo, slots y flags |
+| `ChargerOF2` | Los mismos getters de modo, slots y flags |
+| `Read_data_players_DB` | Los mismos getters de modo, slots y flags |
+
+El IL confirma que estas rutinas consultan las propiedades de apariencia del objeto `Player10`. Por sus nombres y patrón de lectura, corresponden a rutas de lectura/carga de datos del editor. La asignación exacta de cada valor a un control visual todavía no está reconstruida.
+
+### 10.2 Métodos que escriben los valores en Player10
+
+Dos métodos del ejecutable llaman a los tres setters relevantes:
+
+- `Save_Players_OF`
+- `Save_Players_04`
+
+En ambos, el orden de llamadas es:
+
+1. `set_HasLinkedFace`
+2. `set_HasLinkedHair`
+3. `set_FaceMode`
+
+En `Save_Players_OF`, estas llamadas aparecen después de procesar los valores de `HairSlot` y `FaceSlot`. Los booleanos se convierten desde los valores de la fila/modelo de datos y luego se pasan a los setters; después se pasa el texto del modo a `set_FaceMode`.
+
+### 10.3 Resolución de la aparente contradicción
+
+La inspección de la DLL estableció que el constructor deja los flags internos en false y que asignar `PlayerByte` no los recalcula. Los getters públicos, en cambio, derivan sus resultados de los bytes 163/215; `set_FaceMode` usa los campos internos.
+
+El ejecutable conecta ambas partes:
+
+1. Las rutinas de lectura consultan `get_HasLinkedFace` y `get_HasLinkedHair`.
+2. Esos resultados se incorporan al modelo de datos que procesa el editor.
+3. Al guardar, `Save_Players_OF` / `Save_Players_04` toman los booleanos procesados y llaman a `set_HasLinkedFace` y `set_HasLinkedHair`.
+4. Solo después llaman a `set_FaceMode`.
+
+**Conclusión:** en estas rutas de lectura y guardado, los flags internos quedan sincronizados antes de ejecutar las transformaciones del modo. No lo hace el constructor ni la asignación de `PlayerByte`; lo hace el flujo del ejecutable.
+
+### 10.4 Alcance y límites
+
+- **Confirmado por IL:** cuatro métodos de lectura invocan getters de apariencia y dos métodos de guardado invocan los setters booleanos antes de `set_FaceMode`.
+- **Confirmado por IL:** el orden en ambos métodos de guardado es Face flag, Hair flag y finalmente FaceMode.
+- **Inferencia respaldada por nombres y llamadas:** los getters alimentan los valores booleanos que después se guardan en el objeto.
+- **Pendiente:** reconstruir la asignación exacta de columnas/celdas de la grilla y verificar si todas las rutas de edición pasan por estas rutinas. Un camino alternativo que invoque `set_FaceMode` sin sincronizar los flags puede producir resultados diferentes.

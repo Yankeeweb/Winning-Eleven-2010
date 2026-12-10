@@ -11,6 +11,7 @@ namespace WE2010PS3Tests
             TestCrc32();
             TestEditBinHeaderAndPlayerRead();
             TestTransferKeepsTargetIdentityAndAppearance();
+            TestTransferDefaultsAreConservative();
             TestTransferPreservesPackedFields();
             TestTransferRejectsInvalidStatistics();
             Console.WriteLine("OK: pruebas básicas.");
@@ -68,6 +69,23 @@ namespace WE2010PS3Tests
             if (result[163] != 0x86 || result[164] != 0x4A || result[165] != 0x20)
                 throw new Exception("Fallo: apariencia destino debe conservarse.");
             if (target[118] != 0) throw new Exception("Fallo: el buffer original fue modificado.");
+        }
+
+        private static void TestTransferDefaultsAreConservative()
+        {
+            byte[] target = new byte[PlayerRecord.Size];
+            target[118] = 77;
+            target[160] = 12;
+            target[161] = 70;
+
+            PlayerTransferProfile source = new PlayerTransferProfile();
+            source.SetStatistic(0, 88);
+            source.HeightCm = 180;
+            source.WeightKg = 80;
+
+            byte[] result = PlayerTransferMapper.CreateTargetRecord(target, source, new PlayerImportOptions());
+            if (result[118] != 77 || result[160] != 12 || result[161] != 70)
+                throw new Exception("Fallo: estadísticas y datos físicos deben quedar desactivados por defecto.");
         }
 
         private static void TestTransferPreservesPackedFields()

@@ -1,0 +1,28 @@
+Microsoft Visual Studio Solution File, Format Version 10.00
+# Visual Studio 2008
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WE2010PS3Lib", "WE2010PS3Lib\WE2010PS3Lib.csproj", "{2E41C4B1-3F2E-4F5C-A611-1B2010000001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WE2010PS3Editor", "WE2010PS3Editor\WE2010PS3Editor.csproj", "{2E41C4B1-3F2E-4F5C-A611-1B2010000002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WE2010PS3Tests", "WE2010PS3Tests\WE2010PS3Tests.csproj", "{2E41C4B1-3F2E-4F5C-A611-1B2010000003}"
+EndProject
+Global
+ GlobalSection(SolutionConfigurationPlatforms) = preSolution
+  Debug|Any CPU = Debug|Any CPU
+  Release|Any CPU = Release|Any CPU
+ EndGlobalSection
+ GlobalSection(ProjectConfigurationPlatforms) = postSolution
+  {2E41C4B1-3F2E-4F5C-A611-1B2010000001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+  {2E41C4B1-3F2E-4F5C-A611-1B2010000001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+  {2E41C4B1-3F2E-4F5C-A611-1B2010000001}.Release|Any CPU.ActiveCfg = Release|Any CPU
+  {2E41C4B1-3F2E-4F5C-A611-1B2010000001}.Release|Any CPU.Build.0 = Release|Any CPU
+  {2E41C4B1-3F2E-4F5C-A611-1B2010000002}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+  {2E41C4B1-3F2E-4F5C-A611-1B2010000002}.Debug|Any CPU.Build.0 = Debug|Any CPU
+  {2E41C4B1-3F2E-4F5C-A611-1B2010000002}.Release|Any CPU.ActiveCfg = Release|Any CPU
+  {2E41C4B1-3F2E-4F5C-A611-1B2010000002}.Release|Any CPU.Build.0 = Release|Any CPU
+  {2E41C4B1-3F2E-4F5C-A611-1B2010000003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+  {2E41C4B1-3F2E-4F5C-A611-1B2010000003}.Debug|Any CPU.Build.0 = Debug|Any CPU
+  {2E41C4B1-3F2E-4F5C-A611-1B2010000003}.Release|Any CPU.ActiveCfg = Release|Any CPU
+  {2E41C4B1-3F2E-4F5C-A611-1B2010000003}.Release|Any CPU.Build.0 = Release|Any CPU
+ EndGlobalSection
+EndGlobal

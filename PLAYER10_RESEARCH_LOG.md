@@ -122,7 +122,7 @@ Además, `Boots.ini` contiene 25 etiquetas no vacías mientras el selector recon
 
 Se inspeccionó `PES2008Lib.xml` (511.781 bytes). El XML contiene 1.531 miembros documentados; 268 pertenecen al espacio `PESLib.Player.`, incluyendo 179 propiedades.
 
-Se identificaron las familias BasicSettings, Position, Physique, Appearance, SpecialAbilities, Abilities, Motion, Accessories y PlayerName. La API cubre 26 estadísticas, 22 habilidades especiales, datos físicos, rasgos faciales, barba, botas, muñequeras y estilos de movimiento.
+Se identificaron las familias BasicSettings, Position, Physique, Appearance, SpecialAbilities, Abilities, Motion, Accessories y PlayerName. La API cubre 26 estadísticas, 23 habilidades especiales, datos físicos, rasgos faciales, barba, botas, muñequeras y estilos de movimiento.
 
 Advertencias:
 - El XML documenta la API, no offsets ni fórmulas de serialización.

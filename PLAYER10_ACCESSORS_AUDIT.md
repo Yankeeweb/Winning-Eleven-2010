@@ -181,12 +181,13 @@ Esto demuestra la serialización práctica del archivo `.player10` para el edito
 
 ## 10. Precauciones y tareas siguientes
 
-1. No utilizar el CRC32 del script anterior: esta auditoría no ha demostrado checksum, offset ni alcance.
+1. No utilizar el CRC32 del script anterior sin seguir la auditoría específica de CRC32 y el alcance completo del archivo.
 2. No escribir 46 bytes en +96: el nombre de camiseta ocupa 16 bytes.
-3. No interpretar como escalares simples StrongerFoot, Registered, Injury, Reputation, HairSlot, FaceSlot, SkinColor o Nationality.
-4. Decodificar los masks de FaceMode, Activation y ActivationDefault en 163/215.
-5. Recuperar los rangos admitidos y las transformaciones de cada setter antes de implementar escritura.
-6. Inspeccionar la rutina del ejecutable que importa/exporta `.player10` para probar si el archivo es una copia byte a byte del registro.
+3. No tratar como escalares simples StrongerFoot, Registered, Injury, Reputation, HairSlot, FaceSlot, SkinColor o Nationality; consultar las auditorías especializadas.
+4. Usar las reconstrucciones de FaceMode, Activation y ActivationDefault en 163/215; quedan pendientes pruebas visuales en el juego.
+5. Completar la investigación de los offsets opacos y revisar cualquier setter que dependa de índices locales.
+6. No usar `set_SkinColor` de la DLL como referencia de escritura: lee 212 y escribe 208.
+7. No implementar escritura en el BIN hasta que cada campo tenga una transformación documentada y una prueba de preservación de los demás bytes.
 
 ## Fuentes del repositorio
 

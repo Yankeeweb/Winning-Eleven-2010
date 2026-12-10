@@ -320,3 +320,8 @@ Pendiente:
 - [DATA_166Duplicado.BIN](DATA_166Duplicado.BIN) — archivo pendiente de inspección estructural.
 
 **Alcance:** documentación de ingeniería inversa basada en la DLL y en la base Aoki disponibles en el repositorio. No se modificaron BIN originales ni datos del juego.
+
+
+## Distribución empírica de los slots
+
+Los conteos de HairSlot y FaceSlot de los 6.678 registros Aoki, la correlación de `FaceSlot >> 5` con `Faces.txt` y las distribuciones de los cinco bits inferiores se documentan en [PLAYER10_SLOT_DISTRIBUTION_AOKI.md](PLAYER10_SLOT_DISTRIBUTION_AOKI.md). Ese informe separa la correlación estadística del significado visual, que todavía requiere validación.

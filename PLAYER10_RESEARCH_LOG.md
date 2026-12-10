@@ -143,3 +143,13 @@ El script actualizado está en `main` y en `data-bin-traducido-20261209`. El com
 El workflow tuvo tres ejecuciones previas; la última fue exitosa en el commit `1f41033...`, anterior a la corrección CRC. Su artefacto no debe usarse como BIN final. Todavía no hay ejecución Actions para la versión corregida.
 
 Informe: [DATA_BIN_TRANSLATOR_REVIEW.md](DATA_BIN_TRANSLATOR_REVIEW.md).
+
+### Verificación CI del traductor DATA BIN corregido
+
+La versión con validación de CRC se ejecutó en GitHub Actions:
+- Commit de rama: `da2d08ab8e24e0ad9c5d1e5b9c4bcfaaeb02f5e1`.
+- Run: [48627902010](https://github.com/Yankeeweb/Winning-Eleven-2010/actions/runs/48627902010).
+- Pasos de traducción y subida: **success**.
+- Artefacto: `DATA-TRADUCIDO`, ID `16444819691`, ZIP SHA-256 `f28f87414a0549eb1b3ef23e91d2475ace0fadb1d547c650d42bdc95baef797a`, expira 2027-01-09.
+
+El artefacto anterior del run `48424329558` corresponde a la versión sin recálculo CRC y no debe usarse. La salida actual pasó las validaciones programadas del script; sigue pendiente probarla en el juego PS3.

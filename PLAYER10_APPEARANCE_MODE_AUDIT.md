@@ -85,21 +85,20 @@ Los 22 registros coinciden exactamente con los clasificados como `FaceMode=Speci
 
 ### HasLinkedHair
 
-El getter tiene ramas explícitas y una rama fallback:
+El getter tiene ramas explícitas y un fallback que devuelve una variable local inicializada en cero. El método **no** devuelve el byte 215 convertido a booleano.
 
 - Devuelve true explícito para byte 163 en 81–88, 209–216, 97–104 o 225–232, con byte 215 en 0–31.
 - Devuelve false explícito para byte 163 en 1–8 o 129–144 con byte 215 en 0–31 o 96–127; y para 17–24, 145–152, 33–40 o 161–168 con byte 215 en 0–31.
-- En las demás combinaciones devuelve el byte 215 convertido a booleano.
+- En cualquier otra combinación devuelve false mediante el local de fallback.
 
 Conteo en 6.678 registros:
 - true por ramas explícitas: 4
 - false por ramas explícitas: 1.316
-- true por fallback: 4.022
-- false por fallback: 1.336
-- **true total: 4.026**
-- **false total: 2.652**
+- false por fallback: 5.358
+- **true total: 4**
+- **false total: 6.674**
 
-Por lo tanto, el getter no equivale simplemente a “tiene HairSlot”: en la rama fallback considera verdadero cualquier byte 215 distinto de cero.
+La interpretación anterior del fallback como `byte215 != 0` queda descartada tras revisar el cuerpo IL completo hasta su instrucción final `ldloc.2; ret`.
 
 ## 5. set_FaceMode: transformaciones reconstruidas
 
@@ -410,3 +409,10 @@ Una revisión directa de las ramas IL de `set_FaceMode` detectó dos condiciones
 - **Scan:** usa desplazamiento 32 únicamente cuando `HasLinkedFace2 = true` y `HasLinkedHair2 = false`. Cualquier otra combinación usa 96.
 
 Por tanto, las expresiones anteriores `F || H` para Special y `F || !H` para Scan quedan descartadas. Esta corrección sigue las instrucciones `and`/ramas y las lecturas de `HasLinkedFace2` y `HasLinkedHair2` del método IL, no la distribución estadística de los registros.
+
+
+## 16. Corrección del fallback de HasLinkedHair
+
+La sección 4 queda corregida tras revisar el método IL completo: después de las ramas explícitas, el método retorna `ldloc.2`. Ese local no recibe una asignación en el cuerpo del método y está inicializado a cero por el método .NET.
+
+Por tanto, el fallback es false, no `byte215 != 0`. En la muestra Aoki hay 4 resultados true, 1.316 false explícitos y 5.358 false de fallback. Se descartan los recuentos anteriores de 4.026 true.

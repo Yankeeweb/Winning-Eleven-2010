@@ -201,3 +201,61 @@ La siguiente inspección debe centrarse en los constructores `.ctor`, inicializa
 - [PES2010Lib.dll](PES2010Lib.dll)
 
 **Método:** análisis estático de metadatos y código IL de la DLL, más correlación con la tabla Aoki. No se modificaron archivos del juego ni binarios originales.
+
+
+## 9. Inicialización de Player10 y origen de los flags internos (inspección posterior)
+
+Se inspeccionaron los constructores y todas las escrituras a los campos privados de la clase `PES2010Lib.Player10` en la DLL identificada por SHA/blob `20384736312a64e2c88cfdc4bd614d754549c48f`.
+
+### 9.1 Constructor
+
+La clase tiene un constructor `.ctor` sin parámetros. Su IL relevante es:
+
+```il
+ldarg.0
+call System.Object::.ctor
+ldarg.0
+ldc.i4.0
+newarr System.Byte
+stfld playerData
+ret
+```
+
+Por lo tanto, el constructor crea inicialmente un arreglo `byte[0]` y lo asigna a `playerData`. No escribe `HasLinkedFace2` ni `HasLinkedHair2`.
+
+Los campos privados booleanos no asignados por el constructor quedan en su valor inicial CLR: **false**. Esto es inicialización por defecto del runtime, no una inferencia basada en los slots.
+
+### 9.2 Únicas escrituras encontradas a los flags
+
+La búsqueda de instrucciones `stfld` en todos los métodos de `Player10` encontró:
+
+| Método | Campo escrito | Operación |
+|---|---|---|
+| `set_HasLinkedHair` | `HasLinkedHair2` | Copia el argumento booleano al campo privado. |
+| `set_HasLinkedFace` | `HasLinkedFace2` | Copia el argumento booleano al campo privado. |
+
+No hay escrituras a esos campos en el constructor ni en `set_PlayerByte`. La propiedad `PlayerByte` solo reemplaza la referencia `playerData`; no recalcula los flags internos.
+
+Además, dentro de la propia DLL no se encontraron llamadas a `set_HasLinkedHair`, `set_HasLinkedFace`, `set_FaceMode` ni `set_PlayerByte` desde otros métodos. Esto no excluye llamadas desde el ejecutable editor u otro ensamblado.
+
+### 9.3 Consecuencia importante
+
+Los getters públicos `get_HasLinkedHair` y `get_HasLinkedFace` calculan sus resultados directamente a partir de `playerData[163]` y `playerData[215]`. En cambio, `set_FaceMode` consulta los campos privados `HasLinkedHair2` y `HasLinkedFace2`.
+
+Por tanto, **los getters públicos y los flags internos no son automáticamente la misma fuente de verdad**:
+
+- Después de construir un `Player10`, ambos flags internos comienzan en false.
+- Reemplazar `PlayerByte` con un registro de 220 bytes no los sincroniza.
+- Los getters públicos pueden devolver true a partir de los bytes aunque los flags internos sigan en false.
+- El setter `set_FaceMode` tomará decisiones usando los flags internos hasta que algún código externo invoque explícitamente los setters booleanos.
+
+Esto explica por qué no era seguro asumir que las ramas de `set_FaceMode` se basaban directamente en el resultado de los getters.
+
+### 9.4 Qué falta verificar
+
+1. Inspeccionar el ejecutable `PRO EVO Editing Studio 2010.exe` para localizar llamadas a `set_HasLinkedHair` y `set_HasLinkedFace`.
+2. Determinar si la interfaz calcula esos flags con los getters y luego los copia a las propiedades, o si usa otra lógica.
+3. Determinar en qué orden carga `PlayerByte`, configura los flags y permite cambiar `FaceMode`.
+4. Comprobar si el importador/exportador de `.player10` pasa por esa misma inicialización o solo sustituye los bytes.
+
+**Conclusión provisional firme:** los flags internos no se derivan automáticamente de los bytes al construir o asignar el registro en la clase `Player10`; se inicializan en false y solo se modifican mediante sus setters. La procedencia de los valores que les asigna el programa editor queda pendiente de auditar en el ejecutable.

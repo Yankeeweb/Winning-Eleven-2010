@@ -125,7 +125,7 @@ Para los estados listados, byte 215 termina en cero:
 | 97–104 | 0–31 | A − 16 | A − 80 |
 | 225–232 | 0–31 | A − 144 | A − 208 |
 
-La selección de fórmula equivale a `F || H`.
+La selección depende únicamente de F: si F=true y H=true, el desplazamiento es +80; si F=true y H=false, es +16. Si F=false, la transformación Special no se ejecuta, independientemente de H.
 
 ### 5.2 Build
 
@@ -145,14 +145,14 @@ No consulta F ni H. Escribe byte 215 = 128.
 
 ### 5.3 Scan
 
-Escribe byte 215 = 0. Usa la condición `F || !H`:
+Escribe byte 215 = 0. Usa `F && !H` para seleccionar el desplazamiento 32; todas las demás combinaciones F/H seleccionan 96:
 
 - Si F es true o H es false, el desplazamiento efectivo corresponde a 32.
 - Si F es false y H es true, corresponde a 96.
 
 Transformaciones reconstruidas:
 
-| Estado de origen | Si F o no H | Si no F y H |
+| Estado de origen | F=true y H=false | Otras combinaciones |
 |---|---:|---:|
 | 1–8 | A + 32 | A + 96 |
 | 17–24 | A + 16 | A + 80 |
@@ -400,3 +400,13 @@ En los 22 registros Special se observa una partición concreta:
 Este patrón merece seguimiento porque podría reflejar dos formas de representar el rostro en registros Special: reutilizar el mismo slot de cabello/rostro o usar el bloque de FaceSlot con base 1 y una variante low5. Sin embargo, **no se asigna todavía un significado a base 1 ni a esos valores low5**. La igualdad de slots también aparece en Default y Scan, por lo que no es exclusiva de Special. En los 149 registros Build no hay ningún caso de igualdad.
 
 Siguiente prueba: inspeccionar las rutinas del editor que procesan `HairSlot` y `FaceSlot` para ver si tratan de forma especial los valores `0x0020–0x003F`, si extraen low5 o si solo presentan el ushort completo como un valor de selección.
+
+
+## 15. Corrección de condiciones de set_FaceMode
+
+Una revisión directa de las ramas IL de `set_FaceMode` detectó dos condiciones que estaban simplificadas incorrectamente en una versión anterior de este informe. Las condiciones correctas son:
+
+- **Special:** transforma únicamente cuando `HasLinkedFace2 = true`. Si `HasLinkedHair2 = true`, el desplazamiento de la familia es 80; si es false, es 16. Si `HasLinkedFace2 = false`, la transformación Special no se ejecuta.
+- **Scan:** usa desplazamiento 32 únicamente cuando `HasLinkedFace2 = true` y `HasLinkedHair2 = false`. Cualquier otra combinación usa 96.
+
+Por tanto, las expresiones anteriores `F || H` para Special y `F || !H` para Scan quedan descartadas. Esta corrección sigue las instrucciones `and`/ramas y las lecturas de `HasLinkedFace2` y `HasLinkedHair2` del método IL, no la distribución estadística de los registros.

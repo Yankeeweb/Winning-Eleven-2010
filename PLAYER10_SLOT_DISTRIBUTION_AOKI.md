@@ -1,0 +1,130 @@
+# Distribución de HairSlot y FaceSlot en Players_AOKI.csv
+
+## Alcance y método
+
+Análisis estadístico de los 6.678 registros de `Players_AOKI.csv`, derivado de `BLJM60224EEDIT.BIN`. No se modificaron el CSV ni el BIN.
+
+Se interpretaron los dos bytes de cada slot como una palabra big-endian para el análisis del BIN PS3:
+
+- HairSlot: offsets relativos `+164..+165`.
+- FaceSlot: offsets relativos `+166..+167`.
+- Índice principal candidato: `slot >> 5`.
+- Cinco bits inferiores: `slot & 0x1F`.
+
+Esta interpretación se usa porque el índice principal correlaciona con las entradas de `Faces.txt`. No debe confundirse con el comportamiento little-endian que aparece en algunos accesores de la DLL PC: esa diferencia de representación sigue siendo una precaución importante.
+
+## 1. FaceSlot: índice principal
+
+Resultados para 6.678 jugadores:
+
+| Métrica | Resultado |
+|---|---:|
+| Índice principal 1 | 5.676 registros |
+| Índices principales distintos de 1 | 1.002 registros |
+| Índices distintos utilizados | 1.003 |
+| Rango de índices utilizados | 1–1.483 |
+| Entradas en `Faces.txt` | 1.500 |
+| Huecos dentro del rango 1–1.483 | 480 |
+
+Cada uno de los 1.002 registros con índice distinto de 1 utiliza un índice único: no se encontraron índices no-1 repetidos entre esos registros.
+
+La correlación con `Faces.txt` es por índice de lista empezando en cero. Ejemplos:
+
+| Jugador | FaceSlot crudo | Índice (`>> 5`) | Entrada de `Faces.txt` |
+|---|---:|---:|---|
+| ABE | `4A20` | 593 | Alex Santos |
+| SATO | `4D60` | 619 | Suzuki Tagayuki |
+| NAKAZAWA | `4CA0` | 613 | NARAZAKI |
+| NAKAMURA | `4C40` | 610 | Hidetoshi Nakata |
+
+La lista se indexa desde cero: el índice 593 corresponde a la línea 594 de un archivo de texto contado desde 1.
+
+**Límite:** la coincidencia de índice no demuestra que el modelo visible del jugador sea la persona escrita en esa línea. Solo demuestra la correspondencia numérica con la tabla de nombres.
+
+## 2. FaceSlot: distribución de los cinco bits inferiores
+
+| Valor `slot & 0x1F` | Índice principal 1 | Otros índices |
+|---:|---:|---:|
+| 0 | 2.217 | 781 |
+| 1 | 397 | 26 |
+| 2 | 388 | 15 |
+| 3 | 476 | 20 |
+| 4 | 241 | 34 |
+| 5 | 44 | 1 |
+| 6 | 17 | 3 |
+| 7 | 11 | 1 |
+| 25 | 52 | 4 |
+| 26 | 30 | 6 |
+| 27 | 131 | 21 |
+| 28 | 159 | 21 |
+| 29 | 484 | 27 |
+| 30 | 640 | 33 |
+| 31 | 389 | 9 |
+
+Los cinco bits inferiores tienen distribuciones distintas según el índice principal. No se ha demostrado que representen color, textura, geometría o un estado de enlace.
+
+## 3. HairSlot: índice principal
+
+| Métrica | Resultado |
+|---|---:|
+| Índice principal 1 | 467 registros |
+| Otros índices principales | 6.211 registros |
+| Índices distintos utilizados | 1.093 |
+| Rango de índices utilizados | 1–1.483 |
+
+Distribución de los cinco bits inferiores:
+
+| Valor `slot & 0x1F` | Índice principal 1 | Otros índices |
+|---:|---:|---:|
+| 0 | 425 | 1.794 |
+| 1 | 8 | 712 |
+| 2 | 2 | 410 |
+| 3 | 4 | 459 |
+| 4 | 2 | 116 |
+| 5 | 3 | 30 |
+| 6 | 0 | 10 |
+| 7 | 0 | 6 |
+| 25 | 0 | 55 |
+| 26 | 0 | 72 |
+| 27 | 1 | 288 |
+| 28 | 1 | 256 |
+| 29 | 5 | 625 |
+| 30 | 7 | 876 |
+| 31 | 9 | 502 |
+
+No se asigna a HairSlot la tabla `Faces.txt`: esa correlación fue comprobada para FaceSlot, no para pelo.
+
+## 4. Relación entre ambos slots
+
+| Comparación | Registros |
+|---|---:|
+| Mismo índice principal (`slot >> 5`) | 1.469 |
+| Slot completo idéntico | 1.124 |
+| Mismos cinco bits inferiores | 2.030 |
+
+La igualdad de slots no es universal. No conviene copiar HairSlot sobre FaceSlot o viceversa como regla general.
+
+## 5. Precauciones para un editor
+
+1. Leer los dos bytes crudos y conservarlos antes de cualquier interpretación.
+2. Para reproducir la correlación PS3 observada, leer el valor como big-endian.
+3. No asumir que el orden little-endian usado por un accesor de la DLL PC es directamente aplicable al BIN PS3.
+4. No modificar los cinco bits inferiores sin conocer su significado.
+5. No inferir el aspecto visual solo por el nombre de `Faces.txt`.
+6. Validar los cambios en el juego o mediante una herramienta que renderice el modelo antes de declarar descifrado el campo.
+
+## 6. Estado
+
+- Conteos de HairSlot y FaceSlot: **medidos sobre los 6.678 registros**.
+- Correlación `FaceSlot >> 5` con `Faces.txt`: **confirmada como correspondencia de índice**.
+- Unicidad de los 1.002 índices FaceSlot no-1: **confirmada en esta base**.
+- Significado de los cinco bits inferiores: **pendiente**.
+- Correlación de HairSlot con una tabla de nombres de pelo: **no investigada/pendiente**.
+- Interpretación visual de los slots: **pendiente de validación en el juego**.
+
+## Fuentes
+
+- `Players_AOKI.csv`
+- `Faces.txt`
+- `PLAYER10_FACEMODE_RECONSTRUCTION.md`
+- `PLAYER10_RECORD_FORMAT.md`

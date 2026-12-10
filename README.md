@@ -1,2 +1,12 @@
 # Winning-Eleven-2010
 PS3 Editing
+
+## Auditorías técnicas principales
+
+- [Comparación binaria Aoki vs DATA](BIN_VARIANT_COMPARISON_AOKI_DATA.md): los 6.678 registros Player10 son idénticos; documenta las diferencias en planteles y catálogo de equipos.
+- [Distribución de HairSlot y FaceSlot Aoki](PLAYER10_SLOT_DISTRIBUTION_AOKI.md): estadísticas de los 6.678 registros y correlación de FaceSlot con Faces.txt.
+- [Reconstrucción de FaceMode y enlaces de apariencia](PLAYER10_FACEMODE_RECONSTRUCTION.md).
+- [Formato del registro Player10](PLAYER10_RECORD_FORMAT.md).
+- [Auditoría CRC32 de EDIT.BIN](PLAYER10_EDIT_BIN_CRC_AUDIT.md).
+- [Auditoría de equipos y planteles](WE2010_EQUIPOS_PLANTELES_AUDIT.md).
+

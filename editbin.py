@@ -9,7 +9,7 @@ Solo se implementa lo validado contra datos reales:
 Todo lo demas (estadisticas, edad, bytes 163/215...) se expone SIN decodificar (valores crudos).
 """
 from __future__ import annotations
-import shutil, time, zlib
+import hashlib, shutil, time, zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -42,6 +42,14 @@ _FIELD_RANGES = [(0, 4, "PlayerID"), (4, 50, "NombreJaponés"), (50, 96, "Nombre
                    (163, 164, "Byte163"), (164, 166, "HairSlot"), (166, 168, "FaceSlot"),
                    (201, 202, "SkinTexture"), (204, 206, "Boot"), (212, 213, "SkinColor"),
                    (215, 216, "Byte215"), (216, 217, "Nationality?"), (218, 219, "Age")]
+
+
+# Huellas SHA-256 de variantes conocidas. Una variante estructuralmente válida pero
+# no registrada NO se bloquea: solo genera una advertencia.
+KNOWN_VARIANTS = {
+    "6e85a6cf799e851dee8c8b6b3ad5648e6731c9afeac3279eaf278f44f68999e6":
+        "DATA_166Duplicado.BIN (5.632.584 B, 6.743 jugadores, IDs 72-106567)",
+}
 
 
 class EditBinError(Exception):
@@ -156,6 +164,12 @@ def _analyze(data: bytes) -> Validation:
     if bad:
         v.errors.append(f"{len(bad)} registro(s) con nombres no UTF-8 o sin NUL, p. ej. índices {bad[:5]}")
     v.info["tail_blocks_30x140"] = "no verificado"
+    v.info["sha1"], v.info["sha256"] = hashlib.sha1(data).hexdigest(), hashlib.sha256(data).hexdigest()
+    if count:
+        v.info["first_id"], v.info["last_id"] = _u32(data, HEADER_SIZE), _u32(data, HEADER_SIZE + (count - 1) * RECORD_SIZE)
+    v.info["variant"] = KNOWN_VARIANTS.get(v.info["sha256"])
+    if v.info["variant"] is None:
+        v.warnings.append("estructura válida pero SHA-256 no registrado en KNOWN_VARIANTS (archivo editado o variante nueva)")
     return v
 
 

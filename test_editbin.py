@@ -177,6 +177,21 @@ class TestMuestraReal(Base):
         self.assertEqual((p.hair_slot, p.face_slot), (0x4A20, 0x4A20))
         ids = [q.id for q in eb.players]; self.assertEqual(ids, sorted(set(ids)))
 
+    def test_huella_de_variante_y_ultimos_ids(self):
+        v = EditBin.open(SAMPLE).validation
+        self.assertEqual((v.info["first_id"], v.info["last_id"]), (72, 106567))
+        if v.info["sha256"].startswith("6e85a6cf"):
+            self.assertIn("DATA_166Duplicado", v.info["variant"])
+
+    def test_registros_6679_a_6743_son_jugadores_validos(self):
+        """Conciliación 6.678 / 6.743: los 65 registros tras 0x166BE4 son jugadores distintos con IDs crecientes."""
+        eb = EditBin.open(SAMPLE); ps = eb.players
+        self.assertEqual(HEADER_SIZE + 6678 * RECORD_SIZE, 0x166BE4)
+        extra = ps[6678:]
+        self.assertEqual(len(extra), 65)
+        self.assertEqual(len({p.raw for p in ps}), len(ps))                 # ninguno duplicado byte a byte
+        self.assertGreater(extra[0].id, ps[6677].id)
+
     def test_edicion_real_sobre_copia(self):
         src = self.tmp / "DATA_166.BIN"; shutil.copy(SAMPLE, src); original = src.read_bytes()
         eb = EditBin.open(src)

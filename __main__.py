@@ -17,6 +17,9 @@ def main(argv=None):
         v = eb.validation
         print(f"jugadores: {eb.count}  tabla termina en 0x{v.info.get('table_end', 0):X} ({v.info.get('table_stop')})")
         print(f"CRC almacenado {v.info.get('crc_stored', 0):08X} / calculado {v.info.get('crc_computed', 0):08X}")
+        print(f"IDs {v.info.get('first_id')}..{v.info.get('last_id')} | SHA-1 {v.info.get('sha1')}\nSHA-256 {v.info.get('sha256')}")
+        print("variante conocida:", v.info.get("variant") or "no registrada")
+        for w in v.warnings: print("AVISO:", w)
         print("VÁLIDO" if v.ok else "NO RECONOCIDO: " + "; ".join(v.errors))
         return 0 if v.ok else 2
     if a.cmd == "list":

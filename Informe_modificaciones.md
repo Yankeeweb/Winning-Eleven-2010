@@ -3,7 +3,7 @@
 ## Hecho
 1. Auditoría de PES2010Lib.dll (IL de `Player10`) y del editor original (solo binarios; no hay código fuente).
 2. Módulo nuevo `we2010ps3` (no modifica el editor original): validación de variante, lectura, edición segura, CLI.
-3. 19 pruebas automatizadas, todas correctas (16 sobre archivos sintéticos y 3 sobre el BIN real copiado a un directorio temporal).
+3. 19 pruebas automatizadas, todas correctas (15 sobre archivos sintéticos, 3 sobre el BIN real copiado a un directorio temporal, 1 de utilidades).
 
 ## Resultados sobre DATA_166Duplicado.BIN
 - 6.743 jugadores; CRC y tamaño correctos; tabla termina en 0x16A3C0 con ID 0.

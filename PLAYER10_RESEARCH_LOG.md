@@ -100,3 +100,20 @@ Informe: [PLAYER10_BOOT_SELECTOR_RECONSTRUCTION.md](PLAYER10_BOOT_SELECTOR_RECON
 5. Preparar un decodificador de solo lectura una vez que el mapa de offsets esté suficientemente estable.
 
 La comparación Aoki vs DATA no sirve para ampliar la semántica de Player10 porque sus 6.678 registros son idénticos; se necesita otra variante genuinamente distinta o una fuente independiente.
+
+## 2026-12-10 — Revisión de WE2010PS3 y cruce Boots.ini
+
+Se revisó la rama separada `dev/we2010ps3`, que contiene una primera biblioteca C# para lectura EDIT.BIN, registros de 220 bytes y un mapper experimental entre versiones.
+
+Se detectaron y corrigieron en esa rama tres riesgos del mapper:
+- Copiar estadísticas directamente podía borrar el marcador raw >99 de rol/habilidad en offsets 118–143. Ahora se conserva la marca y se limita el perfil neutral a 0–99.
+- La altura en offset 160 usa dos ramas de codificación según raw <=57 o raw >57. Ahora se codifica según la rama del registro destino y se rechaza el cruce de umbral.
+- El peso en offset 161 comparte el bit alto con `Untucked_shirt`. Ahora se conserva ese bit al cambiar Weight.
+
+También se agregó validación del campo de tamaño de cabecera (archivo - 32), se ampliaron las pruebas sintéticas y se corrigió el README que anunciaba exportación CSV no implementada.
+
+Informe: [WE2010PS3_CODE_REVIEW.md](WE2010PS3_CODE_REVIEW.md).
+
+Además, `Boots.ini` contiene 25 etiquetas no vacías mientras el selector reconstruido admite 32 valores. Se documentó el orden como tabla candidata, no como equivalencia confirmada: [PLAYER10_BOOT_LABELS_CROSSCHECK.md](PLAYER10_BOOT_LABELS_CROSSCHECK.md).
+
+**Limitación:** las pruebas C# no se pudieron ejecutar en el entorno de revisión porque no había compilador .NET disponible. La rama sigue sin escritura de EDIT.BIN y sin adaptadores de origen WE/PES 2008/2009.

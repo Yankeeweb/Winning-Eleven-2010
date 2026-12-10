@@ -312,3 +312,40 @@ El ejecutable conecta ambas partes:
 - **Confirmado por IL:** el orden en ambos métodos de guardado es Face flag, Hair flag y finalmente FaceMode.
 - **Inferencia respaldada por nombres y llamadas:** los getters alimentan los valores booleanos que después se guardan en el objeto.
 - **Pendiente:** reconstruir la asignación exacta de columnas/celdas de la grilla y verificar si todas las rutas de edición pasan por estas rutinas. Un camino alternativo que invoque `set_FaceMode` sin sincronizar los flags puede producir resultados diferentes.
+
+
+## 11. Correlación de low5 con los flags calculados en los 6.678 jugadores
+
+Se cruzaron los cinco bits bajos de `HairSlot` y `FaceSlot` con los resultados de los getters reconstruidos a partir de los bytes 163/215 y con el `FaceMode` devuelto por la DLL.
+
+### 11.1 Resultado principal
+
+Los valores `low5` aparecen tanto en jugadores con flag true como false. Por lo tanto, **low5 no es por sí solo el booleano HasLinkedHair ni HasLinkedFace**.
+
+- HairSlot low5 en los grupos HasLinkedHair=false: 0–6 y 25–31.
+- HairSlot low5 en los grupos HasLinkedHair=true: 0–7 y 25–31.
+- FaceSlot low5 en HasLinkedFace=true (los 22 Special): 0, 1, 5 y 26–31.
+- FaceSlot low5 en HasLinkedFace=false: también aparecen valores de los grupos 0–7 y 25–31.
+
+La amplia superposición descarta una lectura simple del tipo “bit bajo activo = linked”. El valor 7 aparece en HairSlot true, pero no en los grupos false de esta base; con esta muestra no alcanza para asignarle un significado especial.
+
+### 11.2 Conteos de control
+
+Los conteos derivados reproducen los totales ya calculados:
+- HasLinkedHair: 4.026 true / 2.652 false.
+- HasLinkedFace: 22 true / 6.656 false.
+- FaceMode: 6.335 Default / 22 Special / 149 Build / 172 Scan.
+
+La correlación se hizo con los valores raw del CSV y con las condiciones exactas reconstruidas de los getters. No se usó el contenido de los slots para calcular los flags.
+
+### 11.3 Interpretación y siguiente hipótesis de trabajo
+
+Los cinco bits bajos parecen codificar una dimensión adicional del slot (variante, subíndice o atributo del recurso), independiente del booleano de enlace calculado por los getters. Todavía no es posible escoger entre esas posibilidades.
+
+La siguiente prueba útil es agrupar registros por `base_index = slot >> 5` y comparar, dentro de cada base de `Faces.txt`, las variantes `low5` con:
+1. HairSlot frente a FaceSlot del mismo jugador.
+2. `FaceMode` y los bytes 163/215.
+3. Repeticiones del mismo jugador o de la misma base de recurso.
+4. Casos conocidos con apariencia especial/escaneada/build.
+
+No se debe cambiar ni normalizar `low5` al editar slots hasta conocer su función.

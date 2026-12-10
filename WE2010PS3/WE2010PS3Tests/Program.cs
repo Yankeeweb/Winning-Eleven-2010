@@ -59,7 +59,9 @@ namespace WE2010PS3Tests
             source.Name = "Imported";
             source.ShirtName = "IMPORT";
             source.SetStatistic(0, 88);
-            byte[] result = PlayerTransferMapper.CreateTargetRecord(target, source, new PlayerImportOptions());
+            PlayerImportOptions basicOptions = new PlayerImportOptions();
+            basicOptions.ImportStatistics = true;
+            byte[] result = PlayerTransferMapper.CreateTargetRecord(target, source, basicOptions);
 
             if (result[3] != 0x23 || result[2] != 0x01) throw new Exception("Fallo: el ID destino debe conservarse.");
             if (result[118] != 88) throw new Exception("Fallo: estadística importada.");
@@ -103,9 +105,11 @@ namespace WE2010PS3Tests
             byte[] target = new byte[PlayerRecord.Size];
             PlayerTransferProfile source = new PlayerTransferProfile();
             source.SetStatistic(0, 100);
+            PlayerImportOptions options = new PlayerImportOptions();
+            options.ImportStatistics = true;
             try
             {
-                PlayerTransferMapper.CreateTargetRecord(target, source, new PlayerImportOptions());
+                PlayerTransferMapper.CreateTargetRecord(target, source, options);
                 throw new Exception("Fallo: debía rechazar estadística fuera de rango.");
             }
             catch (ArgumentOutOfRangeException) { }

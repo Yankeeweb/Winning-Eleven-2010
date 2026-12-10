@@ -1,6 +1,12 @@
 <Project ToolsVersion="3.5" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup><Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration><Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform><ProductVersion>9.0.30729</ProductVersion><SchemaVersion>2.0</SchemaVersion><ProjectGuid>{2E41C4B1-3F2E-4F5C-A611-1B2010000001}</ProjectGuid><OutputType>Library</OutputType><RootNamespace>WE2010PS3Lib</RootNamespace><AssemblyName>WE2010PS3Lib</AssemblyName><TargetFrameworkVersion>v3.5</TargetFrameworkVersion></PropertyGroup>
   <ItemGroup><Reference Include="System" /><Reference Include="System.Core" /></ItemGroup>
-  <ItemGroup><Compile Include="EditBin.cs" /><Compile Include="PlayerRecord.cs" /><Compile Include="Crc32.cs" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="EditBin.cs" />
+    <Compile Include="PlayerRecord.cs" />
+    <Compile Include="Crc32.cs" />
+    <Compile Include="PlayerTransferProfile.cs" />
+    <Compile Include="PlayerTransferMapper.cs" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

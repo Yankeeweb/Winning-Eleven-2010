@@ -153,3 +153,17 @@ No corregir automáticamente el setter a 212 sin comparar la DLL y el formato PS
 ## 9. Consistencia de getters/setters
 
 La comparación de los pares de métodos y el desajuste SkinColor 212 → 208 están resumidos en [PLAYER10_GETTER_SETTER_CONSISTENCY_AUDIT.md](PLAYER10_GETTER_SETTER_CONSISTENCY_AUDIT.md).
+
+## 10. Reconstrucción ampliada de Boot (204–205)
+
+La estructura del selector ya fue reconstruida con los cuerpos completos de `get_Boot` y `set_Boot`, y contrastada con los 6.678 registros Aoki. El campo codifica un valor de 5 bits mediante el componente alto de byte 204 y el nibble bajo de byte 205. El setter conserva los cinco bits inferiores de byte 204 y el nibble alto de byte 205.
+
+- Entradas válidas reconstruidas: 0–31.
+- Round-trip simulado sobre 213.696 casos (6.678 registros × 32 valores): sin discrepancias.
+- 6.113 registros tienen el nibble bajo de byte 205 en 0–3.
+- 565 registros tienen valores 4–15, que el getter no decodifica como un selector válido; deben conservarse si no se editan.
+- El caso r=3 usa la constante IL 769; no se observó byte204 % 32 = 31 en la muestra.
+
+El significado visual de los 32 valores sigue sin estar identificado. Ver el informe completo: [PLAYER10_BOOT_SELECTOR_RECONSTRUCTION.md](PLAYER10_BOOT_SELECTOR_RECONSTRUCTION.md).
+
+**Estado actualizado:** estructura de lectura/escritura Boot reconstruida a nivel de DLL y contrastada estadísticamente; validación visual en PS3 y equivalencias de modelos de botas pendientes.

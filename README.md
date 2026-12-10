@@ -21,4 +21,4 @@ PS3 Editing
 - [Bytes opacos y offsets sin propiedad identificada](PLAYER10_UNMAPPED_BYTES_AUDIT.md).
 - [Consistencia entre getters y setters de Player10](PLAYER10_GETTER_SETTER_CONSISTENCY_AUDIT.md).
 - [Registro cronológico de investigación Player10](PLAYER10_RESEARCH_LOG.md).
-
+- [Reconstrucción del selector Boot 204–205](PLAYER10_BOOT_SELECTOR_RECONSTRUCTION.md): fórmula exacta del getter/setter, distribución de 6.678 registros y validación round-trip de 213.696 casos.

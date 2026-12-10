@@ -43,7 +43,8 @@ La inspección de los getters/setters de `PES2010Lib.Player10` muestra que vario
 
 El getter devuelve el byte crudo si es <=99 y resta 128 si es >99. El mismo byte también alimenta un getter booleano de rol/habilidad que evalúa raw >99. El setter usa el estado previo del byte para conservar esa marca y escribe el nuevo valor más 128 cuando la marca estaba activa.
 
-El mapper actualizado:
+El mapper actualizado (con importación de estadísticas desactivada por defecto):
+- Solo procesa estadísticas cuando `ImportStatistics = true`.
 - Acepta estadísticas neutrales de 0 a 99.
 - Conserva la marca preexistente del registro destino (raw >99).
 - Escribe valor o valor+128 según el estado previo.
@@ -85,6 +86,8 @@ Las pruebas sintéticas cubren:
 - Codificación de Height en ambas ramas.
 - Preservación de `Untucked_shirt` al cambiar Weight.
 - Rechazo de estadísticas neutrales fuera de 0–99.
+
+Los datos físicos y las estadísticas están desactivados por defecto en las opciones. Esto evita que un perfil nuevo, todavía vacío, sobrescriba accidentalmente valores del destino. La importación de cada bloque requiere opt-in explícito.
 
 No se ha ejecutado todavía un compilador C#/.NET en el entorno de esta revisión; las pruebas están añadidas al proyecto pero no se declaran como ejecutadas.
 

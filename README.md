@@ -22,3 +22,5 @@ PS3 Editing
 - [Consistencia entre getters y setters de Player10](PLAYER10_GETTER_SETTER_CONSISTENCY_AUDIT.md).
 - [Registro cronológico de investigación Player10](PLAYER10_RESEARCH_LOG.md).
 - [Reconstrucción del selector Boot 204–205](PLAYER10_BOOT_SELECTOR_RECONSTRUCTION.md): fórmula exacta del getter/setter, distribución de 6.678 registros y validación round-trip de 213.696 casos.
+- [Cruce del selector Boot con Boots.ini](PLAYER10_BOOT_LABELS_CROSSCHECK.md): 25 etiquetas para un selector de 32 valores; equivalencias aún provisionales.
+- [Revisión técnica de la rama WE2010PS3](WE2010PS3_CODE_REVIEW.md): hallazgos, correcciones del mapper y límites de la primera herramienta C#.

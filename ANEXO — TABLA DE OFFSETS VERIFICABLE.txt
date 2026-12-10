@@ -1,0 +1,259 @@
+Agregaría esta sección al documento. La tabla separa **offset relativo al jugador**, **offset absoluto en el BIN** y **grado de verificación**. También deja explícita una corrección importante: el primer registro comienza en `0xFC`, no en `0x2B4`.
+
+\# ANEXO — TABLA DE OFFSETS VERIFICABLE\
+Proyecto: Winning Eleven 2010 PS3\
+Archivo de referencia: BLJM60224EEDIT.BIN\
+Modo de trabajo: solo lectura\
+\
+\============================================================\
+1\. ESTRUCTURA GENERAL DEL ARCHIVO\
+\============================================================\
+\
+Cabecera:\
+\- Inicio: 0x000000\
+\- Tamaño: 252 bytes (0xFC)\
+\- Final: 0x0000FB\
+\
+Tabla principal de jugadores:\
+\- Inicio: 0x0000FC\
+\- Tamaño por registro: 220 bytes (0xDC)\
+\- Cantidad: 6.678 registros\
+\- Último registro: 0x166B08\
+\- Final exclusivo de la tabla: 0x166BE4\
+\
+Fórmula para localizar un jugador:\
+\
+OFFSET = 0xFC + (ÍNDICE × 220)\
+\
+Los índices comienzan en cero.\
+\
+Ejemplos:\
+\- Jugador 0: 0x0000FC\
+\- Jugador 1: 0x0001D8\
+\- Jugador 2: 0x0002B4\
+\- Jugador 3: 0x000390\
+\
+IMPORTANTE:\
+0x2B4 no es el comienzo de la tabla. Es el comienzo del tercer registro.\
+\
+\============================================================\
+2\. TABLA DE OFFSETS DEL REGISTRO DE JUGADOR\
+\============================================================\
+\
+Los offsets de esta tabla son relativos al comienzo de cada registro.\
+\
+OFFSET | TAMAÑO | CAMPO | ESTADO\
+\
++0     | 4      | ID del jugador (big-endian) | CONFIRMADO\
++4     | Variable | Nombre japonés UTF-8 | IDENTIFICADO\
++50    | Variable | Nombre latino | IDENTIFICADO\
++96    | Variable | Segundo nombre / nombre de camiseta | CANDIDATO\
+\
++112   | 2      | CallName | IDENTIFICADO EN DLL\
++114   | 1      | Spacing | IDENTIFICADO EN DLL\
++115   | 1      | ActiveCallname | IDENTIFICADO EN DLL\
++116   | 1      | StrongerFoot | IDENTIFICADO EN DLL\
++117   | 1      | Registered | IDENTIFICADO EN DLL\
+\
++118   | 1      | Attack | IDENTIFICADO\
++119   | 1      | Defence | IDENTIFICADO\
++120   | 1      | BodyBalance | IDENTIFICADO\
++121   | 1      | Stamina | IDENTIFICADO\
++122   | 1      | TopSpeed | IDENTIFICADO\
++123   | 1      | Acceleration | IDENTIFICADO\
++124   | 1      | Response | IDENTIFICADO\
++125   | 1      | Agility | IDENTIFICADO\
++126   | 1      | DribbleAcc | IDENTIFICADO\
++127   | 1      | DribbleSpeed | IDENTIFICADO\
++128   | 1      | ShortPassAcc | IDENTIFICADO\
++129   | 1      | ShortPassSpeed | IDENTIFICADO\
++130   | 1      | LongPassAcc | IDENTIFICADO\
++131   | 1      | LongPassSpeed | IDENTIFICADO\
++132   | 1      | ShootAcc | IDENTIFICADO\
++133   | 1      | ShootPower | IDENTIFICADO\
++134   | 1      | ShootTechnique | IDENTIFICADO\
++135   | 1      | FKAcc | IDENTIFICADO\
++136   | 1      | Swerve | IDENTIFICADO\
++137   | 1      | Header | IDENTIFICADO\
++138   | 1      | Jump | IDENTIFICADO\
++139   | 1      | TeamWork | IDENTIFICADO\
++140   | 1      | Technique | IDENTIFICADO\
++141   | 1      | Aggression | IDENTIFICADO\
++142   | 1      | Mentality | IDENTIFICADO\
++143   | 1      | GKSkill | IDENTIFICADO\
+\
++144–145 | 2    | Lesiones / pie débil / condición | PARCIAL\
++146–148 | 3    | Sin identificación | PENDIENTE\
++149   | 1      | Reputation | IDENTIFICADO EN DLL\
++150   | 1      | GrowthType | IDENTIFICADO EN DLL\
++151–159 | 9    | Sin identificación completa | PENDIENTE\
+\
++160   | 1      | Height | IDENTIFICADO EN DLL\
++161   | 1      | Weight | IDENTIFICADO EN DLL\
++162   | 1      | Sin identificación | PENDIENTE\
++163   | 1      | Appearance Flags | IDENTIFICADO PARCIALMENTE\
++164   | 2      | HairSlot | IDENTIFICADO\
++166   | 2      | FaceSlot | IDENTIFICADO\
++168–200 | 33   | Accesorios y apariencia | PARCIAL\
++201   | 1      | SkinTexture | IDENTIFICADO EN DLL\
++202–203 | 2    | Sin identificación | PENDIENTE\
++204–205 | 2    | Boot | IDENTIFICADO EN DLL\
++206–211 | 6    | Sin identificación completa | PENDIENTE\
++212   | 1      | SkinColor | IDENTIFICADO EN DLL\
++213   | 1      | UniformSocks | IDENTIFICADO EN DLL\
++214–215 | 2    | Flags/campos desconocidos | PENDIENTE\
++216   | 1      | Nationality | IDENTIFICADO EN DLL\
++217   | 1      | Sin identificación | PENDIENTE\
++218   | 1      | Age | IDENTIFICADO EN DLL\
++219   | 1      | Sin identificación | PENDIENTE\
+\
+Tamaño total del registro: 220 bytes (0xDC).\
+\
+NOTA:\
+IDENTIFICADO EN DLL significa que la propiedad existe en Player10 y se\
+ha localizado su posición candidata. No significa que todos los bits\
+del campo estén completamente descifrados.\
+\
+Los campos que comparten bytes o utilizan máscaras deben conservarse\
+hasta conocer sus operaciones exactas de lectura y escritura.\
+\
+\============================================================\
+3\. TABLA DE OFFSETS ABSOLUTOS DE LA CABECERA\
+\============================================================\
+\
+OFFSET       | TAMAÑO | CONTENIDO | ESTADO\
+\
+0x00–0x03    | 4  | Identificador/versión: 01 00 0F 01 | PARCIAL\
+0x04–0x07    | 4  | Tamaño del archivo menos 32 | CONFIRMADO\
+0x08–0x0B    | 4  | CRC32 IEEE big-endian | CONFIRMADO\
+0x0C–0x0F    | 4  | Ceros | OBSERVADO\
+0x10–0x23    | 20 | Metadatos/reservado | PENDIENTE\
+0x24–0x2C    | 9  | Texto japonés ダミー | CONFIRMADO\
+0x2D–0x51    | 37 | Relleno | OBSERVADO\
+0x52–0x56    | 5  | DUMMY | CONFIRMADO\
+0x57–0x7F    | 41 | Relleno | OBSERVADO\
+0x80–0x84    | 5  | DUMMY | CONFIRMADO\
+0x85–0xFB    | 119 | Datos de control/campos desconocidos | PARCIAL\
+\
+Dos bytes que deben preservarse:\
+\- 0xBC\
+\- 0xED\
+\
+Cambian entre las versiones japonesas examinadas.\
+Su significado todavía no está identificado.\
+\
+\============================================================\
+4\. BLOQUE FINAL DEL ARCHIVO\
+\============================================================\
+\
+Inicio: 0x55E1E0\
+Tamaño: 4.200 bytes (0x1068)\
+Cantidad: 30 registros\
+Tamaño por registro: 140 bytes (0x8C)\
+Final: 0x55F247\
+Final exclusivo: 0x55F248\
+\
+Estructura de cada registro:\
+\- 138 bytes: 00\
+\- 2 bytes finales: FF FF\
+\
+Fórmula:\
+\
+OFFSET = 0x55E1E0 + (ÍNDICE × 140)\
+\
+Índices: 0 a 29.\
+\
+El último marcador FF FF ocupa los dos últimos bytes del archivo.\
+\
+El significado funcional de estos 30 registros continúa pendiente.\
+No modificarlos.\
+\
+\============================================================\
+5\. VERIFICACIONES NUMÉRICAS\
+\============================================================\
+\
+ARCHIVO: BLJM60224EEDIT.BIN\
+\
+Tamaño:\
+5.632.584 bytes\
+\
+Inicio de jugadores:\
+0xFC\
+\
+Cantidad:\
+6.678\
+\
+Tamaño de registro:\
+220 bytes\
+\
+Cálculo:\
+0xFC + (6.678 × 220) = 0x166BE4\
+\
+Último registro:\
+0x166B08\
+\
+Último byte de la tabla:\
+0x166BE3\
+\
+CRC32 almacenado y calculado:\
+C4566C52\
+\
+OTRAS COMPROBACIONES DE CRC32:\
+\
+BLJM60224EEDIT.BIN\
+C4566C52 = C4566C52\
+\
+DATA_166Duplicado.BIN\
+7E0FE777 = 7E0FE777\
+\
+BLJM60176EEDIT.BIN\
+C4A7DA02 = C4A7DA02\
+\
+El CRC se calcula sobre el archivo completo, poniendo temporalmente\
+a cero los cuatro bytes de 0x08–0x0B.\
+\
+\============================================================\
+6\. REGLAS PARA CONSIDERAR UN OFFSET VERIFICADO\
+\============================================================\
+\
+CONFIRMADO:\
+Comprobado directamente mediante estructura, comparación o cálculo\
+repetible sobre los archivos.\
+\
+IDENTIFICADO:\
+La propiedad o campo se localizó en la DLL o en una estructura,\
+pero todavía puede faltar comprobar su comportamiento en el BIN.\
+\
+PARCIAL:\
+Se conoce una parte del campo, pero no su distribución completa.\
+\
+CANDIDATO:\
+La interpretación es razonable, pero todavía no está demostrada.\
+\
+PENDIENTE:\
+No existe evidencia suficiente para asignarle un significado.\
+\
+\============================================================\
+7\. REGLAS DE SEGURIDAD PARA LA FUTURA HERRAMIENTA\
+\============================================================\
+\
+1\. No modificar los archivos originales.\
+2\. Trabajar siempre sobre una copia.\
+3\. No cambiar el tamaño de los registros.\
+4\. No alterar los campos desconocidos.\
+5\. No modificar los bytes compartidos sin conocer sus máscaras.\
+6\. Preservar la cabecera salvo los campos que deban actualizarse.\
+7\. Preservar los 30 registros finales.\
+8\. Recalcular el CRC32 después de cualquier modificación.\
+9\. Comparar el archivo resultante byte por byte con el original.\
+10\. Registrar cada campo modificado y su offset absoluto.\
+\
+OBJETIVO:\
+Construir una especificación binaria verificable que permita leer,\
+exportar, editar e importar individualmente los 6.678 registros\
+sin destruir datos desconocidos.\
+\
+
+**Dos aclaraciones importantes:** la tabla ya permite calcular cualquier offset absoluto de jugador sin ambigüedad. Sin embargo, los campos de apariencia y los bytes 144–159 todavía no están completamente descifrados; no conviene tratarlos como editables hasta validar sus máscaras y operaciones.
+
+La corrección del inicio `0xFC` y los límites de los 6.678 registros están respaldados por la auditoría del BIN. Los offsets de propiedades y estadísticas proceden del informe de reconstrucción de `Player10`. La cabecera, el CRC32 y el bloque final están documentados en la auditoría correspondiente.

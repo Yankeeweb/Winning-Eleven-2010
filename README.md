@@ -10,20 +10,15 @@ PS3 Editing
 - [Auditoría CRC32 de EDIT.BIN](PLAYER10_EDIT_BIN_CRC_AUDIT.md).
 - [Auditoría de equipos y planteles](WE2010_EQUIPOS_PLANTELES_AUDIT.md).
 
-
-
 ## Auditorías de Player10
 
-- [Atributos secundarios, posiciones y habilidades (offsets 116–159)](PLAYER10_SECONDARY_ATTRIBUTES_SKILLS_AUDIT.md)
-- [Auditoría de modos de apariencia](PLAYER10_APPEARANCE_MODE_AUDIT.md)
-- [Reconstrucción de FaceMode](PLAYER10_FACEMODE_RECONSTRUCTION.md)
+- [Auditoría general de getters y setters](PLAYER10_ACCESSORS_AUDIT.md).
+- [Atributos secundarios, posiciones y habilidades (offsets 116–159)](PLAYER10_SECONDARY_ATTRIBUTES_SKILLS_AUDIT.md).
+- [Distribución empírica de atributos secundarios y apariencia Aoki](PLAYER10_AOKI_SECONDARY_FIELDS_DISTRIBUTION.md).
+- [Apariencia, accesorios y equipamiento (offsets 161–213)](PLAYER10_APPEARANCE_ACCESSORIES_AUDIT.md).
+- [Auditoría de modos de apariencia](PLAYER10_APPEARANCE_MODE_AUDIT.md).
+- [Reconstrucción de FaceMode](PLAYER10_FACEMODE_RECONSTRUCTION.md).
+- [Bytes opacos y offsets sin propiedad identificada](PLAYER10_UNMAPPED_BYTES_AUDIT.md).
+- [Consistencia entre getters y setters de Player10](PLAYER10_GETTER_SETTER_CONSISTENCY_AUDIT.md).
+- [Registro cronológico de investigación Player10](PLAYER10_RESEARCH_LOG.md).
 
-- [Apariencia, accesorios y equipamiento (offsets 161–213)](PLAYER10_APPEARANCE_ACCESSORIES_AUDIT.md)
-
-- [Distribución empírica de atributos secundarios y apariencia Aoki](PLAYER10_AOKI_SECONDARY_FIELDS_DISTRIBUTION.md)
-
-- [Bytes opacos y offsets sin propiedad identificada](PLAYER10_UNMAPPED_BYTES_AUDIT.md)
-
-- [Consistencia entre getters y setters de Player10](PLAYER10_GETTER_SETTER_CONSISTENCY_AUDIT.md)
-
-- [Registro cronológico de investigación Player10](PLAYER10_RESEARCH_LOG.md)

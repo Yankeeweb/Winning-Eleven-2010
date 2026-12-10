@@ -26,3 +26,5 @@ PS3 Editing
 - [Revisión técnica de la rama WE2010PS3](WE2010PS3_CODE_REVIEW.md): hallazgos, correcciones del mapper y límites de la primera herramienta C#.
 - [Catálogo de API de jugadores PES2008Lib](PES2008_PLAYER_API_CATALOG.md): 268 miembros documentados del modelo Player, con estadísticas, habilidades, apariencia, accesorios y movimiento; sin offsets confirmados.
 - [Revisión del traductor DATA BIN](DATA_BIN_TRANSLATOR_REVIEW.md): validación de cabecera, CRC original/salida y estado de GitHub Actions.
+- [Script seguro de traducción DATA BIN](tools/traducir_DATA_BIN.py): valida tamaño y CRC de origen, traduce nombres en un archivo nuevo y recalcula CRC.
+- [Código de la herramienta WE2010PS3](https://github.com/Yankeeweb/Winning-Eleven-2010/tree/dev/we2010ps3/WE2010PS3): rama de desarrollo con lector C# de solo lectura y mapper experimental.

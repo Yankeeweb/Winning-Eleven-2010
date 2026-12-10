@@ -68,14 +68,14 @@ Los cuerpos IL contienen lógica adicional y el CSV conserva deliberadamente los
 | 116 | StrongerFoot | Accede a `playerData[116]` y aplica operaciones de módulo/comparación. | Confirmado como campo codificado |
 | 117 | Registered | Accede a `playerData[117]` y divide el valor para mapearlo a estados. | Confirmado como campo codificado |
 
-No se debe tratar StrongerFoot ni Registered como valores escalares simples hasta completar el mapa de sus subcampos.
+El mapa de subcampos de StrongerFoot y Registered está reconstruido en [PLAYER10_SECONDARY_ATTRIBUTES_SKILLS_AUDIT.md](PLAYER10_SECONDARY_ATTRIBUTES_SKILLS_AUDIT.md): ambos comparten bytes con estilos y otros componentes.
 
 ## 3. Lesión, reputación y crecimiento
 
 | Offset | Propiedad | Hallazgo IL | Estado |
 |---:|---|---|---|
-| 144 | Injury | El getter lee el byte 144 y lo divide por 64 antes de mapear el resultado. Esto sitúa el estado de lesión en la parte alta del byte. | Codificación parcial confirmada |
-| 149 | Reputation | El getter lee el byte 149 y utiliza operaciones de módulo con 128, 64, 32 y 16. Es un byte con subcampos, no un entero simple. | Campo empaquetado confirmado; subcampos pendientes |
+| 144 | Injury / WeakFootFreq | Injury usa byte/64; WeakFootFreq usa (byte%64)/8 + 1. | Subcampos identificados |
+| 149 | Reputation / FlipFlap / Cruyff_Turn | Reputation = byte%8; otros getters consultan componentes 32 y 64. | Subcampos identificados; setters con advertencias |
 | 150 | GrowthType | Getter y setter acceden directamente a `playerData[150]`. | Confirmado offset |
 
 El resto de los bytes 145–148 y 151–159 no queda explicado por esta inspección. No asignarles funciones por proximidad.
@@ -198,3 +198,14 @@ Esto demuestra la serialización práctica del archivo `.player10` para el edito
 - [AOKI_PLAYERS_DATABASE.md](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/AOKI_PLAYERS_DATABASE.md)
 
 **Modo de trabajo:** solo lectura sobre los BIN originales. Este documento registra el análisis de la DLL; no modifica archivos del juego.
+
+
+## 11. Auditorías específicas ampliadas
+
+- [Posiciones, estadísticas secundarias y habilidades (116–159)](PLAYER10_SECONDARY_ATTRIBUTES_SKILLS_AUDIT.md).
+- [Distribución empírica Aoki de atributos secundarios y apariencia](PLAYER10_AOKI_SECONDARY_FIELDS_DISTRIBUTION.md).
+- [Apariencia, accesorios y equipamiento (161–213)](PLAYER10_APPEARANCE_ACCESSORIES_AUDIT.md).
+- [Modos de apariencia y flags 163/215](PLAYER10_APPEARANCE_MODE_AUDIT.md).
+- [Reconstrucción FaceMode y HasLinkedHair](PLAYER10_FACEMODE_RECONSTRUCTION.md).
+- [Bytes opacos sin propiedad identificada](PLAYER10_UNMAPPED_BYTES_AUDIT.md).
+- [Consistencia getter/setter](PLAYER10_GETTER_SETTER_CONSISTENCY_AUDIT.md).

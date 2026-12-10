@@ -131,3 +131,15 @@ Advertencias:
 - El siguiente paso de mayor valor es inspeccionar los cuerpos IL de `PESLib.Player.Main.GetValue/SetValue` y los accesores de las clases de jugador.
 
 Informe: [PES2008_PLAYER_API_CATALOG.md](PES2008_PLAYER_API_CATALOG.md).
+
+## 2026-12-10 — Auditoría del traductor DATA BIN
+
+Se revisó el script `tools/traducir_DATA_BIN.py` y el workflow `build-data-bin.yml`.
+
+La primera versión copiaba los nombres latinos a los campos japoneses pero no recalculaba el CRC32 de cabecera. Se corrigió el script para validar tamaño y CRC de origen, restringir los cambios a los campos de nombre, recalcular el CRC32 IEEE y verificar la salida antes de escribir un archivo nuevo.
+
+El script actualizado está en `main` y en `data-bin-traducido-20261209`. El commit actual de la rama de traducción es `da2d08ab8e24e0ad9c5d1e5b9c4bcfaaeb02f5e1`.
+
+El workflow tuvo tres ejecuciones previas; la última fue exitosa en el commit `1f41033...`, anterior a la corrección CRC. Su artefacto no debe usarse como BIN final. Todavía no hay ejecución Actions para la versión corregida.
+
+Informe: [DATA_BIN_TRANSLATOR_REVIEW.md](DATA_BIN_TRANSLATOR_REVIEW.md).

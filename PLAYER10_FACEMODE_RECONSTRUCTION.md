@@ -100,12 +100,13 @@ En las demás combinaciones devuelve falso.
 
 ### 3.3 HasLinkedHair
 
-El getter devuelve verdadero exactamente cuando:
+El getter tiene varias ramas explícitas y un fallback final. Su comportamiento IL exacto es:
 
-- A está en 81–88, 209–216, 97–104 o 225–232; y
-- B está entre 0 y 31.
+- False explícito cuando A está en 1–8 y B en 0–31; A está en 1–8 y B en 96–127; A está en 129–144 y B en 0–31; A está en 129–144 y B en 96–127; o A está en 17–24, 145–152, 33–40 o 161–168 con B en 0–31.
+- True explícito cuando A está en 81–88, 209–216, 97–104 o 225–232 y B está en 0–31.
+- Si ninguna de esas ramas coincide, el getter devuelve false únicamente cuando B es exactamente 128; en cualquier otro caso devuelve true si B es distinto de cero.
 
-En las demás combinaciones devuelve falso. El método tiene variables locales inicializadas y el valor de fallback es false; no es un resultado indeterminado.
+Este fallback es importante: el getter no se limita a los cuatro rangos true explícitos. El recuento corregido sobre los 6.678 registros Aoki es 4.026 true y 2.652 false.
 
 ## 4. Estado interno de los setters de enlace
 
@@ -238,9 +239,9 @@ Los resultados de los getters de vinculación fueron:
 | Getter | Verdaderos |
 |---|---:|
 | HasLinkedFace | 22 |
-| HasLinkedHair | 4 |
+| HasLinkedHair | 4.026 |
 
-Los cuatro registros que el getter clasifica con `HasLinkedHair = true` son:
+Los cuatro registros clasificados como true por las ramas explícitas son (además de 4.022 resultados true del fallback):
 
 | Jugador | A | B |
 |---|---:|---:|

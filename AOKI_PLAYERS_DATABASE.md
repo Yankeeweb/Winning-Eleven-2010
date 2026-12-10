@@ -35,3 +35,21 @@ Esta base sustituye como referencia de investigación a la antigua tabla de IDs 
 Los campos de HairSlot, FaceSlot, Face Hair y Appearance Flags todavía requieren validación interna. El CSV conserva sus bytes para no perder información, pero no inventa interpretaciones. Los valores de atributos también se mantienen crudos donde existen máscaras o subcampos pendientes de separar.
 
 El antiguo `IDPlayers.ini` no fue sobrescrito. Para análisis de la versión Aoki, usar `IDPlayers_AOKI.ini` y `Players_AOKI.csv`.
+
+## Auditoría de integridad de IDPlayers_AOKI.ini — 2026-12-10
+
+Se volvió a generar conceptualmente la tabla desde su fuente correcta y se comparó, entrada por entrada, contra `Players_AOKI.csv`. La validación del archivo ya versionado `IDPlayers_AOKI.ini` dio:
+
+- Registros del CSV: **6.678**.
+- Entradas del INI, sin contar `[ID]`: **6.678**.
+- Correspondencias exactas `player_id=name_latin`: **6.678/6.678**.
+- IDs faltantes: **0**.
+- Entradas sobrantes: **0**.
+- IDs duplicados: **0**.
+- Primera entrada: `72=ABE`.
+- Última entrada: `105893=NOIMEIT`.
+- Orden: coincide con el orden de los registros del BIN/CSV; IDs crecientes.
+
+**Conclusión operativa:** `IDPlayers_AOKI.ini` es la tabla de IDs válida para Aoki y sustituye a `IDPlayers.ini` en cualquier tarea referida a esta base. Se conserva `IDPlayers.ini` sin sobrescribirlo para no destruir la referencia histórica de la otra versión. No se debe consultar como fuente de nombres Aoki ni mezclar sus entradas con la tabla Aoki.
+
+La comparación histórica con `IDPlayers.ini` es solo informativa y no participa en la generación ni validación de `IDPlayers_AOKI.ini`.

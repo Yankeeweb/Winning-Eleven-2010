@@ -148,3 +148,8 @@ La instrucción de destino del setter es `ldc.i4 208`, seguida por el cálculo q
 **Conclusión:** el setter no es simétrico con el getter. Su uso puede modificar el byte 208, que no tiene una propiedad nombrada en la clase, y dejar intacto el valor que muestra `get_SkinColor`. El comportamiento se considera un defecto o desajuste de la DLL hasta que una prueba contra la aplicación original demuestre otra cosa.
 
 No corregir automáticamente el setter a 212 sin comparar la DLL y el formato PS3; para nuestra herramienta, el campo crudo 212 debe conservarse y cualquier escritura de SkinColor debe implementarse por separado y con validación.
+
+
+## 9. Consistencia de getters/setters
+
+La comparación de los pares de métodos y el desajuste SkinColor 212 → 208 están resumidos en [PLAYER10_GETTER_SETTER_CONSISTENCY_AUDIT.md](PLAYER10_GETTER_SETTER_CONSISTENCY_AUDIT.md).

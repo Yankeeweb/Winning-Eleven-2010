@@ -152,3 +152,25 @@ Buscar una tercera fuente independiente (otro EDIT con registros comparables, da
 - `PLAYER10_GETTER_SETTER_CONSISTENCY_AUDIT.md`
 
 **Modo de trabajo:** solo lectura. No se modificaron BIN, registros ni archivos de juego.
+
+
+## 7. Pista comparativa sobre barba y rasgos faciales
+
+Se contrastó la API documentada de `PES2008Lib.xml` con el modelo `PES2010Lib.Player10`:
+
+- En PES2008 aparece `PESLib.Player.AppearanceClass.BeardClass`.
+- Sus propiedades documentadas son `BeardType`, `RGB` y `NumericRGB`; el XML las describe como tipo y color de barba.
+- En el volcado completo disponible de `PES2010Lib.Player10` (`Player10_il.txt`, 315 métodos) no aparecen identificadores `Beard`, `Mustache`, `Moustache` ni `FacialHair`.
+- La búsqueda de esas cadenas en el ensamblado `PES2010Lib.dll` tampoco encontró coincidencias ASCII.
+
+### Interpretación limitada
+
+Esto demuestra una diferencia en la superficie de API documentada/expuesta: PES2008 tenía una clase de barba explícita; Player10 de PES2010 no presenta una propiedad equivalente con esos nombres.
+
+**No demuestra que WE2010 PS3 no tenga barba o bigote.** La función podría estar integrada en los recursos de rostro, en otro bloque de datos, en una clase no incluida en el volcado disponible o en recursos externos al modelo Player10.
+
+Tampoco se pueden trasladar los offsets o códigos de PES2008 a PS3. El XML de PES2008 no proporciona offsets, y no se ha reconstruido aquí el IL de sus accesores de barba.
+
+### Próxima comprobación
+
+Inspeccionar el modelo de apariencia de PES2008 solo como referencia estructural (incluidos los accesores de `BeardType` y color), y buscar en los recursos de WE2010 PS3 una tabla de variantes faciales o de barba. Cualquier posible equivalencia debe validarse contra registros y recursos de la edición PS3 antes de asignar offsets.

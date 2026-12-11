@@ -219,3 +219,113 @@ Las fuentes siguientes se usaron como referencias de investigación. Son fuentes
 ## 8. Reproducibilidad
 
 Los IDs y nombres PS3 de las tablas de roster se obtienen de `WE2010_rosters_con_numero.csv`. Las equivalencias son el resultado de cotejar listas históricas y fichas externas. Antes de editar un jugador, comprobar siempre el `player_id` y el registro de 220 bytes correspondiente en el BIN de destino.
+
+
+## 9. Gales — roster PS3 y equivalencias
+
+**Team ID en `IDTeams.ini`:** 4.  
+**Fakes.ini team ID:** 33.  
+**Cantidad:** 23 registros, extraídos de `WE2010_rosters_con_numero.csv`.
+
+| Nombre PS3 | Player ID | Identidad real | Evidencia / observación |
+|---|---:|---|---|
+| HENNESSEY | 32135 | Wayne Hennessey | Nombre real; aparece en WECN 2009 como #1 |
+| J. COLLINS | 9541 | James Collins | Nombre real; WECN 2009 #13 |
+| NILGARNA | 99998 | Lewin Nyatanga | Lista de nombres PES 2010 |
+| AIRBILL | 105291 | Ashley Williams | Lista PES 2010 y listas posteriores |
+| GARDE | 102829 | Chris Gunter | Lista PES 2010 |
+| BALE | 35496 | Gareth Bale | Nombre real; PES Master #3 |
+| D. EDWARDS | 39237 | David Edwards | Nombre real; PES Master confirma ID 39237 |
+| RAMSEY | 38082 | Aaron Ramsey | Nombre real; WECN 2009 #17 |
+| VORSSIN | 98342 | David Vaughan | PES Master identifica Vorssin como D. Vaughan |
+| BELLAMY | 804 | Craig Bellamy | Nombre real; WECN 2009 #10 |
+| CHANES | 106271 | Simon Church | PES Master identifica Chanes como S. Church |
+| BOAZ MYHILL | 38089 | Boaz Myhill | Nombre real; PES Master #1 |
+| PLOIS | 98340 | Lewis Price | Lista WECN 2009 |
+| MORTOL | 101033 | Craig Morgan | Lista histórica de nombres PES |
+| EARTHONG | 106272 | Neal Eardley | Lista nacional 2012; PES Master confirma la variante Earthong |
+| SAM RICKETTS | 30181 | Sam Ricketts | Nombre real; WECN 2009 #4 |
+| C. SALETCHER | 95716 | Carl Fletcher | Lista histórica PES 2010; WECN #8 |
+| LEYDON | 99997 | Joe Ledley | Lista WECN 2009 y lista nacional posterior |
+| COLLISON | 37295 | Jack Collison | WECN 2009 #20 |
+| CORTAILE | 98344 | David Cotterill | WECN 2009 #21 |
+| CHEBERTON | 103893 | Ched Evans | PES Master confirma la ficha ficticia Cheberton y su identidad |
+| VOKES | 39245 | Sam Vokes | WECN 2009 #22 |
+| EARLTOU | 70146 | Robert Earnshaw | WECN 2009 #18; PES Master confirma el registro Earltou |
+
+### Cambios de versión y cautelas
+
+- El roster PS3 contiene **CHANES = Simon Church** y **CHEBERTON = Ched Evans** como dos registros distintos. No deben confundirse. La lista más antigua de nombres de PES 2010 asigna Cheberton a Ched Evans; la base PES Master de generaciones posteriores identifica Chanes como Simon Church.
+- **EARTHONG = Neal Eardley** es una incorporación/variante que no aparece en la lista WECN 2009 consultada. El perfil PES Master conserva el nombre ficticio Earthong y muestra la generación PES 2010; la lista nacional de 2012 lo identifica como Eardley.
+- **VORSSIN = David Vaughan** está respaldado por la ficha de PES Master; no es Carl Robinson. La lista WECN de 2009 incluye a Carl Robinson, pero el roster PS3 que estamos documentando no contiene un jugador con ese nombre ficticio.
+- El roster PS3 contiene **D. EDWARDS** como nombre real y **EARTHONG** como Eardley; ambos son registros distintos.
+- La lista WECN 2009 aporta dorsales de su propia plantilla. Sirve para corroborar jugadores coincidentes, pero no para asignar automáticamente dorsales al roster PS3 posterior. Para Earthong/Chanes y las demás variaciones se necesita la ficha de la generación concreta o una comprobación del juego.
+
+## 10. Angola — roster PS3 y equivalencias
+
+**Team ID en `IDTeams.ini`:** 1041.  
+**Fakes.ini team ID:** 34.  
+**Cantidad:** 23 registros, extraídos de `WE2010_rosters_con_numero.csv`.
+
+| Nombre PS3 | Player ID | Identidad real | Dorsal PES Master 2010 | Edad | Altura | Pos. |
+|---|---:|---|---:|---:|---:|---|
+| CATNEL | 106339 | Carlos Fernandes (Carlos) | 12 | 30 | 188 cm | GK |
+| MANERAZ | 71871 | Rui Marques | 15 | 32 | 180 cm | CB |
+| KALON | 98473 | Kali | 5 | 30 | 187 cm | CB |
+| ZUINA | 98503 | Francisco Zuela | 10 | 26 | 183 cm | CMF |
+| XAPTA | 101001 | Xara | 4 | 21 | 180 cm | DMF |
+| MALENO | 106518 | Mabiná | 21 | 21 | 178 cm | SB |
+| GILDINGUA | 98492 | Sebastião Gilberto (Gilberto) | 11 | 27 | 176 cm | SMF |
+| BEIBAI | 103271 | Dédé | 19 | 28 | 185 cm | DMF |
+| STVORAL | 104932 | Stélvio | 20 | 20 | 189 cm | SMF |
+| MANUCHO | 35462 | Manucho | 23 | 26 | 188 cm | CF |
+| FARAIO | 98508 | Flávio | 16 | 29 | 175 cm | SS |
+| LACHO | 98468 | Lamá | 1 | 28 | 193 cm | GK |
+| WAGROL | 106338 | Wilson Alegre (Wilson) | 22 | 25 | 184 cm | GK |
+| JUNGUA | 98472 | Jamba | 3 | 32 | 183 cm | CB |
+| MARM ALESA | 98489 | Marco Airosa | 2 | 25 | 178 cm | SB |
+| YAGA ATLA | 98471 | Yamba Asha | 6 | 31 | 177 cm | SB |
+| JASKINA | 105428 | Jamuana | 13 | 24 | 180 cm | SB |
+| ALEZ MARACAL | 98491 | André Macanga | 8 | 31 | 175 cm | DMF |
+| ZE CALRAN | 98498 | Zé Kalanga | 17 | 25 | 170 cm | SMF |
+| DJENAM | 106340 | Djalma | 14 | 22 | 175 cm | SMF |
+| JAYM | 105429 | Job Ricardo (Job) | 7 | 22 | 180 cm | CF |
+| ROUI | 98512 | Love Cabungula (Love) | 18 | 30 | 183 cm | CF |
+| MANTORRAS | 4485 | Pedro Mantorras | 9 | 27 | 180 cm | CF |
+
+### Observaciones
+
+- La ficha de equipo PES Master PES 2010 proporciona los 23 nombres de juego, dorsales, edades, alturas y posiciones. Las equivalencias se contrastaron con listas históricas de nombres reales.
+- **CATNEL = Carlos Fernandes**: el nombre de la ficha de equipo es Carlos; el perfil PES Master posterior identifica Catnel como Carlos y conserva el ID de base 106339.
+- **MANTORRAS** aparece con nombre real en el roster PS3; la ficha PES Master de equipo utiliza el alias **Malyorras** para Pedro Mantorras. No confundir ese alias con un jugador diferente.
+- **ZUINA = Francisco Zuela**, **JUNGUA = Jamba**, **MARM ALESA = Marco Airosa**, **YAGA ATLA = Yamba Asha**, **JASKINA = Jamuana**, **ALEZ MARACAL = André Macanga**, **ZE CALRAN = Zé Kalanga**, **DJENAM = Djalma**, **JAYM = Job** y **ROUI = Love** están respaldados por listas históricas de Angola.
+- La plantilla PS3 no debe reconstruirse desde una lista PES 2012 sin comparar registros: Angola ha sufrido cambios de nombres y jugadores entre ediciones. La tabla de esta sección prioriza el roster real del CSV PS3 y utiliza PES Master PES 2010 para sus atributos de referencia.
+- Los dorsales de esta tabla son los de la ficha externa PES Master PES 2010. No derivan de `number_byte_candidate`.
+
+## 11. Fuentes añadidas para Gales y Angola
+
+- PES Master — Angola PES 2010 (lista de equipo con dorsal, edad, altura y posición): https://www.pesmaster.com/angola/pes-2010/team/1041/
+- PES Master — Catnel/Carlos (ID 106339): https://www.pesmaster.com/catnel/pes-2013/player/106339/
+- PES Master — Ze Calran (ID 98498): https://www.pesmaster.com/ze-calran/pes-2010/player/98498/
+- PES Master — Chanes/Simon Church (ID 106271): https://www.pesmaster.com/chanes/pes-2013/player/106271/
+- PES Master — Earthong/Neal Eardley (ID 106272): https://www.pesmaster.com/earthong/pes-2011/player/106272/
+- PES Master — Vorssin/David Vaughan (ID 98342): https://www.pesmaster.com/vorssin/pes-2012/player/98342/
+- PES Master — Cheberton/Ched Evans (ID 103893): https://www.pesmaster.com/cheberton/pes-2010/player/103893/
+- PES Master — Dalenardy/David Edwards: https://www.pesmaster.com/dalenardy/pes-2010/player/104773/
+- PES Master — Boaz Myhill: https://www.pesmaster.com/boaz-myhill/pes-2010/player/38089/
+- PES Master — Gareth Bale: https://www.pesmaster.com/bale/pes-2010/player/35496/
+- PES Master — Aaron Ramsey: https://www.pesmaster.com/razrough/pes-2010/player/103618/
+- PESPatchs/WECN — lista de nombres reales PES 2010 (Gales y Angola, con dorsales): https://pespatchs.com/2009/10/pes2010-real-player-names-by-wecn.html
+- Neoseeker — foro de equivalencias de nombres falsos PES 2010 (Gales y Angola): https://forums.neoseeker.com/43345/t1437634-real-player-names/
+- PesIdolo — lista de nombres reales de selecciones sin licencia PES 2010: https://pesidolo.foroactivo.com/t25-nombres-reales-de-selecciones-y-equipos-sin-licencia-pes-2010
+- PES Master — Gales PES 2012 (referencia auxiliar para cambios posteriores de roster): https://www.pesmaster.com/wales/pes-2012/team/4/
+
+## 12. Estado actualizado y siguiente bloque
+
+- Bosnia y Herzegovina: 23 equivalencias documentadas.
+- Montenegro: 23 equivalencias documentadas.
+- Serbia: 23 equivalencias documentadas, con diferencias de versión señaladas.
+- Gales: 23 equivalencias documentadas; varias son nombres reales en el BIN y otras corresponden a variantes posteriores.
+- Angola: 23 equivalencias documentadas; se dispone además de dorsales, edades, alturas y posiciones de PES Master 2010.
+- Eslovaquia y Ucrania: los 46 registros PS3 están inventariados; falta terminar la validación individual de equivalencias en el documento.
+- La investigación debe continuar con las demás selecciones del CSV, sin confundir la plantilla de una edición con otra.

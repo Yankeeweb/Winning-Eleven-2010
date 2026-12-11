@@ -195,3 +195,12 @@ Resultados relevantes:
 Auditoría completa y ejemplos por ID: [PLAYER10_CROSS_VERSION_OPAQUE_BYTES_AUDIT.md](research/players/PLAYER10_CROSS_VERSION_OPAQUE_BYTES_AUDIT.md).
 
 No se modificaron BIN ni datos de jugadores. Próxima prioridad: conseguir una tercera fuente independiente o una prueba controlada para resolver bytes 208 y 206–211, y continuar la investigación de recursos Face/Hair/Face Hair.
+
+
+### Comparación de API facial PES2008/PES2010
+
+Se encontró que `PES2008Lib.xml` documenta `AppearanceClass.BeardClass` con `BeardType`, `RGB` y `NumericRGB`. En cambio, el volcado de 315 métodos de `PES2010Lib.Player10` y la tabla de cadenas de `PES2010Lib.dll` no contienen nombres Beard/Mustache/Moustache/FacialHair.
+
+Esto solo confirma que Player10 de PES2010 no expone una propiedad facial equivalente con esos nombres; no demuestra que el juego PS3 carezca de barba/bigote ni identifica offsets. El XML de PES2008 tampoco proporciona offsets transferibles.
+
+La comparación quedó añadida a [PLAYER10_CROSS_VERSION_OPAQUE_BYTES_AUDIT.md](research/players/PLAYER10_CROSS_VERSION_OPAQUE_BYTES_AUDIT.md). Próximo paso: localizar recursos de rostro/barba específicos de WE2010 PS3 o una tercera fuente que permita aislar esos datos.

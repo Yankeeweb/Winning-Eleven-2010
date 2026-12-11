@@ -179,3 +179,19 @@ Resultado: **6.678/6.678 coincidencias exactas**, cero IDs faltantes, cero entra
 La tabla Aoki ya está construida desde el BIN Aoki; no necesita derivarse de la tabla antigua. Desde esta fecha, para toda operación de WE2010/Aoki se debe utilizar exclusivamente `IDPlayers_AOKI.ini` (o el CSV maestro `Players_AOKI.csv` para consultas con más campos). `IDPlayers.ini` queda preservado como referencia histórica de otra versión y no debe utilizarse para resolver nombres Aoki.
 
 No se modificaron BIN, CSV ni registros del juego. Esta actualización solo documenta la verificación de la tabla de nombres.
+
+
+## 2026-12-11 — Comparación cruzada de bytes opacos entre EDITs
+
+Se compararon en memoria `BLJM60176EEDIT.BIN` (tabla desde `0x2B4`, 6.676 registros) y `BLJM60224EEDIT.BIN` (tabla desde `0xFC`, 6.678 registros). Ambas tablas terminan en `0x166BE4`. Los IDs son únicos en cada tabla y hay **5.708 IDs compartidos**, usados como clave de emparejamiento.
+
+Resultados relevantes:
+- Offsets 158, 159 y 219 permanecen en cero en los 5.708 pares. Esto amplía la observación a dos variantes, pero no demuestra que sean reservados.
+- Bytes 206–211 y slots 164–167 presentan cambios en decenas de jugadores; no se deben copiar entre ediciones sin equivalencias.
+- El byte 208 cambia en 48 pares y el byte 212 en 15.
+- En 38 pares cambia 208 mientras 212 permanece igual; en cinco ocurre lo contrario; diez cambian ambos.
+- Esto confirma que 208 y 212 no son copias directas. Refuerza la precaución sobre `set_SkinColor` (getter lee 212, setter escribe 208), pero no identifica el significado de 208 ni prueba si el setter es un bug o una particularidad del editor.
+
+Auditoría completa y ejemplos por ID: [PLAYER10_CROSS_VERSION_OPAQUE_BYTES_AUDIT.md](research/players/PLAYER10_CROSS_VERSION_OPAQUE_BYTES_AUDIT.md).
+
+No se modificaron BIN ni datos de jugadores. Próxima prioridad: conseguir una tercera fuente independiente o una prueba controlada para resolver bytes 208 y 206–211, y continuar la investigación de recursos Face/Hair/Face Hair.

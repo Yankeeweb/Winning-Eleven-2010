@@ -416,3 +416,22 @@ Por tanto, las expresiones anteriores `F || H` para Special y `F || !H` para Sca
 La sección 4 queda corregida tras revisar el método IL completo: después de las ramas explícitas, el método retorna `ldloc.2`. Ese local no recibe una asignación en el cuerpo del método y está inicializado a cero por el método .NET.
 
 Por tanto, el fallback es false, no `byte215 != 0`. En la muestra Aoki hay 4 resultados true, 1.316 false explícitos y 5.358 false de fallback. Se descartan los recuentos anteriores de 4.026 true.
+
+
+## 17. Actualización: tabla física completa de 6.743 jugadores
+
+La auditoría comparativa posterior demostró que los conteos anteriores de esta página se calcularon sobre las 6.678 filas disponibles en `Players_AOKI.csv`, no sobre la tabla física completa. Ambos BIN (`BLJM60224EEDIT.BIN` y `DATA_166Duplicado.BIN`) contienen 6.743 registros de 220 bytes idénticos entre sí. El CSV omitía los últimos 65.
+
+Aplicando las mismas reglas IL a los 6.743 registros físicos:
+
+| FaceMode | Registros |
+|---|---:|
+| Default | 6.393 |
+| Special | 22 |
+| Build | 156 |
+| Scan | 172 |
+| **Total** | **6.743** |
+
+Los getters de enlace siguen dando 22 casos `HasLinkedFace = true` y 4 casos `HasLinkedHair = true`. Ninguno de los 65 registros adicionales cae en Special ni devuelve true en esos getters.
+
+La tabla histórica de 6.678 sigue siendo válida como resultado del CSV, pero no debe describirse como el total del BIN. Ver [auditoría comparativa de los 6.743 registros](PLAYER10_AOKI_6743_BIN_COMPARISON.md) y [CSV suplementario de 65 registros](Players_AOKI_EXTRA_65.csv).

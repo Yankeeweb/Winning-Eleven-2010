@@ -1,0 +1,249 @@
+Perfecto. Vamos a seguir ese orden como hoja de ruta técnica del proyecto **Winning Eleven 2010 PS3**.
+
+La prioridad es reconstruir primero el formato binario de PS3, sin asumir que las estructuras de PC o PS2 son idénticas.
+
+Hay una distinción importante que debemos mantener durante todo el análisis:
+
+- **Confirmado:** datos observados directamente en los archivos.
+- **Hipótesis:** estructuras inferidas por offsets, tamaños o patrones.
+- **Validado:** campos cuya función se demuestra mediante comparación entre registros o archivos.
+
+### Punto de partida: registro de 220 bytes
+
+En la auditoría anterior encontramos estos nombres en `BLJM60176EEDIT.BIN`:
+
+| Jugador | Offset del nombre |
+|---|---:|
+| NAKAZAWA | 742 |
+| KAWAGUCHI | 962 |
+| NAKAMURA | 1182 |
+| NARAZAKI | 1402 |
+| TSUZUKI | 1622 |
+| YAMAGUCHI | 1842 |
+
+La separación constante es de **220 bytes**. También encontramos cadenas asociadas a 46 bytes de distancia de esos nombres.
+
+Esto constituye una pista sólida para investigar registros de longitud fija, pero todavía no demuestra que todo el archivo esté organizado exclusivamente en registros de jugadores de 220 bytes.
+
+### Primera corrección importante: los identificadores
+
+La comparación con `IDPlayers.ini` confirma que los cuatro bytes anteriores al nombre japonés contienen el identificador del jugador en big-endian:
+
+| Jugador | ID decimal | ID hexadecimal |
+|---|---:|---|
+| NAKAZAWA | 135 | `00 00 00 87` |
+| KAWAGUCHI | 155 | `00 00 00 9B` |
+| NAKAMURA | 163 | `00 00 00 A3` |
+| NARAZAKI | 221 | `00 00 00 DD` |
+| TSUZUKI | 243 | `00 00 00 F3` |
+| YAMAGUCHI | 245 | `00 00 00 F5` |
+
+Esto es mucho más concluyente que una simple coincidencia de nombres.
+
+También podemos establecer una estructura parcial:
+
+<box border radius="lg" padding={3} gap={2}>
+  **Registro candidato de 220 bytes**
+  <row align="center" gap={1}>
+    <box background="#2463A5" radius="sm" padding={2} flex="1">
+      <text color="#FFFFFF" weight="semibold" size="xs">ID</text>
+      <text color="#FFFFFF" size="xs">4 bytes</text>
+    </box>
+    <box background="#277D70" radius="sm" padding={2} flex="3">
+      <text color="#FFFFFF" weight="semibold" size="xs">Nombre japonés</text>
+      <text color="#FFFFFF" size="xs">UTF-8 y relleno</text>
+    </box>
+    <box background="#956B27" radius="sm" padding={2} flex="3">
+      <text color="#FFFFFF" weight="semibold" size="xs">Nombre ASCII</text>
+      <text color="#FFFFFF" size="xs">Nombre de camiseta candidato</text>
+    </box>
+  </row>
+  <caption>Esquema parcial, no representación definitiva de los 220 bytes. Los campos posteriores todavía deben identificarse.</caption>
+</box>
+
+La distancia entre el comienzo del nombre japonés y el nombre ASCII es de 46 bytes. El ID aparece 4 bytes antes del nombre japonés.
+
+### Reconstrucción de la tabla de jugadores: primer resultado
+
+Al recorrer el BIN con una separación de 220 bytes encontramos algo todavía más interesante:
+
+<badge color="success">Estructura confirmada parcialmente</badge>
+
+- Inicio del primer registro: `0x2B4` (692 decimal).
+- Tamaño del registro: 220 bytes (`0xDC`).
+- Registros consecutivos con identificadores válidos y correlacionables: **6.676**.
+- Último registro de ese bloque: índice 6.675.
+- Final del bloque: offset decimal `1.469.412`.
+
+La coincidencia de los primeros 6.676 identificadores con `IDPlayers.ini` permite distinguir esta tabla de otras estructuras que aparecen posteriormente en el BIN.
+
+**Una advertencia importante:** no debemos dividir los 5,26 MB completos por 220 y llamar jugadores a todos los resultados. Después de la tabla aparecen otras regiones, con estructuras diferentes y registros que también pueden presentar datos a intervalos similares.
+
+### Campos identificados hasta ahora
+
+| Offset relativo | Tamaño | Interpretación |
+|---|---:|---|
+| `+0` | 4 | ID del jugador, big-endian |
+| `+4` | Variable | Nombre japonés UTF-8 |
+| `+50` | Variable | Nombre ASCII |
+| `+96` | Variable | Segundo nombre ASCII |
+| `+112` en adelante | Variable | Datos binarios del jugador |
+
+La distinción entre los dos nombres ASCII es importante. Por ejemplo, Park Ji-sung tiene el nombre completo en un campo y `JISUNG` en el otro. Son candidatos claros a nombre del jugador y nombre de camiseta, respectivamente.
+
+No asignaría todavía los atributos individuales a sus offsets definitivos: para eso necesitamos relacionar los bytes con las propiedades de `Player10` de la DLL.
+
+### Mapa de atributos obtenido de PES2010Lib.dll
+
+La inspección de los métodos internos de `Player10` permitió recuperar offsets que podemos contrastar con el BIN.
+
+| Offset | Campo |
+|---:|---|
+| 112 | CallName |
+| 114 | Spacing |
+| 115 | ActiveCallname |
+| 116 | StrongerFoot |
+| 117 | Registered |
+| 118–143 | Atributos principales |
+| 144–145 | Lesiones y atributos de pie débil/condición |
+| 149 | Reputation |
+| 150 | GrowthType |
+| 160 | Height |
+| 161 | Weight |
+| 163 | Flags de apariencia |
+| 164 | HairSlot |
+| 166 | FaceSlot |
+| 168–200 | Accesorios y apariencia |
+| 201 | SkinTexture |
+| 204–205 | Boot |
+| 212 | SkinColor |
+| 213 | UniformSocks |
+| 216 | Nationality |
+| 218 | Age |
+
+Los 26 atributos principales siguen esta secuencia:
+
+| Offset | Atributo |
+|---:|---|
+| 118 | Attack |
+| 119 | Defence |
+| 120 | BodyBalance |
+| 121 | Stamina |
+| 122 | TopSpeed |
+| 123 | Acceleration |
+| 124 | Response |
+| 125 | Agility |
+| 126 | DribbleAcc |
+| 127 | DribbleSpeed |
+| 128–131 | Pases cortos y largos |
+| 132–138 | Disparo, efecto, cabezazo y salto |
+| 139–143 | TeamWork, Technique, Aggression, Mentality, GKSkill |
+
+**Importante:** varios campos comparten bytes porque utilizan máscaras de bits. No debemos modificarlos como si fueran atributos independientes de un byte completo.
+
+---
+
+### 2. Resultado de la reconstrucción de jugadores
+
+<box border radius="lg" padding={3} gap={3}>
+  <grid columns={2} gap={3}>
+    <grid-item>
+      <title size="2xl" color="success" tabularNums>6.676</title>
+      <text color="secondary" size="xs">Registros de jugadores encontrados</text>
+    </grid-item>
+    <grid-item>
+      <title size="2xl" tabularNums>6.838</title>
+      <text color="secondary" size="xs">Entradas de IDPlayers.ini</text>
+    </grid-item>
+    <grid-item>
+      <title size="2xl" tabularNums>160</title>
+      <text color="secondary" size="xs">Slots editables reservados</text>
+    </grid-item>
+    <grid-item>
+      <title size="2xl" tabularNums>2</title>
+      <text color="secondary" size="xs">Nombres sin registro en la tabla principal</text>
+    </grid-item>
+  </grid>
+  <divider color="subtle"/>
+  La diferencia queda explicada exactamente: 6.676 + 160 + 2 = 6.838.
+</box>
+
+Los dos nombres pendientes son:
+
+- AOKI (ID 41).
+- ABE (ID 72).
+
+Los 160 identificadores reservados van de `1048576` a `1048735`.
+
+Por lo tanto, ya tenemos una cantidad real de registros para la tabla principal. No debemos confundirla con el número de identificadores que contiene el INI.
+
+---
+
+### 3. Primeros resultados sobre equipos
+
+También encontré una coincidencia muy interesante con `IDTeams.ini`.
+
+- El archivo contiene 341 entradas.
+- Encontramos 271 coincidencias de nombres e identificadores.
+- Corresponden a 270 IDs únicos.
+- En 255 separaciones consecutivas aparece un intervalo de exactamente 1.896 bytes.
+
+Ejemplos:
+
+| Equipo | ID | Offset del nombre |
+|---|---:|---:|
+| AUSTRIA | 21 | 2.016.034 |
+| BELGIUM | 9 | 2.017.930 |
+| BOSNIA AND HERZEGOVINA | 1170 | 2.019.826 |
+| ENGLAND | 5 | 2.029.306 |
+| JAPAN | 52 | 2.144.962 |
+| MANCHESTER UNITED | 100 | 2.201.842 |
+
+El identificador de cuatro bytes aparece inmediatamente antes del nombre y coincide con `IDTeams.ini`.
+
+Además, encontramos nombres localizados separados por 70 bytes.
+
+Esto coincide con la estructura de nombres que expone `Team10` en la DLL:
+
+| Campo | Offset en TeamByte |
+|---|---:|
+| TeamName | 0 |
+| TeamName_French | 70 |
+| TeamName_German | 140 |
+| TeamName_Italian | 210 |
+| TeamName_Spanish | 280 |
+| TeamName_Portugues | 700 |
+
+También aparecen propiedades para:
+- Identificadores de equipos.
+- Logos.
+- Colores.
+- Estadios.
+- Cantos.
+
+<badge color="success">Correspondencia estructural prometedora</badge>
+
+Todavía no doy por demostrado que 1.896 sea el tamaño definitivo de cada registro de equipo. Hay que comprobar sus límites y campos restantes.
+
+---
+
+### Estado general de la investigación
+
+| Orden | Trabajo | Estado |
+|---|---|---|
+| 1 | Registro de jugadores de 220 bytes | <badge color="success">Muy avanzado</badge> |
+| 2 | Tabla de jugadores e IDPlayers.ini | <badge color="success">Reconstruida</badge> |
+| 3 | Equipos y formaciones | <badge color="warning">En investigación</badge> |
+| 4 | EDIT frente a OPTION | Pendiente |
+| 5 | Protección y checksum | Pendiente |
+
+### Archivos de referencia
+
+- [BIN PS3 original](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/BLJM60176EEDIT.BIN)
+- [IDPlayers.ini](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/IDPlayers.ini)
+- [IDTeams.ini](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/IDTeams.ini)
+- [PES2010Lib.dll](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/PES2010Lib.dll)
+
+**Mi siguiente paso será terminar de validar los campos de apariencia y atributos del registro de 220 bytes, y después reconstruir la estructura de equipos y formaciones directamente sobre el BIN japonés.**
+
+Todo este trabajo se mantiene en modo de solo lectura: no he modificado archivos ni realizado commits en el repositorio.

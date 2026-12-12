@@ -1,0 +1,155 @@
+Encontré un avance importante en la reconstrucción de la apariencia. Esta vez pude cruzar automáticamente **los 6.678 registros de jugadores de `Players_AOKI.csv` con las 1.500 entradas de `Faces.txt`**.
+
+El resultado permite identificar cómo se relacionan los valores de `HairSlot` y `FaceSlot` con los nombres de los modelos faciales.
+
+## 1. Descubrimiento: `Faces.txt` funciona como índice de modelos
+
+<badge color="success">Correspondencia binaria comprobada</badge>
+
+La relación encontrada es:
+
+\[
+\text{Índice del modelo} =
+\frac{\text{valor hexadecimal del slot}}{0x20}
+\]
+
+El índice es de base 1: corresponde directamente al número de línea de `Faces.txt`.
+
+Por ejemplo:
+
+<box border radius="lg" padding={3} gap={2}>
+  **ABE — ID 72**
+  <row justify="between">
+    <text color="secondary" size="sm">HairSlot</text>
+    **`4A20`**
+  </row>
+  <row justify="between">
+    <text color="secondary" size="sm">FaceSlot</text>
+    **`4A20`**
+  </row>
+  <divider color="subtle"/>
+  \[
+  0x4A20 / 0x20 = 593
+  \]
+  <badge color="success">Coincidencia exacta</badge>
+  **Faces.txt — línea 593: ABE**
+</box>
+
+Otros ejemplos:
+
+| Jugador | ID | Slot | Línea de Faces.txt |
+|---|---:|---:|---:|
+| SATO | 80 | `4D60` | 619 |
+| NAKAZAWA | 135 | `4CA0` | 613 |
+| NAKAMURA | 163 | `4C40` | 610 |
+| NARAZAKI | 221 | `4CC0` | 614 |
+| TSUZUKI | 243 | `4E60` | 627 |
+| YAMAGUCHI | 245 | `ABE0` | 1375 |
+| MAEDA | 220 | `7EC0` | 1014 |
+
+Esto no es una coincidencia aislada: se repite en cientos de registros.
+
+## 2. Resultados del cruce automático
+
+<box border radius="lg" padding={3} gap={3}>
+  **Correspondencia entre jugadores y modelos**
+  <grid columns={3} gap={2}>
+    <grid-item>
+      <title size="2xl" color="success" tabularNums>732</title>
+      <caption>FaceSlot coincidente</caption>
+    </grid-item>
+    <grid-item>
+      <title size="2xl" color="success" tabularNums>669</title>
+      <caption>HairSlot coincidente</caption>
+    </grid-item>
+    <grid-item>
+      <title size="2xl" color="success" tabularNums>639</title>
+      <caption>Ambos coincidentes</caption>
+    </grid-item>
+  </grid>
+  <divider color="subtle"/>
+  | Clasificación | Registros |
+  |---|---:|
+  | Rostro y cabello coincidentes | 639 |
+  | Solo rostro coincidente | 93 |
+  | Solo cabello coincidente | 30 |
+  | Ninguno coincidente | 5.916 |
+</box>
+
+Las coincidencias se calcularon comparando los nombres normalizados, sin distinguir mayúsculas ni acentos.
+
+Una consecuencia interesante: **HairSlot y FaceSlot no necesariamente tienen que apuntar al mismo modelo**.
+
+Encontramos jugadores cuyo rostro corresponde a su entrada de `Faces.txt`, pero cuyo cabello apunta a otra entrada.
+
+Por ejemplo, Barmby tiene un HairSlot que conduce a la entrada de Ribeiro. Esto es evidencia de reutilización de recursos, aunque todavía debemos comprobar visualmente qué parte del modelo se reutiliza.
+
+## 3. Corrección importante: orden de bytes
+
+Aquí aparece una discrepancia con la auditoría anterior de `PES2010Lib.dll`.
+
+El código de la DLL utiliza `BitConverter.ToUInt16`, que en Windows interpreta los dos bytes en little-endian.
+
+Sin embargo, para obtener las correspondencias comprobadas en el BIN de PS3 necesitamos interpretar los slots en big-endian.
+
+Ejemplo:
+
+| Interpretación | Resultado |
+|---|---|
+| Bytes originales | `4A 20` |
+| Big-endian | `0x4A20` |
+| Little-endian | `0x204A` |
+| Índice correcto de Faces.txt | 593 |
+
+Por lo tanto, hay que separar dos cuestiones:
+
+- La interpretación que utiliza la DLL de PC.
+- La codificación efectiva de los slots en el BIN de PS3.
+
+No debemos aplicar directamente los valores obtenidos por `BitConverter` al archivo de PS3.
+
+<badge color="warning">Documentación pendiente de corrección</badge>
+
+## 4. Qué encontramos en los flags de apariencia
+
+También comparé los registros que tienen coincidencias de rostro y cabello con los bytes 163 y 215.
+
+En los 639 registros donde ambos modelos coinciden con el nombre del jugador:
+
+- 359 tienen el byte 163 en decimal 134 (`0x86`).
+- 193 tienen el byte 163 en decimal 135 (`0x87`).
+- 627 tienen los dos bytes 214–215 en `0000`.
+
+Esto muestra una correlación interesante entre las asignaciones de modelos y los flags de apariencia.
+
+Pero todavía no demuestra qué significa cada bit. No voy a etiquetar `0x86` como FaceMode o HairMode sin recuperar las operaciones exactas de los métodos IL.
+
+## 5. Próxima investigación
+
+Ahora tenemos una ruta mucho más concreta:
+
+1. Reconstruir los identificadores de `HairSlot` y `FaceSlot` mediante `Faces.txt`.
+2. Identificar los modelos reutilizados entre jugadores.
+3. Investigar los valores especiales que no son múltiplos de `0x20`.
+4. Descifrar `Activation`, `ActivationDefault` y `FaceMode`.
+5. Averiguar si barba y bigote están incorporados en los modelos o controlados por otros datos.
+
+También quiero investigar especialmente estos casos:
+
+- `Sorin`: HairSlot `1A41`, FaceSlot `0020`.
+- `AYALA`: HairSlot `16A0`, FaceSlot `003F`.
+- `LUCHO`: HairSlot `0480`, FaceSlot `0481`.
+- `LEO FRANCO`: HairSlot `04A3`, FaceSlot `04A0`.
+
+Son buenos candidatos para estudiar las diferencias entre modelos.
+
+## 6. Fuentes utilizadas
+
+- [Faces.txt](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/Faces.txt)
+- [Players_AOKI.csv](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/Players_AOKI.csv)
+- [PLAYER10_ACCESSORS_AUDIT.md](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/PLAYER10_ACCESSORS_AUDIT.md)
+- [PES2010Lib.dll](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/PES2010Lib.dll)
+
+**Estado:** investigación de solo lectura. No modifiqué el repositorio ni los archivos originales.
+
+Mi siguiente prioridad será reconstruir los códigos especiales de cabello y rostro y después abordar los flags. Estamos empezando a convertir los bytes de apariencia en identificadores que podemos relacionar con recursos concretos del juego.

@@ -20,33 +20,33 @@
 
 | Selección | Team ID | Registros | Identidades anotadas |
 |---|---:|---:|---:|
-| Canada | 1099 | 23 | 8 |
-| Costa Rica | 42 | 23 | 9 |
-| Honduras | 43 | 23 | 13 |
-| Mexico | 40 | 23 | 14 |
+| Canada | 1099 | 23 | 20 |
+| Costa Rica | 42 | 23 | 14 |
+| Honduras | 43 | 23 | 18 |
+| Mexico | 40 | 23 | 20 |
 | Trinidad and Tobago | 1118 | 23 | 22 |
-| United States | 39 | 23 | 14 |
+| United States | 39 | 23 | 19 |
 | Venezuela | 1129 | 23 | 23 |
 
 ## Resultados que conviene destacar
 
 ### Canadá
-Se corroboran mediante perfiles de PES Master los IDs de Hitchserno = Lars Hirschfeld (70985), Voljaudin = Will Johnson (99659), Nakaya Felipe = Issey Nakajima-Farran (70875), Joesampton = Josh Simpson (105227) y Hugue = Iain Hume (103468). Otros nombres reales presentes en el roster se conservan; el resto queda pendiente.
+Se corroboran Hitchserno = Lars Hirschfeld (70985), Mckile = Kevin McKenna (100110), Stalmerri = Paul Stalteri (69999), De Muilen = Julian de Guzmán (71949), Voljaudin = Will Johnson (99659), Ramski = Tomasz Radzinski (69682), Furnard = Rob Friend (99660), Vaijkaad = Josh Wagenaar (100410), Carwal = Adrian Cann (105587), Scenault = Adrian Serioux (103463), Heiboutang = Richard Hastings (103460), Hameil = Kevin Harmse (102028), Pognain = Chris Pozniak (103466), Nakaya Felipe = Issey Nakajima-Farran (70875), Bertaure = Patrice Bernier (103465), Joesampton = Josh Simpson (105227), Syjouineau = Simeon Jackson (105589) y Hugue = Iain Hume (103468). **Jasvac** queda en conflicto: las fuentes alternan Dejan Jaković y Dejan Janković. Petroir también conserva una discrepancia entre Jaime Peters y Chris Pozniak; el registro Pognain ya está asignado a Pozniak.
 
 ### Costa Rica
-Se corroboran Kernagoz = Keylor Navas (105313), Bogamoz = Celso Borges (105309), Bortez = Christian Bolaños (98000), Carminaro = Daniel Cambronero (105311), Majham = Roy Myrie (96736), Feli Forranz = Freddy Fernández (101140) y Olguado = Cristian Oviedo (105310). Bryan Ruiz (37907) ya figura con nombre real.
+Se corroboran Kernagoz = Keylor Navas (105313), Aquijuarna = Azofeifa (99640), Bogamoz = Celso Borges (105309), Majham = Roy Myrie (96736), Centena = Walter Centeno (68452), Sago(i)ro = Álvaro Saborío (71372), Gontalez = Ricardo González (68489), Urenas = Michael Umaña (95738), Palhestana = Pablo Herrera (105315), Madcell = Dennis Marshall (105312), Olguado = Cristian Oviedo (105310), Bortez = Christian Bolaños (98000), Enora = Andy Herron (75000) y Nudrin = Randall Brenes (99642). J. Díaz (37905) y Bryan Ruiz (37907) ya aparecen con nombre real. **Carminaro, Feli Forranz y Siquerz** quedan en conflicto entre listas; Margeliz, Malon, Battenquaz y Funcheka siguen pendientes.
 
 ### Honduras
-Se corroboran Baranorez = Noel Valladares (68493), Chulitoz = Osman Chávez (103444), Salzan = Mauricio Sabillón (98968), Iztore = Emilio Izaguirre (103445), Querna = Amado Guevara (95982, cruce externo de dorsal #20), Nogarz = Erick Norales (105229, cruce externo #5), Os Gareia = Óscar García (99034, pendiente de variante de plantilla) y Wair Matelan = Walter Martínez (105316). Maynor Figueroa, Wilson Palacios, Bernárdez, Hendry Thomas y David Suazo ya aparecen con nombre real.
+Se corroboran Baranorez = Noel Valladares (68493), Chulitoz = Osman Chávez (103444), Salzan = Mauricio Sabillón (98968), Iztore = Emilio Izaguirre (103445), Querna = Amado Guevara (95982), Torquelez = Danilo Turcios (98981), Rao Nugre = Ramón Núñez (99037), Cadez Paldo = Carlos Pavón (98985), Cortani = Carlos Costly (103447), Nogarz = Erick Norales (105229), Os Gareia = Óscar García (99034), Wair Matelan = Walter Martínez (105316) y Lenajo = Julio César de León (74410). Maynor Figueroa, Wilson Palacios, Bernárdez, Hendry Thomas y David Suazo ya aparecen con nombre real. Catelaz, Eltogal y Palteraz siguen pendientes.
 
 ### México
-Se corroboran Orgo = Guillermo Ochoa (99638), Oloyio = Ricardo Osorio (71357), Torada = Gerardo Torrado (68660), Brant = Cuauhtémoc Blanco (67100), Corma = José de Jesús Corona (70536), Penaz = Óscar Pérez (67112), Macerga = Héctor Moreno (100951) y Careton = José Antonio Castro (99979). Se conserva la advertencia de que algunos cruces proceden de listas comunitarias con cortes de plantilla distintos.
+Se corroboran Orgo = Guillermo Ochoa (99638), Oloyio = Ricardo Osorio (71357), Torada = Gerardo Torrado (68660), Ojaroiz = Óscar Rojas (101052), Brant = Cuauhtémoc Blanco (67100), Casterraz = Ismael Castro (100950), Corma = José de Jesús Corona (70536), Penaz = Óscar Pérez (67112), Macerga = Jonny Magallón (100951), Careton = José Antonio Castro (99979), Juerzo = Efraín Juárez (106292), Paolobani = Pablo Barrera (103451) y Mexirazca = Alberto Medina (96739). Márquez, Salcido, Guardado, Giovani dos Santos, Guille Franco, Moreno y Vela ya aparecen con nombre real. Riverta, Parentia y Sando siguen pendientes.
 
 ### Trinidad y Tobago
 Se registran equivalencias de la lista de PES 2011 de Neoseeker para los alias que coinciden exactamente con el roster: Ikmince, Aslovel, Dis Lawnece, C. Elpawa, Nomga, Thegadeut, Sinpoa, Kilydanon, Guito, Markfeler, Mic Willans, Antreoss, Thomelt, Cutabon, Lensow, Barullo, Bastin, Tenolo y Joining. La ficha individual de PES Master confirma Aslovel (105591) con Real ID 40055. **Estas equivalencias quedan marcadas como contraste de versión 2011**, no como prueba de que la lista completa sea idéntica al corte PS3.
 
 ### Estados Unidos
-Se corroboran Bontfain = Jonathan Bornstein (100940), Cling = Ricardo Clark (100941), Blawney = Michael Bradley (99402), Chilinder = Steve Cherundolo (68652) y Kujtolan = Sacha Kljestan (103457). Howard, Onyewu, Bocanegra, Spector, Dempsey, Holden, Donovan, Altidore y Guzan ya aparecen con nombre real.
+Se corroboran Bontfain = Jonathan Bornstein (100940), Cling = Ricardo Clark (100941), Blawney = Michael Bradley (99402), Delnerth = Jay DeMerit (100172), Chilinder = Steve Cherundolo (68652), Peyley = Heath Pearce (100946), Kujtolan = Sacha Kljestan (103457), Filander = Benny Feilhaber (102891), Robert = Robbie Rogers (100584) y Singo = Brian Ching (74163). Howard, Onyewu, Bocanegra, Spector, Dempsey, Holden, Donovan, Altidore y Guzan ya aparecen con nombre real. Marton, Bakeman, Mezetoram y Ceroy siguen pendientes.
 
 ### Venezuela
 Los 23 registros se corresponden con nombres reales ya presentes o contrastados en las listas de selección. Se mantiene una distinción crítica por ID:
@@ -61,7 +61,12 @@ Se amplió el cruce con listas históricas de PES 2010 y PES 2012. Se corrigió 
 
 ## Fuentes externas consultadas
 
-- WECN, *PES2010 Real Player Names*: https://pespatchs.com/2009/10/pes2010-real-player-names-by-wecn.html
+- WECN, *PES2010 Real Player Names*:
+- PESPatchs, alias de selecciones PES 2010: https://pespatchs.com/2009/04/all-unlicenced-national-classic-unlockable-players-real-names.html
+- PEShaker, alias de selecciones PES 2010: https://peshaker.blogspot.com/2009/10/
+- PESGaming, listas de alias: https://www.pesgaming.com/forums/threads/all-unlicenced-national-classic-unlockable-players-real-names.64710/
+- Listado de alias Canadá/México PES 2010: https://www.scribd.com/document/143871884/pes-2010
+- https://pespatchs.com/2009/10/pes2010-real-player-names-by-wecn.html
 - PES Master — Canadá PES 2010: https://www.pesmaster.com/canada/pes-2010/team/1099/
 - PES Master — Costa Rica PES 2010: https://www.pesmaster.com/costa-rica/pes-2010/team/42/
 - PES Master — Honduras PES 2010: https://www.pesmaster.com/honduras/pes-2010/team/43/

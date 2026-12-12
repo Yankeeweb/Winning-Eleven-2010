@@ -204,3 +204,21 @@ Se encontró que `PES2008Lib.xml` documenta `AppearanceClass.BeardClass` con `Be
 Esto solo confirma que Player10 de PES2010 no expone una propiedad facial equivalente con esos nombres; no demuestra que el juego PS3 carezca de barba/bigote ni identifica offsets. El XML de PES2008 tampoco proporciona offsets transferibles.
 
 La comparación quedó añadida a [PLAYER10_CROSS_VERSION_OPAQUE_BYTES_AUDIT.md](research/players/PLAYER10_CROSS_VERSION_OPAQUE_BYTES_AUDIT.md). Próximo paso: localizar recursos de rostro/barba específicos de WE2010 PS3 o una tercera fuente que permita aislar esos datos.
+
+
+## 2026-12-11 — Simulación del impacto de set_SkinColor sobre byte 208
+
+Se volvió a inspeccionar el cuerpo IL completo de `get_SkinColor` y `set_SkinColor` en `Player10_il.txt`, y se simuló el setter sobre los 6.678 registros de `Players_AOKI.csv`, sin modificar archivos.
+
+Resultado algebraico: si se llama a `set_SkinColor(get_SkinColor())`, el setter calcula el valor original de byte 212 y lo escribe en byte 208. Byte 212 permanece intacto. Por tanto, volver a guardar el mismo SkinColor puede sobrescribir información opaca de byte 208.
+
+Simulación sobre Aoki:
+- 4.105/6.678 registros cambiarían byte 208.
+- 2.573/6.678 ya tienen byte 208 igual a byte 212.
+- Ningún registro cambia byte 212 en esta operación simulada.
+
+Esto eleva el riesgo de `set_SkinColor` de una asimetría abstracta a una consecuencia reproducible sobre los datos: una llamada con el mismo valor leído puede alterar 4.105 registros. No demuestra que el ejecutable llame al setter durante el guardado ni identifica el significado de byte 208.
+
+Informe: [PLAYER10_SKINCOLOR_SETTER_IMPACT_AUDIT.md](PLAYER10_SKINCOLOR_SETTER_IMPACT_AUDIT.md).
+
+Política: mantener byte 208 y byte 212 en solo lectura; no usar el setter de la DLL ni corregirlo a offset 212 sin prueba controlada. Próximo paso: inspeccionar el flujo de guardado del ejecutable para establecer si invoca `set_SkinColor`.

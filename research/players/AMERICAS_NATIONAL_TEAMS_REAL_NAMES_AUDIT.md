@@ -62,12 +62,11 @@ Se amplió el cruce con listas históricas de PES 2010 y PES 2012. Se corrigió 
 
 ## Fuentes externas consultadas
 
-- WECN, *PES2010 Real Player Names*:
+- WECN, *PES2010 Real Player Names*: https://pespatchs.com/2009/10/pes2010-real-player-names-by-wecn.html
 - PESPatchs, alias de selecciones PES 2010: https://pespatchs.com/2009/04/all-unlicenced-national-classic-unlockable-players-real-names.html
 - PEShaker, alias de selecciones PES 2010: https://peshaker.blogspot.com/2009/10/
 - PESGaming, listas de alias: https://www.pesgaming.com/forums/threads/all-unlicenced-national-classic-unlockable-players-real-names.64710/
 - Listado de alias Canadá/México PES 2010: https://www.scribd.com/document/143871884/pes-2010
-- https://pespatchs.com/2009/10/pes2010-real-player-names-by-wecn.html
 - PES Master — Canadá PES 2010: https://www.pesmaster.com/canada/pes-2010/team/1099/
 - PES Master — Costa Rica PES 2010: https://www.pesmaster.com/costa-rica/pes-2010/team/42/
 - PES Master — Honduras PES 2010: https://www.pesmaster.com/honduras/pes-2010/team/43/

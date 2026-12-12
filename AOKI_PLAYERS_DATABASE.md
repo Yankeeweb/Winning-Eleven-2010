@@ -74,3 +74,4 @@ El CSV histórico tenía 6.678 filas y omitía los últimos 65 registros. Se con
 La antigua auditoría de integridad de `IDPlayers_AOKI.ini` (6.678 entradas) sigue describiendo ese archivo histórico, pero ya no debe usarse como índice completo. El índice completo es `IDPlayers_AOKI_FULL.ini`.
 
 Ver [PLAYER10_AOKI_6743_BIN_COMPARISON.md](PLAYER10_AOKI_6743_BIN_COMPARISON.md) para offsets, comparación binaria y estadísticas actualizadas.
+- [WE2010_FAKESINI_NUMBER_CROSSCHECK.csv](WE2010_FAKESINI_NUMBER_CROSSCHECK.csv): validación de los 1.058 puestos contra las claves de Fakes.ini; conserva como candidato el significado del byte.

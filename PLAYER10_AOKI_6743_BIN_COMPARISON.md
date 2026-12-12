@@ -87,7 +87,7 @@ El campo `old_IDPlayers_ini_name` queda vacío en esas filas porque ninguno de e
 
 ## 5. Apariencia de los 65 registros adicionales
 
-Se aplicaron las reglas IL ya reconstruidas para `FaceMode`, `HasLinkedFace` y `HasLinkedHair` a los bytes 163 y 215 de los 65 registros adicionales.
+Se aplicaron las reglas IL ya reconstruidas para `FaceMode`, `HasLinkedFace` y `HasLinkedHair` a los bytes 163 y 215 de los 65 registros adicionales. Estos conteos describen la salida de los getters de `PES2010Lib.dll` al recibir esos bytes; no demuestran que el motor PS3 use las mismas reglas.
 
 | FaceMode | Registros adicionales |
 |---|---:|
@@ -104,7 +104,7 @@ Se aplicaron las reglas IL ya reconstruidas para `FaceMode`, `HasLinkedFace` y `
 
 Que el índice principal de FaceSlot sea 1 no demuestra por sí solo qué aspecto visual produce el modelo. Tampoco se interpreta el índice de HairSlot mediante `Faces.txt`.
 
-## 6. Recuento actualizado de FaceMode sobre los 6.743 registros
+## 6. Recuento actualizado de FaceMode según la DLL de PC (sin validar en el motor PS3)
 
 | FaceMode | CSV histórico (6.678) | 65 omitidos | BIN completo (6.743) |
 |---|---:|---:|---:|
@@ -286,3 +286,12 @@ Esto aporta evidencia amplia de que el campo de 23 bytes está relacionado con l
 Archivo completo de contraste:
 
 - [WE2010_FAKESINI_NUMBER_CROSSCHECK.csv](WE2010_FAKESINI_NUMBER_CROSSCHECK.csv): los 1.058 puestos, clave candidata y nombre de Fakes.ini cuando coincide.
+
+
+### Advertencia de compatibilidad PS3
+
+El proyecto `we2010ps3` mantiene los bytes 163 y 215 como datos crudos y no los escribe. La documentación actual del módulo advierte que las reglas de la DLL de PC no están validadas como equivalentes al comportamiento del juego PS3. Por tanto:
+
+- Los recuentos de FaceMode/HasLinkedFace/HasLinkedHair de esta auditoría son **clasificaciones según los getters de la DLL de PC**.
+- La reconstrucción de IL demuestra qué calcula esa biblioteca, no qué interpreta necesariamente el motor PS3.
+- No usar estos resultados para modificar los bytes 163/215 del BIN hasta completar una comparación controlada contra el juego o una fuente PS3 específica.

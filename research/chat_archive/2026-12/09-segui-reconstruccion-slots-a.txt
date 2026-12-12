@@ -1,0 +1,21 @@
+Perfecto. Voy a usar **`DATA_166Duplicado(1).BIN` como archivo base**, no el BIN anterior. Ya comprobé que conserva los registros de 220 bytes y que contiene **6.743 jugadores con ID válido**. Los nombres latinos están en el campo `+50`; el campo japonés que vamos a reemplazar empieza en `+4`.
+
+Esto permite conservar los IDs y los datos de los jugadores, incluidos los reemplazos reales que ya hiciste en las selecciones nacionales.
+
+<badge color="success">Archivo generado y verificado</badge>
+
+<box border radius="lg" padding={3} gap={2}>
+  **[Descargar DATA_166Duplicado_ES.BIN](sandbox:/mnt/data/DATA_166Duplicado_ES.BIN)**
+
+  <text color="secondary" size="xs">Tamaño: 5.632.584 bytes · SHA-1: `9b9cabae47e09e9f93c1f5621463efd9d5611b9f`</text>
+</box>
+
+**Qué hice:**
+- Reemplacé el campo de nombre japonés por el nombre latino en **6.743 registros**.
+- Convertí los nombres a formato habitual: `MESSI` → `Messi`, `C. RONALDO` → `C. Ronaldo`.
+- Conservé los nombres de camiseta, IDs, atributos, apariencia y el resto de los datos.
+- Dejé intactos los datos posteriores a la tabla de jugadores.
+
+**Verificación:** el archivo mantiene exactamente el tamaño original y la comparación byte por byte confirma que ningún dato fuera de los campos de nombre fue modificado.
+
+Este es el BIN preparado para que continúes con el proceso de cifrado y transferencia a PS3.

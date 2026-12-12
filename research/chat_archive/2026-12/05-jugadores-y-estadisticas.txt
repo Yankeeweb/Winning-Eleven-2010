@@ -1,0 +1,147 @@
+Tenés razón. Me estaba desviando del objetivo principal. **Volvemos a concentrarnos exclusivamente en los JUGADORES de Winning Eleven 2010 PS3.**
+
+Los equipos, las formaciones y sus estructuras quedan fuera de la investigación por ahora. No necesitamos profundizar en ellos para avanzar con lo que realmente queremos conseguir.
+
+Nuestro objetivo es reconstruir completamente la información de cada jugador y poder traducir, identificar y modificar sus datos sin perder sus características originales.
+
+## Hoja de ruta corregida: jugadores
+
+### 1. Identidad y traducción de nombres
+
+Esta parte ya tiene una base bastante avanzada.
+
+| Offset | Campo | Función |
+|---|---|---|
+| +0 | ID | Identificador del jugador |
+| +4 | Nombre japonés | Nombre original |
+| +50 | Nombre latino | Nombre localizado |
+| +96 | Nombre de camiseta | Nombre corto |
+
+Queremos conseguir:
+- Traducir los nombres japoneses al alfabeto latino.
+- Identificar correctamente a los jugadores ficticios.
+- Recuperar sus nombres reales mediante las equivalencias disponibles.
+- Mantener separados nombre completo y nombre de camiseta.
+- Evitar perder nombres originales durante la traducción.
+
+### 2. Estadísticas y habilidades
+
+Es una de las partes más importantes de la reconstrucción.
+
+Ya tenemos identificada la secuencia de 26 atributos, comenzando en el offset 118.
+
+| Offset | Estadística |
+|---:|---|
+| 118 | Attack |
+| 119 | Defence |
+| 120 | Body Balance |
+| 121 | Stamina |
+| 122 | Top Speed |
+| 123 | Acceleration |
+| 124 | Response |
+| 125 | Agility |
+| 126 | Dribble Accuracy |
+| 127 | Dribble Speed |
+| 128–131 | Short Pass |
+| 132–135 | Long Pass |
+| 136–138 | Shooting, Swerve, Header y Jump (pendiente de separar) |
+| 139 | Teamwork |
+| 140 | Technique |
+| 141 | Aggression |
+| 142 | Mentality |
+| 143 | GK Skill |
+
+Hay que terminar de identificar individualmente los campos y sus máscaras de bits. No debemos asumir que cada byte representa una estadística independiente.
+
+### 3. Apariencia física y características visuales
+
+Esta es otra prioridad fundamental. No queremos limitarnos a las estadísticas.
+
+Ya tenemos identificados estos campos en `Player10`:
+
+| Offset | Campo | Investigación |
+|---:|---|---|
+| 160 | Height | Altura |
+| 161 | Weight | Peso |
+| 163 | Appearance Flags | Banderas de apariencia |
+| 164 | HairSlot | Tipo de cabello |
+| 166 | FaceSlot | Rostro |
+| 168–200 | Accessories | Accesorios y apariencia |
+| 201 | SkinTexture | Textura de piel |
+| 212 | SkinColor | Color de piel |
+
+Tenemos que profundizar especialmente en:
+
+- **Face:** rostro asignado y correspondencia con los modelos disponibles.
+- **Hair:** peinado, tipo de cabello y asignación.
+- **Face Hair:** barba, bigote y otros rasgos faciales.
+- **Skin:** tonalidad y textura.
+- **Appearance Flags:** qué características controla cada bit.
+- Accesorios y elementos visuales adicionales.
+
+Importante: todavía no está demostrado qué byte controla específicamente la barba o el bigote. No quiero atribuirle una función sin comprobarla.
+
+### 4. Características adicionales del jugador
+
+También debemos reconstruir:
+
+| Offset | Campo |
+|---:|---|
+| 112 | CallName |
+| 114 | Spacing |
+| 115 | ActiveCallname |
+| 116 | StrongerFoot |
+| 117 | Registered |
+| 144–145 | Lesiones y atributos de pie débil/condición |
+| 149 | Reputation |
+| 150 | GrowthType |
+| 204–205 | Boot |
+| 216 | Nationality |
+| 218 | Age |
+
+Esto nos permitirá conocer qué información adicional almacena cada registro.
+
+---
+
+## Orden de trabajo a partir de ahora
+
+<box border radius="lg" padding={3} gap={3}>
+  <list connector="solid" marker="number" gap={3}>
+    <list-item>
+      **Completar el mapa binario de jugadores**
+
+      Identificar los 220 bytes, incluidos campos desconocidos y máscaras.
+    </list-item>
+    <list-item>
+      **Reconstruir todas las estadísticas**
+
+      Obtener la correspondencia exacta entre offsets y atributos.
+    </list-item>
+    <list-item>
+      **Reconstruir la apariencia**
+
+      Face, Hair, Face Hair, piel, accesorios y demás características.
+    </list-item>
+    <list-item>
+      **Auditar nombres y traducciones**
+
+      Japoneses, latinos, ficticios y equivalencias con futbolistas reales.
+    </list-item>
+    <list-item>
+      **Construir una base de datos de jugadores**
+
+      ID, nombres, estadísticas, apariencia, nacionalidad, edad y demás campos.
+    </list-item>
+    <list-item>
+      **Preparar herramientas de edición**
+
+      Poder consultar y modificar jugadores individualmente, conservando intactos los datos que no queremos alterar.
+    </list-item>
+  </list>
+</box>
+
+**Una regla para toda la investigación:** no vamos a dar por confirmado un campo solamente porque parezca tener sentido. Vamos a contrastar los registros del BIN, `PES2010Lib.dll`, `IDPlayers.ini` y los archivos de traducción.
+
+Y algo importante: quiero que podamos terminar con una ficha completa por jugador, no simplemente con un editor de nombres.
+
+**El próximo trabajo debe ser profundizar en los offsets 112–218 del registro de 220 bytes, especialmente estadísticas y apariencia, y resolver definitivamente cómo se almacenan Face, Hair y Face Hair.** Nada de desviarnos hacia los equipos.

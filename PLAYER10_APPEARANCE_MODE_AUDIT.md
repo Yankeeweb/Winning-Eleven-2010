@@ -435,3 +435,16 @@ Aplicando las mismas reglas IL a los 6.743 registros físicos:
 Los getters de enlace siguen dando 22 casos `HasLinkedFace = true` y 4 casos `HasLinkedHair = true`. Ninguno de los 65 registros adicionales cae en Special ni devuelve true en esos getters.
 
 La tabla histórica de 6.678 sigue siendo válida como resultado del CSV, pero no debe describirse como el total del BIN. Ver [auditoría comparativa de los 6.743 registros](PLAYER10_AOKI_6743_BIN_COMPARISON.md) y [CSV suplementario de 65 registros](Players_AOKI_EXTRA_65.csv).
+
+
+## 18. Límite de compatibilidad: getters de PC frente al motor PS3
+
+Los conteos y clasificaciones de las secciones anteriores describen la ejecución de los getters reconstruidos desde `PES2010Lib.dll` sobre los bytes del CSV/BIN. No demuestran que el motor PS3 interprete los bytes 163 y 215 con las mismas reglas.
+
+El módulo `we2010ps3` conserva actualmente esos bytes como datos crudos y no los escribe. Hasta validar una prueba controlada en PS3 o encontrar una implementación PS3 equivalente:
+
+- tratar `Activation`, `ActivationDefault`, `FaceMode`, `HasLinkedFace` y `HasLinkedHair` como semántica de la DLL de PC;
+- no usar sus setters para modificar el BIN PS3;
+- conservar los bytes 163 y 215 si no se está realizando una prueba específica.
+
+Los resultados estadísticos de esta auditoría siguen siendo útiles para describir cómo se distribuyen los bytes y cómo los clasifica la DLL, pero no deben presentarse como comportamiento confirmado del juego.

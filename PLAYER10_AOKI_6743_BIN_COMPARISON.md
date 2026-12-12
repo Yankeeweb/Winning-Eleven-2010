@@ -266,3 +266,23 @@ El cruce produce **61 nombres de jugador de Fakes.ini como candidatos de equival
 Archivo de resultados:
 
 - [Players_AOKI_EXTRA_65_FAKESINI_MAP.csv](Players_AOKI_EXTRA_65_FAKESINI_MAP.csv): los 65 registros, su ID y offset, equipo, posición, número candidato y nombre candidato de Fakes.ini cuando existe coincidencia.
+
+
+## 12. Validación amplia del campo number_byte_candidate
+
+Para no basarnos solo en los 63 registros adicionales, se compararon los **1.058 puestos** de `WE2010_rosters_con_numero.csv` con las claves numéricas de las 46 secciones de equipo de `Fakes.ini`. Se normalizó el nombre Bahrain al nombre de sección `BARHAIN`.
+
+| Resultado | Puestos |
+|---|---:|
+| Equipo + número candidato coincide con una clave de Fakes.ini | **894** |
+| Sin sección de equipo correspondiente en Fakes.ini | 115 |
+| Hay sección, pero el número candidato no es una de sus claves | 49 |
+| **Total** | **1.058** |
+
+Los 115 casos sin sección corresponden a los cinco bloques `MASTER LEAGUE HIDE` (23 puestos cada uno), cuyo campo numérico es cero. Los otros 49 casos tienen valores candidatos mayores que 23, fuera de las claves 1–23 presentes en las secciones Fakes.ini. Entre las 894 coincidencias no se repite ninguna combinación equipo/número.
+
+Esto aporta evidencia amplia de que el campo de 23 bytes está relacionado con la clave numérica/número de jugador usado por `Fakes.ini`. Sin embargo, los 49 valores fuera del rango de claves y los bloques Master League impiden declarar que sea un número de camiseta universalmente confirmado. Se conserva el nombre `number_byte_candidate`.
+
+Archivo completo de contraste:
+
+- [WE2010_FAKESINI_NUMBER_CROSSCHECK.csv](WE2010_FAKESINI_NUMBER_CROSSCHECK.csv): los 1.058 puestos, clave candidata y nombre de Fakes.ini cuando coincide.

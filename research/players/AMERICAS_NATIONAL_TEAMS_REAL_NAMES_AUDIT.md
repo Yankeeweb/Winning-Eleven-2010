@@ -55,6 +55,10 @@ Los 23 registros se corresponden con nombres reales ya presentes o contrastados 
 
 No se fusionan aunque compartan apellido. PES Master identifica el ID 39719 como José Salomón Rondón; WECN también distingue ambos delanteros en su lista de Venezuela.
 
+## Revisión de equivalencias (segunda pasada)
+
+Se amplió el cruce con listas históricas de PES 2010 y PES 2012. Se corrigió **Macerga = Jonny Magallón** (no Héctor Moreno), y se dejó Héctor Moreno como nombre directo del registro PS3 independiente. También se retiraron las asignaciones concluyentes de **Carminaro** y **Feli Forranz** por discrepancias entre listas. En Canadá se añadieron Mckile, Stalmerri, De Muilen, Ramski, Furnard, Vaijkaad, Carwal, Scenault, Petroir, Heiboutang, Hameil, Pognain y Bertaure, conservando el conflicto de Petroir/Jasvac.
+
 ## Fuentes externas consultadas
 
 - WECN, *PES2010 Real Player Names*: https://pespatchs.com/2009/10/pes2010-real-player-names-by-wecn.html
@@ -72,3 +76,17 @@ No se fusionan aunque compartan apellido. PES Master identifica el ID 39719 como
 ## Reproducibilidad
 
 El CSV adjunto incluye los 161 registros de los siete equipos, con `team_id`, posición dentro del roster, `player_id`, nombre PS3, identidad anotada, estado y evidencia. Los pendientes permanecen explícitos. Antes de editar cualquier jugador, volver a comprobar el `player_id` y el registro de 220 bytes del BIN objetivo.
+
+
+## Recuento actualizado tras la segunda pasada
+
+| Selección | Registros | Confirmados | Conflictos | Pendientes |
+|---|---:|---:|---:|---:|
+| Canada | 23 | 20 | 2 | 1 |
+| Costa Rica | 23 | 14 | 3 | 6 |
+| Honduras | 23 | 18 | 0 | 5 |
+| Mexico | 23 | 20 | 0 | 3 |
+| Trinidad and Tobago | 23 | 22 | 0 | 1 |
+| United States | 23 | 19 | 0 | 4 |
+| Venezuela | 23 | 23 | 0 | 0 |
+| **Total** | **161** | **136** | **5** | **20** |

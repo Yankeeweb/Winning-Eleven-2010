@@ -671,3 +671,94 @@ No tienen una sección propia en el conjunto de 46 planteles de `Fakes.ini` audi
 ## 6. Trazabilidad
 
 Este informe se generó cruzando los archivos actuales de la rama principal del repositorio el 2026-12-12. No se modificaron `Fakes.ini`, `IDTeams.ini`, `WE2010_rosters_con_numero.csv`, `Players_AOKI.csv` ni ningún BIN.
+
+
+---
+
+## 3. Anexo 2026-12-12 — cruce de alias asiáticos con fuentes PES 2010
+
+Se añadió el archivo [CRUCE_IDENTIDADES_ASIA_ALIAS_2010.csv](CRUCE_IDENTIDADES_ASIA_ALIAS_2010.csv). Cruza el alias e ID del bloque PS3 con listas externas de nombres ficticios/reales. **El ID y el alias PS3 siempre proceden de WE2010_rosters_con_numero.csv; el nombre real y su grafía se conservan tal como aparecen en la fuente externa.**
+
+### 3.1 Resultado cuantitativo
+
+El inventario asiático auditado contiene 13 selecciones × 23 puestos = **299 registros**. El nuevo CSV contiene 238 asignaciones documentadas:
+
+| Clasificación | Registros | Criterio |
+|---|---:|---|
+| alias_exact_2010 | 227 | La fuente externa publica el mismo alias ficticio y su correspondencia. |
+| direct_real_name | 6 | El alias del BIN ya es el nombre real; incluye las seis coincidencias exactas documentadas previamente. |
+| alias_variant_2010 | 4 | La fuente tiene una pequeña variante ortográfica del alias; se conserva como probable, no exacta. |
+| source_uncertain | 1 | La propia fuente marca la identificación con interrogantes. |
+| **Total con entrada en el CSV** | **238** | 233 de las entradas son exactas/directas; 5 requieren reserva. |
+| **Sin correspondencia incorporada** | **61** | No hay una asignación suficientemente respaldada en estas fuentes. |
+
+Distribución por selección:
+
+| Selección | Asignaciones | Pendientes |
+|---|---:|---:|
+| Bahrain | 6 | 17 |
+| China | 11 | 12 |
+| Iran | 17 | 6 |
+| Iraq | 19 | 4 |
+| Kuwait | 16 | 7 |
+| North Korea | 16 | 7 |
+| Oman | 19 | 4 |
+| Qatar | 22 | 1 |
+| Saudi Arabia | 23 | 0 |
+| Syria | 23 | 0 |
+| Thailand | 22 | 1 |
+| UAE | 21 | 2 |
+| Uzbekistan | 23 | 0 |
+| **Total** | **238** | **61** |
+
+### 3.2 Fuentes externas utilizadas
+
+- [PesIdolo — Nombres reales de selecciones y equipos sin licencia PES 2010](https://pesidolo.foroactivo.com/t25-nombres-reales-de-selecciones-y-equipos-sin-licencia-pes-2010), publicado en diciembre de 2009. Aporta correspondencias de alias para las selecciones asiáticas, aunque deja algunos casos con ???.
+- [PeSoccerWorld — nombres de jugadores después de la actualización de Konami](https://foro.pesoccerworld.com/viewtopic.php?t=102204), hilo de junio de 2010. Es especialmente útil para Kuwait, Omán, Arabia Saudita, Siria, Tailandia, UAE y Uzbekistán. También contiene actualizaciones explícitas posteriores dentro del propio hilo.
+- [PESPatchs — All Unlicensed National, Classic & Unlockable Players Real Names](https://pespatchs.com/2009/04/all-unlicenced-national-classic-unlockable-players-real-names.html), fuente de PES 2009 usada solo donde el alias coincide y no se encontró una contradicción más reciente.
+- [PESPatchs — PES2010 Real Player Names by WECN](https://pespatchs.com/2009/10/pes2010-real-player-names-by-wecn.html), usada para contrastar nombres reales ya licenciados o escritos directamente en el BIN; no se utilizó el dorsal como clave para enlazar registros.
+
+### 3.3 Variantes y reservas que no deben confundirse con coincidencias exactas
+
+Las cuatro variantes incluidas con estado alias_variant_2010 son:
+
+- Saudi Arabia: SIAZOIL ↔ la fuente escribe Siazol.
+- UAE: MOHIT QASSIS ↔ la fuente escribe Mohit Qassi.
+- UAE: SALE MKHAILO ↔ la fuente escribe Sale Mkahlo.
+- UAE: FAISIL KHELIE ↔ la fuente escribe Faisal Khele.
+
+La entrada AHADORAM (UAE) queda en source_uncertain: la fuente propone Amer Abdulrahman, pero lo acompaña con interrogantes. No debe tratarse como confirmación.
+
+Hay dos discrepancias entre listas de distintas actualizaciones que se resolvieron conservando la referencia más específica y posterior del hilo de junio de 2010:
+
+- SALSROI: una lista anterior lo vincula con Nirut Surasiang; el hilo de junio de 2010 agrega explícitamente la actualización SALSROI — Anon Sangsanoi. El CSV conserva esta última y la discrepancia queda documentada.
+- SOMARI: una lista PES 2009 lo relaciona con Said Khariri; el hilo de junio de 2010 lo identifica como Saud Ali Khariri. El CSV conserva la forma del hilo posterior.
+
+Los nombres incompletos que publica una fuente (por ejemplo, solo apellido o transliteración abreviada) no se expandieron con datos externos adicionales.
+
+### 3.4 Pendientes por alias PS3
+
+Estos 61 registros permanecen sin identidad asignada en el CSV:
+
+- **Bahrain (17):** JARAN, HURES RAPA, ANIMAN, ARBOMALE, FOR AIKE, SANMEI, MOHMOD JAI, HUKONMER, SALIK IGZA, AFITOG, JONATHANG, ALIKAMALA, MKHAILO FURTO, A. MASTIQI, ALDARABEN, ALDARASIK, A. RUBAIH.
+- **China (12):** YAO ZOU, DONG WAN, ZHANG PONG, ROI HANG, JIA KUAN, JIU NIYI, XU JINWEI, ZEMA QING, MON JOUXIN, ZHANG XIRUI, HAU JARNAN, GAM LANG.
+- **Iran (6):** KIRICAS, HENBORI, HARANOFI, KHLOSNERI, TAYRGER, BOGODANI.
+- **Iraq (4):** MULAKAZAM, AJIN MANDIK, KHAMGHA, DEIT AGMAL.
+- **Kuwait (7):** ANHERGHA, AN KEDOU, AN GEOLI, JESMAHN, SIHOL, KHALMAHDO, ARAHMED.
+- **North Korea (7):** RI KOUHAN, PAK UNDOK, SO CHUNCHOK, YON YU JIN, RIN KAN HU, PAL SOK CHU, KINU MUIL.
+- **Oman (4):** AHMAN, RASLOW, BAMEN ROBERK, M. ROBERK.
+- **Qatar (1):** KHAYAN IBIOM.
+- **Thailand (1):** SUMINE.
+- **UAE (2):** MAYTERE, AWAYBA.
+
+Saudi Arabia, Syria y Uzbekistan no tienen pendientes dentro de este cruce; esto significa que hay una correspondencia para cada alias de esos bloques en las fuentes consultadas, no que las fuentes sean infalibles ni que se haya probado cada identidad dentro del ejecutable.
+
+### 3.5 Límites y correcciones metodológicas
+
+- El CSV no usa number_byte_candidate ni el dorsal de una guía como clave de identidad.
+- Las asignaciones con variante o incertidumbre están etiquetadas y no se cuentan como exactas.
+- La lista de PES 2010 WECN es una plantilla de nombres reales, no una tabla universal de alias; no se cruzaron sus dorsales contra posiciones del BIN.
+- La tabla previa del chat que presentaba Bahrain, China, Iran e Iraq como 23/23 no se incorporó: no tenía respaldo de alias exacto para todos los registros.
+- Tampoco se incorporó la cifra anterior de 160/161 para los equipos clásicos. Esa parte necesita una nueva pasada de verificación independiente antes de modificar el inventario clásico.
+
+No se modificó ningún BIN, CSV fuente ni archivo de juego. Este anexo y el CSV son documentación de investigación; las asignaciones no se aplicaron a los registros binarios.

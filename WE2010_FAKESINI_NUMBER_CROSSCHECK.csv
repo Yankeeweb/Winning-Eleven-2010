@@ -155,7 +155,7 @@ Angola,ANGOLA,15,11,98489,MARM ALESA,Manucho,Exact team + numeric key match
 Angola,ANGOLA,16,20,98471,YAGA ATLA,Xara,Exact team + numeric key match
 Angola,ANGOLA,17,8,105428,JASKINA,Zé Kalanga,Exact team + numeric key match
 Angola,ANGOLA,18,7,98491,ALEZ MARACAL,André Macanga,Exact team + numeric key match
-Angola,ANGOLA,19,24,98498,ZE CALRAN,,Candidate value is not a key in this Fakes.ini team section
+Angola,ANGOLA,19,24,98498,ZE CALRAN,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Angola,ANGOLA,20,22,106340,DJENAM,Love,Exact team + numeric key match
 Angola,ANGOLA,21,12,105429,JAYM,Nuno,Exact team + numeric key match
 Angola,ANGOLA,22,14,98512,ROUI,Jamuana,Exact team + numeric key match
@@ -296,7 +296,7 @@ Togo,TOGO,18,20,98567,ARGNE,Dossevi,Exact team + numeric key match
 Togo,TOGO,19,11,98562,MLO SAYLAIN,Adebayor,Exact team + numeric key match
 Togo,TOGO,20,7,39926,F. AYITÉ,Romao,Exact team + numeric key match
 Togo,TOGO,21,15,98572,DONAITQUI,Akoto,Exact team + numeric key match
-Togo,TOGO,22,24,105464,JAROUQUI,,Candidate value is not a key in this Fakes.ini team section
+Togo,TOGO,22,24,105464,JAROUQUI,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Togo,TOGO,23,19,106370,KTORINMBI,M. Salifou,Exact team + numeric key match
 Tunisia,TUNISIA,1,1,9480,KASRAOUI,Hamdi Kasraoui,Exact team + numeric key match
 Tunisia,TUNISIA,2,14,103266,GUANOI,Radhi Jaïdi,Exact team + numeric key match
@@ -531,49 +531,49 @@ China,CHINA,23,19,99093,GAM LANG,Yu Han Chao,Exact team + numeric key match
 Iran,IRAN,1,22,71443,KIRICAS,Zandi,Exact team + numeric key match
 Iran,IRAN,2,2,97098,AGADIY,Hosseini,Exact team + numeric key match
 Iran,IRAN,3,5,102295,HOSSADONI,Ashjari,Exact team + numeric key match
-Iran,IRAN,4,45,105306,HENBORI,,Candidate value is not a key in this Fakes.ini team section
+Iran,IRAN,4,45,105306,HENBORI,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Iran,IRAN,5,20,105307,HARANOFI,Madanchi,Exact team + numeric key match
 Iran,IRAN,6,6,33051,TEYMOURIAN,Nekounam,Exact team + numeric key match
 Iran,IRAN,7,15,71433,HIMENI,Kh. Heydari,Exact team + numeric key match
 Iran,IRAN,8,19,105303,KHLOSNERI,Hajsafi,Exact team + numeric key match
-Iran,IRAN,9,28,71429,MAGANUCHI,,Candidate value is not a key in this Fakes.ini team section
-Iran,IRAN,10,47,99747,ZAQUIPERL,,Candidate value is not a key in this Fakes.ini team section
-Iran,IRAN,11,27,103290,MERMEDAY,,Candidate value is not a key in this Fakes.ini team section
+Iran,IRAN,9,28,71429,MAGANUCHI,,"Team section exists, candidate number is outside its Fakes.ini keys"
+Iran,IRAN,10,47,99747,ZAQUIPERL,,"Team section exists, candidate number is outside its Fakes.ini keys"
+Iran,IRAN,11,27,103290,MERMEDAY,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Iran,IRAN,12,1,98579,TAYRGER,S.M. Rahmati,Exact team + numeric key match
 Iran,IRAN,13,12,106305,MAHEINI,Talebloo,Exact team + numeric key match
 Iran,IRAN,14,4,71431,DAGAKA,Kaabi,Exact team + numeric key match
 Iran,IRAN,15,3,71427,NOROSZI,Aghili,Exact team + numeric key match
-Iran,IRAN,16,50,103478,BERTHOJAD,,Candidate value is not a key in this Fakes.ini team section
-Iran,IRAN,17,39,105302,AZUGHARI,,Candidate value is not a key in this Fakes.ini team section
+Iran,IRAN,16,50,103478,BERTHOJAD,,"Team section exists, candidate number is outside its Fakes.ini keys"
+Iran,IRAN,17,39,105302,AZUGHARI,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Iran,IRAN,18,9,5892,NEKOUNAM,Khalatbari,Exact team + numeric key match
 Iran,IRAN,19,21,33041,SHOJAEI,Karimi,Exact team + numeric key match
 Iran,IRAN,20,8,71450,ZEZAK,Shojaei,Exact team + numeric key match
-Iran,IRAN,21,67,101276,MOL NOLADI,,Candidate value is not a key in this Fakes.ini team section
+Iran,IRAN,21,67,101276,MOL NOLADI,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Iran,IRAN,22,11,106306,FOYLAOH,Borhani,Exact team + numeric key match
 Iran,IRAN,23,17,72447,BOGODANI,M. Zare,Exact team + numeric key match
 Iraq,IRAQ,1,1,105362,MULAKAZAM,Mutashar,Exact team + numeric key match
 Iraq,IRAQ,2,5,99856,HOSSANREYNA,Bassim Abbas,Exact team + numeric key match
 Iraq,IRAQ,3,4,96796,SHEIK,Ali Karim,Exact team + numeric key match
-Iraq,IRAQ,4,34,105363,ALEKHARAN,,Candidate value is not a key in this Fakes.ini team section
-Iraq,IRAQ,5,25,96035,BAUN NADAS,,Candidate value is not a key in this Fakes.ini team section
+Iraq,IRAQ,4,34,105363,ALEKHARAN,,"Team section exists, candidate number is outside its Fakes.ini keys"
+Iraq,IRAQ,5,25,96035,BAUN NADAS,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Iraq,IRAQ,6,14,99855,MAJNERO,Yassin,Exact team + numeric key match
-Iraq,IRAQ,7,28,30505,NASHAT AKRAM,,Candidate value is not a key in this Fakes.ini team section
-Iraq,IRAQ,8,35,96045,AJIN MANDIK,,Candidate value is not a key in this Fakes.ini team section
+Iraq,IRAQ,7,28,30505,NASHAT AKRAM,,"Team section exists, candidate number is outside its Fakes.ini keys"
+Iraq,IRAQ,8,35,96045,AJIN MANDIK,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Iraq,IRAQ,9,11,101254,JOKLI,Younis Mahmoud,Exact team + numeric key match
-Iraq,IRAQ,10,84,96049,ILSA MOHMMAD,,Candidate value is not a key in this Fakes.ini team section
-Iraq,IRAQ,11,24,96050,YOUNAHS,,Candidate value is not a key in this Fakes.ini team section
+Iraq,IRAQ,10,84,96049,ILSA MOHMMAD,,"Team section exists, candidate number is outside its Fakes.ini keys"
+Iraq,IRAQ,11,24,96050,YOUNAHS,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Iraq,IRAQ,12,12,96031,NUE OBSI,Noor Sabri,Exact team + numeric key match
-Iraq,IRAQ,13,94,96033,UNSAY KAIU,,Candidate value is not a key in this Fakes.ini team section
+Iraq,IRAQ,13,94,96033,UNSAY KAIU,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Iraq,IRAQ,14,13,105365,YABSEM,Uday Taleb,Exact team + numeric key match
 Iraq,IRAQ,15,20,105364,DALOHAMRAB,Saeed Mohsen,Exact team + numeric key match
-Iraq,IRAQ,16,60,99859,KHAMGHA,,Candidate value is not a key in this Fakes.ini team section
-Iraq,IRAQ,17,29,96046,SAI EDIR,,Candidate value is not a key in this Fakes.ini team section
+Iraq,IRAQ,16,60,99859,KHAMGHA,,"Team section exists, candidate number is outside its Fakes.ini keys"
+Iraq,IRAQ,17,29,96046,SAI EDIR,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Iraq,IRAQ,18,6,96042,DEIT AGMAL,Mushir,Exact team + numeric key match
 Iraq,IRAQ,19,18,96043,HAUN MOHMAD,Wahab Abu Al-Hail,Exact team + numeric key match
-Iraq,IRAQ,20,64,105366,SASAMOHD,,Candidate value is not a key in this Fakes.ini team section
-Iraq,IRAQ,21,41,105367,HABMEED,,Candidate value is not a key in this Fakes.ini team section
-Iraq,IRAQ,22,32,105369,AZUHRA,,Candidate value is not a key in this Fakes.ini team section
-Iraq,IRAQ,23,50,105368,SAMIROH,,Candidate value is not a key in this Fakes.ini team section
+Iraq,IRAQ,20,64,105366,SASAMOHD,,"Team section exists, candidate number is outside its Fakes.ini keys"
+Iraq,IRAQ,21,41,105367,HABMEED,,"Team section exists, candidate number is outside its Fakes.ini keys"
+Iraq,IRAQ,22,32,105369,AZUHRA,,"Team section exists, candidate number is outside its Fakes.ini keys"
+Iraq,IRAQ,23,50,105368,SAMIROH,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Kuwait,KUWAIT,1,1,96144,AN BANDOI,Ahmed Al Fadhli,Exact team + numeric key match
 Kuwait,KUWAIT,2,22,105371,HAMFODOL,Fahad Al Rashidi,Exact team + numeric key match
 Kuwait,KUWAIT,3,4,96146,AN SEM,Yacoub Al Taher,Exact team + numeric key match
@@ -587,11 +587,11 @@ Kuwait,KUWAIT,10,16,96161,AN KEDOU,Fayez Bandar,Exact team + numeric key match
 Kuwait,KUWAIT,11,9,106463,ANSULAMAD,Khalaf Ahmed,Exact team + numeric key match
 Kuwait,KUWAIT,12,23,106464,KARBOD,Ahmad Ajab,Exact team + numeric key match
 Kuwait,KUWAIT,13,18,96143,AN GEOLI,Mohamed Jarragh,Exact team + numeric key match
-Kuwait,KUWAIT,14,25,106465,ALEDOM,,Candidate value is not a key in this Fakes.ini team section
+Kuwait,KUWAIT,14,25,106465,ALEDOM,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Kuwait,KUWAIT,15,21,96156,AN BOWANKI,Bader Al Mutwa,Exact team + numeric key match
 Kuwait,KUWAIT,16,15,99810,ALE SHERMA,Ali Maqseed,Exact team + numeric key match
 Kuwait,KUWAIT,17,2,99095,JIGLLA,Hussain Fadel,Exact team + numeric key match
-Kuwait,KUWAIT,18,27,96158,JESMAHN,,Candidate value is not a key in this Fakes.ini team section
+Kuwait,KUWAIT,18,27,96158,JESMAHN,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Kuwait,KUWAIT,19,5,105373,AREMAZI,Jarah Al Ataiqi,Exact team + numeric key match
 Kuwait,KUWAIT,20,14,103331,SIHOL,Nohayer Al Shammari,Exact team + numeric key match
 Kuwait,KUWAIT,21,20,105374,KHALMAHDO,Nawaf Al Mutairi,Exact team + numeric key match
@@ -601,17 +601,17 @@ North Korea,NORTH KOREA,1,22,103333,RIN MIKLAN,Kim Myong Won,Exact team + numeri
 North Korea,NORTH KOREA,2,4,99070,PAL CHUNJAN,Ri Kwang Chon,Exact team + numeric key match
 North Korea,NORTH KOREA,3,13,103334,RIN JINYOO,Kim Myong Gil,Exact team + numeric key match
 North Korea,NORTH KOREA,4,2,96358,RI KOUHAN,Pak Chol-Jin,Exact team + numeric key match
-North Korea,NORTH KOREA,5,43,99071,CHO JINHYOM,,Candidate value is not a key in this Fakes.ini team section
-North Korea,NORTH KOREA,6,27,96366,JI KUANSO,,Candidate value is not a key in this Fakes.ini team section
+North Korea,NORTH KOREA,5,43,99071,CHO JINHYOM,,"Team section exists, candidate number is outside its Fakes.ini keys"
+North Korea,NORTH KOREA,6,27,96366,JI KUANSO,,"Team section exists, candidate number is outside its Fakes.ini keys"
 North Korea,NORTH KOREA,7,18,68994,AN DOKHA,Nam Song Chol,Exact team + numeric key match
 North Korea,NORTH KOREA,8,8,96359,PAK UNDOK,Pak Nam Chol,Exact team + numeric key match
-North Korea,NORTH KOREA,9,48,96360,MUN HANSAM,,Candidate value is not a key in this Fakes.ini team section
+North Korea,NORTH KOREA,9,48,96360,MUN HANSAM,,"Team section exists, candidate number is outside its Fakes.ini keys"
 North Korea,NORTH KOREA,10,17,96368,HONG TEYUNG,Ri Kwang Hyok,Exact team + numeric key match
-North Korea,NORTH KOREA,11,54,80824,TIL TAIGA,,Candidate value is not a key in this Fakes.ini team section
+North Korea,NORTH KOREA,11,54,80824,TIL TAIGA,,"Team section exists, candidate number is outside its Fakes.ini keys"
 North Korea,NORTH KOREA,12,1,105375,JAN KUN MU,Ri Myong Guk,Exact team + numeric key match
-North Korea,NORTH KOREA,13,38,99069,KINU MILGAN,,Candidate value is not a key in this Fakes.ini team section
-North Korea,NORTH KOREA,14,51,99072,AN CHONHIN,,Candidate value is not a key in this Fakes.ini team section
-North Korea,NORTH KOREA,15,31,96357,SO CHUNCHOK,,Candidate value is not a key in this Fakes.ini team section
+North Korea,NORTH KOREA,13,38,99069,KINU MILGAN,,"Team section exists, candidate number is outside its Fakes.ini keys"
+North Korea,NORTH KOREA,14,51,99072,AN CHONHIN,,"Team section exists, candidate number is outside its Fakes.ini keys"
+North Korea,NORTH KOREA,15,31,96357,SO CHUNCHOK,,"Team section exists, candidate number is outside its Fakes.ini keys"
 North Korea,NORTH KOREA,16,12,105377,YON YU JIN,Ju Kwang Min,Exact team + numeric key match
 North Korea,NORTH KOREA,17,3,105376,RIN KAN HU,Ri Jun Il,Exact team + numeric key match
 North Korea,NORTH KOREA,18,15,96355,NAM HECHOK,So Kwang Chol,Exact team + numeric key match
@@ -643,13 +643,13 @@ Oman,OMAN,20,15,106351,AL HALAM,Ahmed Hadid,Exact team + numeric key match
 Oman,OMAN,21,6,96115,BAMEN ROBERK,Al Boloshi,Exact team + numeric key match
 Oman,OMAN,22,7,96117,HAKAN MILEH,Yaqoob Salem,Exact team + numeric key match
 Oman,OMAN,23,22,96118,M. ROBERK,Badar Mubarak,Exact team + numeric key match
-Qatar,QATAR,1,26,101163,BUTNEN,,Candidate value is not a key in this Fakes.ini team section
-Qatar,QATAR,2,25,96125,RADIGO,,Candidate value is not a key in this Fakes.ini team section
+Qatar,QATAR,1,26,101163,BUTNEN,,"Team section exists, candidate number is outside its Fakes.ini keys"
+Qatar,QATAR,2,25,96125,RADIGO,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Qatar,QATAR,3,2,102158,ALTOMAERO,Rajab Hamza,Exact team + numeric key match
 Qatar,QATAR,4,5,105387,ABAOURI,Shami,Exact team + numeric key match
 Qatar,QATAR,5,17,99830,SHURANE,Majed Hassan,Exact team + numeric key match
 Qatar,QATAR,6,21,105391,ADORFOLAN,Al Haidos,Exact team + numeric key match
-Qatar,QATAR,7,99,105389,AYAZAHD,,Candidate value is not a key in this Fakes.ini team section
+Qatar,QATAR,7,99,105389,AYAZAHD,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Qatar,QATAR,8,15,105393,ALAFOYR,Abdullah,Exact team + numeric key match
 Qatar,QATAR,9,10,103320,SIQLA,Fábio César Montezine,Exact team + numeric key match
 Qatar,QATAR,10,14,105390,FERCIMAR,Hamed Bahari,Exact team + numeric key match
@@ -662,7 +662,7 @@ Qatar,QATAR,16,11,103317,MEY MARNAK,Mesad AL-Hamad,Exact team + numeric key matc
 Qatar,QATAR,17,19,97361,MAND ALAND,Waheed Mohammed,Exact team + numeric key match
 Qatar,QATAR,18,6,97363,AN ILTESHI,Abdulrahman Mosabbeh,Exact team + numeric key match
 Qatar,QATAR,19,12,105392,WALMUHADO,Saqr,Exact team + numeric key match
-Qatar,QATAR,20,97,97370,KHAYAN IBIOM,,Candidate value is not a key in this Fakes.ini team section
+Qatar,QATAR,20,97,97370,KHAYAN IBIOM,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Qatar,QATAR,21,8,105394,AHALAMU,Ali Afif,Exact team + numeric key match
 Qatar,QATAR,22,9,97367,YUSAF AUSAD,Siddiq,Exact team + numeric key match
 Qatar,QATAR,23,23,103086,SERLEAN,Soria,Exact team + numeric key match
@@ -715,26 +715,26 @@ Syria,SYRIA,23,15,96505,RAIGE,Al Shar,Exact team + numeric key match
 Thailand,THAILAND,1,1,96188,HAUNATAKUL,Rawangpa,Exact team + numeric key match
 Thailand,THAILAND,2,5,105408,WALGOWS,Surat Sukha,Exact team + numeric key match
 Thailand,THAILAND,3,3,103341,PALTACKO,Phanrit,Exact team + numeric key match
-Thailand,THAILAND,4,26,103340,SUKHLO,,Candidate value is not a key in this Fakes.ini team section
+Thailand,THAILAND,4,26,103340,SUKHLO,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Thailand,THAILAND,5,7,97459,NATTHERING,Thonglao,Exact team + numeric key match
-Thailand,THAILAND,6,32,105409,SUMINE,,Candidate value is not a key in this Fakes.ini team section
+Thailand,THAILAND,6,32,105409,SUMINE,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Thailand,THAILAND,7,13,96203,THOLENG,Tedsungnoen,Exact team + numeric key match
-Thailand,THAILAND,8,27,103343,NUCKARUME,,Candidate value is not a key in this Fakes.ini team section
+Thailand,THAILAND,8,27,103343,NUCKARUME,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Thailand,THAILAND,9,6,96208,SRISOMKU,Suksomkit,Exact team + numeric key match
 Thailand,THAILAND,10,10,103350,DENGJON,Winothai,Exact team + numeric key match
 Thailand,THAILAND,11,18,103351,THOLTAYER,Arware,Exact team + numeric key match
 Thailand,THAILAND,12,22,105406,RPONGA,Chanabut,Exact team + numeric key match
-Thailand,THAILAND,13,30,106327,KAOZHU,,Candidate value is not a key in this Fakes.ini team section
+Thailand,THAILAND,13,30,106327,KAOZHU,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Thailand,THAILAND,14,23,106328,SMARUS,Rangsiyo,Exact team + numeric key match
 Thailand,THAILAND,15,17,103349,SALSROI,Phetphun,Exact team + numeric key match
 Thailand,THAILAND,16,4,96197,SUMESONG,Suree SUkha,Exact team + numeric key match
 Thailand,THAILAND,17,11,106330,ARUPA,Dangda,Exact team + numeric key match
 Thailand,THAILAND,18,14,106329,PEAKON,Siriwong,Exact team + numeric key match
 Thailand,THAILAND,19,21,96200,CHIUOCHI,Sunthornpit,Exact team + numeric key match
-Thailand,THAILAND,20,36,97468,RAHERIN,,Candidate value is not a key in this Fakes.ini team section
+Thailand,THAILAND,20,36,97468,RAHERIN,,"Team section exists, candidate number is outside its Fakes.ini keys"
 Thailand,THAILAND,21,8,96202,CHINCHUAN,Nutnum,Exact team + numeric key match
 Thailand,THAILAND,22,12,106331,ARKAN,Hathairattanakool,Exact team + numeric key match
-Thailand,THAILAND,23,24,97043,TEEORABI,,Candidate value is not a key in this Fakes.ini team section
+Thailand,THAILAND,23,24,97043,TEEORABI,,"Team section exists, candidate number is outside its Fakes.ini keys"
 UAE,UAE,1,18,103291,NALAANI,Helal Saeed,Exact team + numeric key match
 UAE,UAE,2,20,105416,JURAMED,Amer Abdulrahman,Exact team + numeric key match
 UAE,UAE,3,6,95993,MOHIT QASSIS,Waleed Al-Bloushi,Exact team + numeric key match
@@ -745,18 +745,18 @@ UAE,UAE,7,7,95997,SALME IMAA,Salam Jumaa,Exact team + numeric key match
 UAE,UAE,8,8,103299,NAMR MARNAK,Amir Mubarak Ghanem,Exact team + numeric key match
 UAE,UAE,9,17,103298,AMIE MARNAK,Ali Al Wehaibi,Exact team + numeric key match
 UAE,UAE,10,10,106467,ALSHAINE,Mohamed Omar,Exact team + numeric key match
-UAE,UAE,11,45,96004,I. MEITER,,Candidate value is not a key in this Fakes.ini team section
+UAE,UAE,11,45,96004,I. MEITER,,"Team section exists, candidate number is outside its Fakes.ini keys"
 UAE,UAE,12,1,105413,ATALMOH,Majed Nasser,Exact team + numeric key match
-UAE,UAE,13,40,105414,MUTADOLEH,,Candidate value is not a key in this Fakes.ini team section
-UAE,UAE,14,52,96003,HAL DELO DELI,,Candidate value is not a key in this Fakes.ini team section
+UAE,UAE,13,40,105414,MUTADOLEH,,"Team section exists, candidate number is outside its Fakes.ini keys"
+UAE,UAE,14,52,96003,HAL DELO DELI,,"Team section exists, candidate number is outside its Fakes.ini keys"
 UAE,UAE,15,13,105418,MAYTERE,Mutaz Abdulla,Exact team + numeric key match
-UAE,UAE,16,43,105419,MALEBUREHE,,Candidate value is not a key in this Fakes.ini team section
-UAE,UAE,17,28,105420,AWAYBA,,Candidate value is not a key in this Fakes.ini team section
-UAE,UAE,18,53,97156,HETEL EED,,Candidate value is not a key in this Fakes.ini team section
+UAE,UAE,16,43,105419,MALEBUREHE,,"Team section exists, candidate number is outside its Fakes.ini keys"
+UAE,UAE,17,28,105420,AWAYBA,,"Team section exists, candidate number is outside its Fakes.ini keys"
+UAE,UAE,18,53,97156,HETEL EED,,"Team section exists, candidate number is outside its Fakes.ini keys"
 UAE,UAE,19,19,103297,ALTO MARNAK,Ahmed Mubarak,Exact team + numeric key match
 UAE,UAE,20,22,105422,AHADORAM,Faisal Khalil,Exact team + numeric key match
-UAE,UAE,21,42,103301,SALE MKHAILO,,Candidate value is not a key in this Fakes.ini team section
-UAE,UAE,22,51,97263,FAISIL KHELIE,,Candidate value is not a key in this Fakes.ini team section
+UAE,UAE,21,42,103301,SALE MKHAILO,,"Team section exists, candidate number is outside its Fakes.ini keys"
+UAE,UAE,22,51,97263,FAISIL KHELIE,,"Team section exists, candidate number is outside its Fakes.ini keys"
 UAE,UAE,23,14,105423,KHAMLLEH,Haidar Alo Ali,Exact team + numeric key match
 Uzbekistan,UZBEKISTAN,1,1,96095,NENMANOV,Nesterov,Exact team + numeric key match
 Uzbekistan,UZBEKISTAN,2,2,99594,GALEMAV,Temur Juraev,Exact team + numeric key match
@@ -942,118 +942,118 @@ Classic Brazil,CLASSIC BRAZIL,20,8,67975,PALM,Raí,Exact team + numeric key matc
 Classic Brazil,CLASSIC BRAZIL,21,20,67978,GANARRIN,Viola,Exact team + numeric key match
 Classic Brazil,CLASSIC BRAZIL,22,18,67968,CAMRE,Djalminha,Exact team + numeric key match
 Classic Brazil,CLASSIC BRAZIL,23,11,68602,MIRACIR,Romario,Exact team + numeric key match
-Master League Hide 1,,1,0,74261,RORO BIATHA,,No corresponding team section in Fakes.ini
-Master League Hide 1,,2,0,69900,COLLANI,,No corresponding team section in Fakes.ini
-Master League Hide 1,,3,0,71039,SELIMI GALCIRA,,No corresponding team section in Fakes.ini
-Master League Hide 1,,4,0,66403,HEMNARA,,No corresponding team section in Fakes.ini
-Master League Hide 1,,5,0,68520,VALTEL,,No corresponding team section in Fakes.ini
-Master League Hide 1,,6,0,67454,FILLER,,No corresponding team section in Fakes.ini
-Master League Hide 1,,7,0,67461,SMEARL,,No corresponding team section in Fakes.ini
-Master League Hide 1,,8,0,74737,SIRTAYNER,,No corresponding team section in Fakes.ini
-Master League Hide 1,,9,0,67421,BACK,,No corresponding team section in Fakes.ini
-Master League Hide 1,,10,0,69649,BALCON,,No corresponding team section in Fakes.ini
-Master League Hide 1,,11,0,69148,ORONDOR,,No corresponding team section in Fakes.ini
-Master League Hide 1,,12,0,67634,FARZEL MENST,,No corresponding team section in Fakes.ini
-Master League Hide 1,,13,0,68610,ANDRAZELO,,No corresponding team section in Fakes.ini
-Master League Hide 1,,14,0,66529,KEMAR,,No corresponding team section in Fakes.ini
-Master League Hide 1,,15,0,74570,BALTHAN LOW,,No corresponding team section in Fakes.ini
-Master League Hide 1,,16,0,96393,RADATOZ,,No corresponding team section in Fakes.ini
-Master League Hide 1,,17,0,95981,CARLS ROYCE,,No corresponding team section in Fakes.ini
-Master League Hide 1,,18,0,105892,QUEZAROLLA,,No corresponding team section in Fakes.ini
-Master League Hide 1,,19,0,96399,BASIBELOY,,No corresponding team section in Fakes.ini
-Master League Hide 1,,20,0,96412,BLEN PIEF,,No corresponding team section in Fakes.ini
-Master League Hide 1,,21,0,105893,NOIMEIT,,No corresponding team section in Fakes.ini
-Master League Hide 1,,22,0,67164,REVANT,,No corresponding team section in Fakes.ini
-Master League Hide 1,,23,0,67673,ROMEYDA,,No corresponding team section in Fakes.ini
-Master League Hide 2,,1,0,67064,ZUWA,,No corresponding team section in Fakes.ini
-Master League Hide 2,,2,0,67067,NOYLETE,,No corresponding team section in Fakes.ini
-Master League Hide 2,,3,0,67054,FOOTYN,,No corresponding team section in Fakes.ini
-Master League Hide 2,,4,0,66972,H. TRAHELCI,,No corresponding team section in Fakes.ini
-Master League Hide 2,,5,0,68123,AMEYO HONAM,,No corresponding team section in Fakes.ini
-Master League Hide 2,,6,0,71464,HIRAKAWA,,No corresponding team section in Fakes.ini
-Master League Hide 2,,7,0,65745,TAKAMURA,,No corresponding team section in Fakes.ini
-Master League Hide 2,,8,0,65690,KOBATA,,No corresponding team section in Fakes.ini
-Master League Hide 2,,9,0,65588,OGURA,,No corresponding team section in Fakes.ini
-Master League Hide 2,,10,0,65566,ODANAKA,,No corresponding team section in Fakes.ini
-Master League Hide 2,,11,0,65691,KAYABUKI,,No corresponding team section in Fakes.ini
-Master League Hide 2,,12,0,67382,VIROTA,,No corresponding team section in Fakes.ini
-Master League Hide 2,,13,0,71073,BAJUDACCHI,,No corresponding team section in Fakes.ini
-Master League Hide 2,,14,0,69974,MASETANG,,No corresponding team section in Fakes.ini
-Master League Hide 2,,15,0,74382,DEROM,,No corresponding team section in Fakes.ini
-Master League Hide 2,,16,0,95928,GUTIMACCI,,No corresponding team section in Fakes.ini
-Master League Hide 2,,17,0,71167,REYKINCE,,No corresponding team section in Fakes.ini
-Master League Hide 2,,18,0,68059,BUZO,,No corresponding team section in Fakes.ini
-Master League Hide 2,,19,0,101090,BCARU,,No corresponding team section in Fakes.ini
-Master League Hide 2,,20,0,97021,ORSCHAL,,No corresponding team section in Fakes.ini
-Master League Hide 2,,21,0,70002,BOTANASKI,,No corresponding team section in Fakes.ini
-Master League Hide 2,,22,0,101416,EL SORKU,,No corresponding team section in Fakes.ini
-Master League Hide 2,,23,0,74015,BARSJONG,,No corresponding team section in Fakes.ini
-Master League Hide 3,,1,0,99566,ALLEN SINGA,,No corresponding team section in Fakes.ini
-Master League Hide 3,,2,0,69504,WEIDENLAGER,,No corresponding team section in Fakes.ini
-Master League Hide 3,,3,0,74066,ORTAMELA,,No corresponding team section in Fakes.ini
-Master League Hide 3,,4,0,67749,DEAN,,No corresponding team section in Fakes.ini
-Master League Hide 3,,5,0,68290,KELEM,,No corresponding team section in Fakes.ini
-Master League Hide 3,,6,0,71516,HULEGRASE,,No corresponding team section in Fakes.ini
-Master League Hide 3,,7,0,71872,BOGLON,,No corresponding team section in Fakes.ini
-Master League Hide 3,,8,0,72019,JOCHIMA,,No corresponding team section in Fakes.ini
-Master League Hide 3,,9,0,98720,RAFNAL,,No corresponding team section in Fakes.ini
-Master League Hide 3,,10,0,69985,PARGOE,,No corresponding team section in Fakes.ini
-Master League Hide 3,,11,0,70642,FAMLAN,,No corresponding team section in Fakes.ini
-Master League Hide 3,,12,0,68208,AGUOLA,,No corresponding team section in Fakes.ini
-Master League Hide 3,,13,0,70563,KMOLO,,No corresponding team section in Fakes.ini
-Master League Hide 3,,14,0,95771,CASTROL,,No corresponding team section in Fakes.ini
-Master League Hide 3,,15,0,102306,TOJIKLABE,,No corresponding team section in Fakes.ini
-Master League Hide 3,,16,0,102305,HUBELMEIS,,No corresponding team section in Fakes.ini
-Master League Hide 3,,17,0,98121,NALIN,,No corresponding team section in Fakes.ini
-Master League Hide 3,,18,0,103775,BERSCHNER,,No corresponding team section in Fakes.ini
-Master League Hide 3,,19,0,74459,HURANZE,,No corresponding team section in Fakes.ini
-Master League Hide 3,,20,0,69990,HARMEY,,No corresponding team section in Fakes.ini
-Master League Hide 3,,21,0,71174,FNICH,,No corresponding team section in Fakes.ini
-Master League Hide 3,,22,0,103354,HEINKESS,,No corresponding team section in Fakes.ini
-Master League Hide 3,,23,0,69998,MAJU FREITON,,No corresponding team section in Fakes.ini
-Master League Hide 4,,1,0,100235,ALDEROS,,No corresponding team section in Fakes.ini
-Master League Hide 4,,2,0,71059,RIK OIDERA,,No corresponding team section in Fakes.ini
-Master League Hide 4,,3,0,67793,JARILLE,,No corresponding team section in Fakes.ini
-Master League Hide 4,,4,0,67162,ENELKON,,No corresponding team section in Fakes.ini
-Master League Hide 4,,5,0,66614,LJANKENI,,No corresponding team section in Fakes.ini
-Master League Hide 4,,6,0,68189,TEA POOLIE,,No corresponding team section in Fakes.ini
-Master League Hide 4,,7,0,67254,REORA,,No corresponding team section in Fakes.ini
-Master League Hide 4,,8,0,66784,MINILOVIC,,No corresponding team section in Fakes.ini
-Master League Hide 4,,9,0,67872,SARTERIC,,No corresponding team section in Fakes.ini
-Master League Hide 4,,10,0,66526,NETRET,,No corresponding team section in Fakes.ini
-Master League Hide 4,,11,0,66527,POPOCHSKI,,No corresponding team section in Fakes.ini
-Master League Hide 4,,12,0,67695,BOHREN,,No corresponding team section in Fakes.ini
-Master League Hide 4,,13,0,66373,LOO CORNA,,No corresponding team section in Fakes.ini
-Master League Hide 4,,14,0,67869,PARL SALSA,,No corresponding team section in Fakes.ini
-Master League Hide 4,,15,0,66368,CORSO,,No corresponding team section in Fakes.ini
-Master League Hide 4,,16,0,67882,SIMANE,,No corresponding team section in Fakes.ini
-Master League Hide 4,,17,0,67210,SAGATZ,,No corresponding team section in Fakes.ini
-Master League Hide 4,,18,0,67211,SALSALO,,No corresponding team section in Fakes.ini
-Master League Hide 4,,19,0,67246,MORTENO,,No corresponding team section in Fakes.ini
-Master League Hide 4,,20,0,67964,FUHREN,,No corresponding team section in Fakes.ini
-Master League Hide 4,,21,0,67963,TOR SERINA,,No corresponding team section in Fakes.ini
-Master League Hide 4,,22,0,66770,SHURAK,,No corresponding team section in Fakes.ini
-Master League Hide 4,,23,0,66771,BORAMIKKI,,No corresponding team section in Fakes.ini
-Master League Hide 5,,1,0,66393,GULANGIALA,,No corresponding team section in Fakes.ini
-Master League Hide 5,,2,0,66389,ISLERO,,No corresponding team section in Fakes.ini
-Master League Hide 5,,3,0,67521,CALZAIR,,No corresponding team section in Fakes.ini
-Master League Hide 5,,4,0,66793,MIRAKENIC,,No corresponding team section in Fakes.ini
-Master League Hide 5,,5,0,66923,MOWKERAI,,No corresponding team section in Fakes.ini
-Master League Hide 5,,6,0,66921,KAYUKIN,,No corresponding team section in Fakes.ini
-Master League Hide 5,,7,0,66376,FILLCO,,No corresponding team section in Fakes.ini
-Master League Hide 5,,8,0,67885,SKORIMILOV,,No corresponding team section in Fakes.ini
-Master League Hide 5,,9,0,68743,HUNO SAMETZ,,No corresponding team section in Fakes.ini
-Master League Hide 5,,10,0,105882,MARGAZVEZ,,No corresponding team section in Fakes.ini
-Master League Hide 5,,11,0,68741,ELCHERINO,,No corresponding team section in Fakes.ini
-Master League Hide 5,,12,0,68740,PURSEL,,No corresponding team section in Fakes.ini
-Master League Hide 5,,13,0,96780,BUSSARANA,,No corresponding team section in Fakes.ini
-Master League Hide 5,,14,0,68603,DE SQUERAN,,No corresponding team section in Fakes.ini
-Master League Hide 5,,15,0,65766,STJANORIC,,No corresponding team section in Fakes.ini
-Master League Hide 5,,16,0,66386,PATENCA,,No corresponding team section in Fakes.ini
-Master League Hide 5,,17,0,67976,JIONALGIO,,No corresponding team section in Fakes.ini
-Master League Hide 5,,18,0,67965,SOLQUERAS,,No corresponding team section in Fakes.ini
-Master League Hide 5,,19,0,67967,LIDOANHO,,No corresponding team section in Fakes.ini
-Master League Hide 5,,20,0,67972,SANTOZ,,No corresponding team section in Fakes.ini
-Master League Hide 5,,21,0,67971,N. SANTOZ,,No corresponding team section in Fakes.ini
-Master League Hide 5,,22,0,67223,CHIMRAL,,No corresponding team section in Fakes.ini
-Master League Hide 5,,23,0,68744,FROEQUERTOLI,,No corresponding team section in Fakes.ini
+Master League Hide 1,MASTERLEAGUE HIDE1,1,0,74261,RORO BIATHA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,2,0,69900,COLLANI,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,3,0,71039,SELIMI GALCIRA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,4,0,66403,HEMNARA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,5,0,68520,VALTEL,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,6,0,67454,FILLER,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,7,0,67461,SMEARL,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,8,0,74737,SIRTAYNER,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,9,0,67421,BACK,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,10,0,69649,BALCON,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,11,0,69148,ORONDOR,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,12,0,67634,FARZEL MENST,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,13,0,68610,ANDRAZELO,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,14,0,66529,KEMAR,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,15,0,74570,BALTHAN LOW,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,16,0,96393,RADATOZ,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,17,0,95981,CARLS ROYCE,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,18,0,105892,QUEZAROLLA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,19,0,96399,BASIBELOY,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,20,0,96412,BLEN PIEF,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,21,0,105893,NOIMEIT,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,22,0,67164,REVANT,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 1,MASTERLEAGUE HIDE1,23,0,67673,ROMEYDA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,1,0,67064,ZUWA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,2,0,67067,NOYLETE,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,3,0,67054,FOOTYN,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,4,0,66972,H. TRAHELCI,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,5,0,68123,AMEYO HONAM,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,6,0,71464,HIRAKAWA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,7,0,65745,TAKAMURA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,8,0,65690,KOBATA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,9,0,65588,OGURA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,10,0,65566,ODANAKA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,11,0,65691,KAYABUKI,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,12,0,67382,VIROTA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,13,0,71073,BAJUDACCHI,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,14,0,69974,MASETANG,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,15,0,74382,DEROM,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,16,0,95928,GUTIMACCI,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,17,0,71167,REYKINCE,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,18,0,68059,BUZO,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,19,0,101090,BCARU,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,20,0,97021,ORSCHAL,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,21,0,70002,BOTANASKI,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,22,0,101416,EL SORKU,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 2,MASTERLEAGUE HIDE2,23,0,74015,BARSJONG,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,1,0,99566,ALLEN SINGA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,2,0,69504,WEIDENLAGER,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,3,0,74066,ORTAMELA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,4,0,67749,DEAN,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,5,0,68290,KELEM,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,6,0,71516,HULEGRASE,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,7,0,71872,BOGLON,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,8,0,72019,JOCHIMA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,9,0,98720,RAFNAL,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,10,0,69985,PARGOE,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,11,0,70642,FAMLAN,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,12,0,68208,AGUOLA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,13,0,70563,KMOLO,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,14,0,95771,CASTROL,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,15,0,102306,TOJIKLABE,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,16,0,102305,HUBELMEIS,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,17,0,98121,NALIN,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,18,0,103775,BERSCHNER,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,19,0,74459,HURANZE,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,20,0,69990,HARMEY,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,21,0,71174,FNICH,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,22,0,103354,HEINKESS,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 3,MASTERLEAGUE HIDE3,23,0,69998,MAJU FREITON,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,1,0,100235,ALDEROS,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,2,0,71059,RIK OIDERA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,3,0,67793,JARILLE,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,4,0,67162,ENELKON,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,5,0,66614,LJANKENI,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,6,0,68189,TEA POOLIE,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,7,0,67254,REORA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,8,0,66784,MINILOVIC,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,9,0,67872,SARTERIC,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,10,0,66526,NETRET,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,11,0,66527,POPOCHSKI,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,12,0,67695,BOHREN,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,13,0,66373,LOO CORNA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,14,0,67869,PARL SALSA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,15,0,66368,CORSO,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,16,0,67882,SIMANE,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,17,0,67210,SAGATZ,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,18,0,67211,SALSALO,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,19,0,67246,MORTENO,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,20,0,67964,FUHREN,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,21,0,67963,TOR SERINA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,22,0,66770,SHURAK,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 4,MASTERLEAGUE HIDE4,23,0,66771,BORAMIKKI,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,1,0,66393,GULANGIALA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,2,0,66389,ISLERO,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,3,0,67521,CALZAIR,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,4,0,66793,MIRAKENIC,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,5,0,66923,MOWKERAI,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,6,0,66921,KAYUKIN,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,7,0,66376,FILLCO,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,8,0,67885,SKORIMILOV,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,9,0,68743,HUNO SAMETZ,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,10,0,105882,MARGAZVEZ,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,11,0,68741,ELCHERINO,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,12,0,68740,PURSEL,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,13,0,96780,BUSSARANA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,14,0,68603,DE SQUERAN,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,15,0,65766,STJANORIC,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,16,0,66386,PATENCA,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,17,0,67976,JIONALGIO,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,18,0,67965,SOLQUERAS,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,19,0,67967,LIDOANHO,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,20,0,67972,SANTOZ,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,21,0,67971,N. SANTOZ,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,22,0,67223,CHIMRAL,,"Master League Hide: candidate number is 0, not a player key"
+Master League Hide 5,MASTERLEAGUE HIDE5,23,0,68744,FROEQUERTOLI,,"Master League Hide: candidate number is 0, not a player key"

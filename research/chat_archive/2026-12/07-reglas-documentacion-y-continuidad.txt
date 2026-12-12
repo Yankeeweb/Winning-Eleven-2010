@@ -1,0 +1,34 @@
+Tenés razón. Estuve repitiendo información que ya habíamos investigado, y eso hace perder tiempo y dificulta el seguimiento técnico.
+
+A partir de ahora establecemos estas reglas para el proyecto **Winning Eleven 2010 PS3**:
+
+### 1. Documentación obligatoria en GitHub
+Cada descubrimiento técnico importante debe quedar documentado en el repositorio:
+- Qué se descubrió.
+- Cómo se comprobó.
+- Archivos y offsets involucrados.
+- Evidencias y pruebas.
+- Qué está confirmado y qué sigue siendo una hipótesis.
+- Qué queda pendiente.
+
+### 2. Antes de repetir una investigación
+Siempre debo:
+1. Consultar la documentación existente en GitHub.
+2. Revisar los resultados de investigaciones anteriores.
+3. Comprobar qué cuestiones ya están resueltas.
+4. Preguntarte antes de repetir una investigación ya realizada.
+
+### 3. No perder los descubrimientos
+Mantendremos un registro de:
+- <badge color="success">Confirmado</badge> Comprobado experimentalmente.
+- <badge color="info">Identificado</badge> Localizado en código o archivos.
+- <badge color="warning">Hipótesis</badge> Pendiente de verificación.
+- <badge color="danger">Descartado</badge> Investigado y refutado.
+
+### 4. No modificar sin autorización
+- Los archivos originales permanecen intactos.
+- Las investigaciones se realizan en modo de solo lectura.
+- Los cambios en archivos del juego requieren autorización.
+- La documentación de descubrimientos se incorpora al repositorio.
+
+**Regla principal: investigar una vez, documentar el resultado y continuar desde ahí. No volver al punto de partida en cada conversación.**

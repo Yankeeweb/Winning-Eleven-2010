@@ -128,3 +128,47 @@ La igualdad de slots no es universal. No conviene copiar HairSlot sobre FaceSlot
 - `Faces.txt`
 - `PLAYER10_FACEMODE_RECONSTRUCTION.md`
 - `PLAYER10_RECORD_FORMAT.md`
+
+
+## 7. Actualización: distribución sobre los 6.743 registros físicos
+
+Los resultados originales de las secciones anteriores se calcularon sobre las 6.678 filas del CSV. La comparación directa de los dos BIN confirmó 6.743 registros físicos de 220 bytes, por lo que el CSV omitía los últimos 65. La distribución completa queda así:
+
+| Métrica | FaceSlot | HairSlot |
+|---|---:|---:|
+| Índice principal 1 | 5.741 | 467 |
+| Índices principales distintos de 1 | 1.002 | 6.276 |
+| Índices distintos usados | 1.003 | 1.094 |
+| Rango de índices | 1–1.483 | 1–1.483 |
+
+Relación entre slots sobre los 6.743 registros:
+
+| Comparación | Registros |
+|---|---:|
+| Mismo índice principal (`>> 5`) | 1.469 |
+| Slot completo idéntico | 1.124 |
+| Mismos cinco bits inferiores | 2.036 |
+
+Distribución total de `slot & 0x1F`:
+
+| Valor | FaceSlot | HairSlot |
+|---:|---:|---:|
+| 0 | 3.006 | 2.230 |
+| 1 | 436 | 725 |
+| 2 | 409 | 421 |
+| 3 | 504 | 471 |
+| 4 | 275 | 118 |
+| 5 | 45 | 33 |
+| 6 | 20 | 10 |
+| 7 | 12 | 6 |
+| 25 | 56 | 55 |
+| 26 | 36 | 72 |
+| 27 | 152 | 289 |
+| 28 | 180 | 257 |
+| 29 | 523 | 643 |
+| 30 | 683 | 892 |
+| 31 | 406 | 521 |
+
+Los 65 registros adicionales tienen todos `FaceSlot >> 5 = 1`; sus cinco bits inferiores se conservan en el CSV suplementario. La interpretación visual de esos códigos sigue pendiente.
+
+Ver [PLAYER10_AOKI_6743_BIN_COMPARISON.md](PLAYER10_AOKI_6743_BIN_COMPARISON.md) para los límites exactos de tabla, comparación binaria y lista de registros adicionales.

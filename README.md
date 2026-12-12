@@ -56,4 +56,4 @@ Los textos originales se conservan individualmente en el mismo directorio. Los e
 - [Índice completo de IDs Aoki](IDPlayers_AOKI_FULL.ini): 6.743 entradas en orden creciente, derivadas de la tabla física completa.
 - [Documentación de la base Aoki](AOKI_PLAYERS_DATABASE.md): estado actualizado de CSV e índices completos e históricos.
 - [Cruce de los 65 jugadores adicionales con Fakes.ini](Players_AOKI_EXTRA_65_FAKESINI_MAP.csv): 61 equivalencias candidatas exactas por equipo y número; cuatro casos permanecen sin resolver.
-- [Validación del campo number_byte_candidate contra Fakes.ini](WE2010_FAKESINI_NUMBER_CROSSCHECK.csv): 894/1.058 puestos coinciden con una clave numérica de equipo; 115 son bloques Master League y 49 quedan fuera de las claves 1–23.
+- [Validación del campo number_byte_candidate contra Fakes.ini](WE2010_FAKESINI_NUMBER_CROSSCHECK.csv): 894/1.058 puestos coinciden con una clave numérica de equipo; 115 son puestos Master League Hide con candidato 0 y 49 usan valores 24+ no presentes como claves.

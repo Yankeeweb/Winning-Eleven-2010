@@ -78,6 +78,8 @@ No se asigna significado a los cambios más allá de lo demostrado por su ubicac
 Los 65 registros omitidos están exportados con el mismo esquema de columnas que el CSV original en:
 
 - [Players_AOKI_EXTRA_65.csv](Players_AOKI_EXTRA_65.csv)
+- [Players_AOKI_FULL_6743.csv](Players_AOKI_FULL_6743.csv)
+- [Players_AOKI_EXTRA_65_ROSTER_MAP.csv](Players_AOKI_EXTRA_65_ROSTER_MAP.csv)
 
 El campo `old_IDPlayers_ini_name` queda vacío en esas filas porque ninguno de estos 65 IDs aparece en `IDPlayers.ini`. Esto no explica por sí solo por qué faltaban en el CSV histórico: el INI tampoco contiene todos los IDs de la tabla.
 
@@ -192,3 +194,20 @@ Los 65 registros adicionales están todos fuera de `IDPlayers.ini`. No se debe u
 - [PLAYER10_SLOT_DISTRIBUTION_AOKI.md](PLAYER10_SLOT_DISTRIBUTION_AOKI.md)
 
 **Método:** lectura binaria y comparación de solo lectura. No se modificaron los BIN originales.
+
+
+## 10. Cruce de los 65 registros con las plantillas
+
+Se cruzaron los 65 IDs suplementarios con las 1.058 posiciones de `WE2010_rosters_con_numero.csv`, que representa los 46 equipos auditados.
+
+- **63/65** IDs aparecen en una posición de plantilla.
+- Las 63 coincidencias corresponden a **63 IDs únicos**; no hay duplicados entre esas coincidencias.
+- Están distribuidas en **24 equipos**.
+- Dos registros no aparecen en los 1.058 puestos: `KHAMLENKO` (106138) y `RAVSKYI` (106374). Se mantienen sin equipo asignado en el cruce.
+
+Los dos archivos nuevos para trabajar con la base completa son:
+
+- [Players_AOKI_FULL_6743.csv](Players_AOKI_FULL_6743.csv): unión de las 6.678 filas originales y las 65 filas suplementarias; **6.743 jugadores**.
+- [Players_AOKI_EXTRA_65_ROSTER_MAP.csv](Players_AOKI_EXTRA_65_ROSTER_MAP.csv): cada registro adicional con su equipo, posición y `number_byte_candidate`, cuando existe coincidencia.
+
+La columna `number_byte_candidate` se conserva como dato candidato; este cruce no demuestra por sí solo que sea el dorsal definitivo.

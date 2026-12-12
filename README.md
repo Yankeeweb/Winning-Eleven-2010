@@ -50,3 +50,6 @@ Los textos originales se conservan individualmente en el mismo directorio. Los e
 
 - [Comparación de BIN y corrección del recuento a 6.743 jugadores](PLAYER10_AOKI_6743_BIN_COMPARISON.md): confirma los 6.743 registros físicos de 220 bytes en ambos BIN, identifica los 65 registros omitidos por el CSV histórico y documenta la comparación binaria.
 - [Registros adicionales Aoki (65)](Players_AOKI_EXTRA_65.csv): exportación suplementaria de los registros 6.678–6.742, con el mismo esquema de columnas de `Players_AOKI.csv`.
+
+- [CSV completo de jugadores Aoki (6.743)](Players_AOKI_FULL_6743.csv): tabla consolidada con los 65 registros que faltaban en el CSV histórico.
+- [Cruce de los 65 registros adicionales con plantillas](Players_AOKI_EXTRA_65_ROSTER_MAP.csv): 63 coincidencias con 24 equipos y dos jugadores aún sin puesto en las 46 plantillas.

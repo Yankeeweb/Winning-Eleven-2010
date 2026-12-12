@@ -3,8 +3,9 @@
 **Base binaria:** `WE2010_rosters_con_numero.csv` y `PLAYER_INDEX_6743.csv` del repositorio.  
 **Alcance:** Canadá, Costa Rica, Honduras, México, Trinidad y Tobago, Estados Unidos y Venezuela.  
 **Total:** 161 registros (23 por selección).  
-**Entradas con identidad contrastada o nombre real conservado:** 103/161.  
-**Pendientes:** 58.
+**Identidades contrastadas o nombres reales conservados:** 136/161.  
+**Conflictos de fuente/versión:** 5.  
+**Pendientes sin equivalencia suficiente:** 20.
 
 ## Reglas de interpretación
 

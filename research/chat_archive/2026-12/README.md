@@ -100,3 +100,8 @@ Antes de iniciar una nueva auditoría, consultar como mínimo:
 ---
 
 **Integridad del archivo:** los 13 textos originales se archivaron por separado y sin corrección editorial. Este índice resume el estado y señala expresamente las diferencias entre variantes y las hipótesis aún abiertas.
+
+
+## Nota de conciliación con el estado actual del repositorio
+
+Al momento de archivar la conversación, el README principal del repositorio ya documenta una implementación Python de lectura/escritura segura con validaciones adicionales: tabla detectada de forma dinámica (6.743 registros en la muestra citada), terminación por ID 0, campo de camiseta de 16 bytes, y edición de HairSlot/FaceSlot preservando los cinco bits inferiores. También advierte que ciertos bloques finales no se verificaron en esa muestra. Esos datos actuales del repositorio tienen prioridad operativa sobre instrucciones antiguas de los textos archivados. El archivo histórico se conserva literalmente para trazabilidad; no debe tratarse como la especificación vigente cuando contradiga el código o la documentación técnica más reciente.

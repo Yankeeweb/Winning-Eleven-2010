@@ -21,22 +21,24 @@ La auditoría de CRC existente documenta el algoritmo y su validación.
 
 ## 2. Tabla principal Player10: identidad binaria total
 
-La tabla comienza en `0xFC`, contiene 6.678 registros de 220 bytes y termina en el offset exclusivo `0x166BE4`.
+La tabla física comienza en `0xFC`, contiene **6.743 registros** de 220 bytes y termina en el offset exclusivo `0x16A3C0`. El ID cero aparece inmediatamente después, en ese mismo offset.
 
 | Propiedad | Resultado |
 |---|---:|
 | Inicio | `0x0000FC` |
 | Tamaño de registro | 220 bytes (`0xDC`) |
-| Cantidad | 6.678 |
-| Tamaño total | 1.469.160 bytes |
-| Final exclusivo | `0x166BE4` |
-| IDs iguales entre archivos | 6.678/6.678 |
-| Registros idénticos byte a byte | 6.678/6.678 |
+| Cantidad física | **6.743** |
+| Tamaño total | 1.483.460 bytes |
+| Final exclusivo | `0x16A3C0` |
+| IDs iguales entre archivos | 6.743/6.743 |
+| Registros idénticos byte a byte | 6.743/6.743 |
 | Diferencias dentro de Player10 | **0** |
 
-Se compararon los 220 bytes de cada registro, no solamente los IDs o los nombres. Los 6.678 registros de jugador son idénticos entre ambas versiones.
+Se compararon los 220 bytes de cada registro, no solamente los IDs o los nombres. Los 6.743 registros de jugador son idénticos entre ambas versiones.
 
-**Conclusión:** las diferencias entre estos dos archivos no proceden de los registros Player10 de la tabla principal. La base Aoki y la base DATA comparten íntegramente esos 6.678 registros.
+**Corrección del recuento anterior:** el CSV histórico `Players_AOKI.csv` contiene 6.678 filas y termina en el índice 6.677. No representa el final físico de la tabla. Los 65 registros siguientes, índices 6.678–6.742, también existen en ambos BIN y son idénticos entre sí. Se exportaron en `Players_AOKI_EXTRA_65.csv`.
+
+**Conclusión:** las diferencias entre estos dos archivos no proceden de ninguno de los 6.743 registros Player10 de la tabla principal. La base Aoki y la base DATA comparten íntegramente la tabla física completa.
 
 ## 3. Diferencias fuera de Player10
 
@@ -143,3 +145,10 @@ No:
 - `PLAYER10_EDIT_BIN_CRC_AUDIT.md`
 - `RECONSTRUCCIÓN BINARIA.txt`
 
+
+
+## 9. Corrección posterior: tabla Player10 completa
+
+La comparación directa se amplió al terminador físico de la tabla. El resultado corrige la cantidad de la sección 2: ambos BIN contienen **6.743 registros**, no 6.678. El límite exclusivo es `0x16A3C0`, y allí comienza el ID cero de terminación.
+
+Las 65 filas omitidas del CSV histórico se conservan en [Players_AOKI_EXTRA_65.csv](Players_AOKI_EXTRA_65.csv). La auditoría ampliada, con el recuento completo y las distribuciones de apariencia actualizadas, está en [PLAYER10_AOKI_6743_BIN_COMPARISON.md](PLAYER10_AOKI_6743_BIN_COMPARISON.md).

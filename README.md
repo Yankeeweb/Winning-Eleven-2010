@@ -55,3 +55,4 @@ Los textos originales se conservan individualmente en el mismo directorio. Los e
 - [Cruce de los 65 registros adicionales con plantillas](Players_AOKI_EXTRA_65_ROSTER_MAP.csv): 63 coincidencias con 24 equipos y dos jugadores aún sin puesto en las 46 plantillas.
 - [Índice completo de IDs Aoki](IDPlayers_AOKI_FULL.ini): 6.743 entradas en orden creciente, derivadas de la tabla física completa.
 - [Documentación de la base Aoki](AOKI_PLAYERS_DATABASE.md): estado actualizado de CSV e índices completos e históricos.
+- [Cruce de los 65 jugadores adicionales con Fakes.ini](Players_AOKI_EXTRA_65_FAKESINI_MAP.csv): 61 equivalencias candidatas exactas por equipo y número; cuatro casos permanecen sin resolver.

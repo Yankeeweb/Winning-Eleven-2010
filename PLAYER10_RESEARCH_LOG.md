@@ -222,3 +222,30 @@ Esto eleva el riesgo de `set_SkinColor` de una asimetría abstracta a una consec
 Informe: [PLAYER10_SKINCOLOR_SETTER_IMPACT_AUDIT.md](PLAYER10_SKINCOLOR_SETTER_IMPACT_AUDIT.md).
 
 Política: mantener byte 208 y byte 212 en solo lectura; no usar el setter de la DLL ni corregirlo a offset 212 sin prueba controlada. Próximo paso: inspeccionar el flujo de guardado del ejecutable para establecer si invoca `set_SkinColor`.
+
+
+## 2026-12-11 — DATA_MessiCondition.BIN: variante de un solo jugador
+
+Se localizó y comparó `DATA_MessiCondition.BIN`, que no se había usado en la auditoría cruzada anterior. Se recuperaron ambos BIN en base64 y se compararon en memoria por ID big-endian.
+
+La historia de Git confirma que el commit que añadió `DATA_MessiCondition.BIN` tiene como padre una revisión que ya contenía `DATA_166Duplicado.BIN` con el mismo blob SHA; por tanto, esta es una variante derivada de esa base.
+
+Resultados:
+- Ambos archivos: 5.632.584 bytes, 6.743 registros de 220 bytes, tabla desde 0xFC.
+- Los 6.743 IDs coinciden.
+- Solo hay 16 bytes distintos en el archivo completo: cuatro bytes de CRC y doce bytes dentro del registro de Messi (ID 7511, índice 1.286, inicio 0x45224).
+- En el registro de Messi cambian el nombre japonés (+4..+12), byte 115 (0→1), byte 145 (118/0x76→150/0x96) y byte 157 (0→16/0x10).
+- Los CRC32 IEEE de ambos archivos son válidos: base 7E0FE777; variante 4C1123D5.
+
+Decodificación IL del byte 145:
+- ConditionFitness: 7→7 (sin cambio).
+- WeakFootAcc: 7→3.
+- FavouredSide: Left→Both (byte 116 permanece 128, StrongerFoot Right).
+
+El byte 115 pasa de 0 a 1, pero el getter ActiveCallname solo devuelve -1 para el valor 8; ambos valores producen 0. El byte 157 pasa de 0 a 16; los getters P20/P21 conocidos permanecen false y el componente 16 no tiene semántica identificada.
+
+**Conclusión:** pese al nombre del archivo, la comparación no demuestra un cambio de ConditionFitness. Según la DLL, el byte 145 cambia WeakFootAcc y FavouredSide; byte 157 sigue parcialmente opaco. La acción exacta que generó la variante no está documentada y debe confirmarse antes de atribuir causalidad.
+
+Informe: [DATA_MESSI_CONDITION_VARIANT_AUDIT.md](research/players/DATA_MESSI_CONDITION_VARIANT_AUDIT.md).
+
+Próximo paso: confirmar con el usuario qué operación se realizó para generar esta variante. Si fue una edición de condición, la discrepancia entre la intención y los getters puede revelar un mapeo incorrecto del editor o una diferencia entre la interpretación de la DLL y el juego PS3.

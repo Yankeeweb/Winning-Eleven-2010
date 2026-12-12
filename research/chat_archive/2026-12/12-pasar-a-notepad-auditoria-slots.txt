@@ -1,0 +1,109 @@
+Seguí con la auditoría de los **6.678 registros de `Players_AOKI.csv`**, esta vez cruzando los slots de pelo y rostro con los bytes de activación.
+
+Hay un resultado importante: el byte 163 no es un simple indicador de «tiene cara especial». En la base aparecen **25 valores distintos**, con concentraciones muy marcadas en `128` (4.239 jugadores), `134` (611), `32` (520), `129` (307) y `135` (299). Eso confirma que estamos ante un campo con varios estados o bits combinados, no ante un único interruptor.
+
+También comprobé que los cinco bits inferiores de los slots no son aleatorios: aparecen valores entre `0–7` y `25–31`, tanto en pelo como en rostro. Todavía no hay evidencia suficiente para asignarles un significado concreto.
+
+## 1. Confirmación del orden de bytes de HairSlot y FaceSlot
+
+Hice una comparación entre las dos interpretaciones posibles de los campos de 16 bits:
+
+| Interpretación | HairSlot válidos | FaceSlot válidos |
+|---|---:|---:|
+| Big-endian | 6.678 / 6.678 | 6.678 / 6.678 |
+| Little-endian | 4.402 / 6.678 | 6.408 / 6.678 |
+
+<badge color="success">Evidencia fuerte</badge> Para el `DATA.BIN` de PS3, la interpretación big-endian es claramente la que corresponde a la tabla de `Faces.txt`.
+
+Esto es importante porque la DLL de PC utiliza `BitConverter.ToUInt16`, que en Windows interpreta little-endian. No debemos copiar directamente esa interpretación al formato PS3.
+
+## 2. Los cinco bits inferiores
+
+La comparación entre HairSlot y FaceSlot ofrece otro dato:
+
+- Ambos tienen el mismo valor de cinco bits en 2.030 registros.
+- Tienen valores diferentes en 4.648 registros.
+- Los valores observados son `0–7` y `25–31`.
+- No aparecen valores `8–24`.
+
+Por tanto, los cinco bits inferiores parecen constituir un subcampo estructurado de cada slot. No parecen ser simplemente un indicador compartido de activación facial.
+
+Ejemplo:
+
+| Jugador | HairSlot | FaceSlot | Índice de Faces.txt |
+|---|---:|---:|---:|
+| Lucho | `0480` | `0481` | 36 / 36 |
+| Leo Franco | `04A3` | `04A0` | 37 / 37 |
+| ABE | `4A20` | `4A20` | 593 / 593 |
+
+Los índices se obtienen con `slot >> 5`; los cinco bits restantes se conservan.
+
+## 3. Qué sabemos de los bytes 163 y 215
+
+La distribución del byte 215 también es interesante:
+
+| Valor | Registros |
+|---:|---:|
+| 0 | 2.194 |
+| 6 | 1.055 |
+| 4 | 899 |
+| 8 | 447 |
+| 2 | 353 |
+| 132 | 155 |
+| 134 | 154 |
+| 128 | 149 |
+| 130 | 124 |
+| 136 | 118 |
+
+Esto refuerza la hipótesis de que también contiene estados empaquetados. Pero todavía no podemos afirmar qué máscara representa pelo vinculado, rostro vinculado o modo facial.
+
+La DLL confirma que los métodos `Activation`, `ActivationDefault`, `FaceMode`, `HasLinkedHair` y `HasLinkedFace` consultan los bytes 163 y 215. Para descifrar sus funciones necesitamos recuperar las operaciones exactas de esos métodos, no deducirlas solamente de las frecuencias.
+
+## 4. Estado actualizado de la reconstrucción
+
+<box border radius="lg" gap={3} padding={3}>
+  <title size="lg">Registro PS3 de 220 bytes</title>
+  <row align="center" justify="between">
+    Identidad y nombres
+    <badge color="success">Identificado</badge>
+  </row>
+  <row align="center" justify="between">
+    Estadísticas 118–143
+    <badge color="success">Offsets confirmados</badge>
+  </row>
+  <row align="center" justify="between">
+    HairSlot y FaceSlot
+    <badge color="success">Estructura identificada</badge>
+  </row>
+  <row align="center" justify="between">
+    Orden de bytes PS3
+    <badge color="success">Big-endian respaldado</badge>
+  </row>
+  <row align="center" justify="between">
+    Subcampos de cinco bits
+    <badge color="warning">Significado pendiente</badge>
+  </row>
+  <row align="center" justify="between">
+    Activation / FaceMode
+    <badge color="warning">Máscaras pendientes</badge>
+  </row>
+  <row align="center" justify="between">
+    Equipos y formaciones
+    <badge color="secondary">Siguiente etapa</badge>
+  </row>
+</box>
+
+## 5. Próximo trabajo técnico
+
+Voy a continuar por el punto que desbloquea la edición de apariencias: reconstruir las máscaras de `Activation`, `ActivationDefault` y `FaceMode`, incluyendo sus setters y las condiciones de `HasLinkedHair` y `HasLinkedFace`.
+
+Después podremos determinar qué modificaciones son seguras y construir una tabla de interpretación para los 108 bytes comprendidos entre los offsets 112 y 219.
+
+Referencias de la auditoría:
+
+- [Players_AOKI.csv](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/Players_AOKI.csv)
+- [Faces.txt](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/Faces.txt)
+- [Auditoría de Player10](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/PLAYER10_ACCESSORS_AUDIT.md)
+- [Formato del registro](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/PLAYER10_RECORD_FORMAT.md)
+
+Todo este análisis sigue siendo de solo lectura. No modifiqué los BIN ni hice commits en el repositorio.

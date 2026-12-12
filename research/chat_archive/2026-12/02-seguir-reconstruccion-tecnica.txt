@@ -1,0 +1,224 @@
+Sí. Este script lo podés copiar directamente en el Bloc de notas y guardar como **`WE2010_Latinizar.py`**.
+
+Al ejecutarlo, se abrirá una ventana para seleccionar el archivo `DATA.BIN`. El resultado será un archivo nuevo llamado `DATA_LATIN.BIN`, sin sobrescribir el original.
+
+### Código completo
+
+<CodeBlock language="python" editable>
+import tkinter as tk
+from tkinter import filedialog, messagebox
+from pathlib import Path
+import struct
+import zlib
+
+# Winning Eleven 2010 PS3
+# Estructura confirmada de jugadores
+
+INICIO_JUGADORES = 0xFC
+TAM_REGISTRO = 220
+CANT_JUGADORES = 6678
+
+OFFSET_NOMBRE_JAPONES = 4
+OFFSET_NOMBRE_LATINO = 50
+OFFSET_CAMISETA = 96
+
+TAM_NOMBRE = 46
+OFFSET_CRC = 0x08
+
+FIN_TABLA = INICIO_JUGADORES + TAM_REGISTRO * CANT_JUGADORES
+
+
+def calcular_crc(datos):
+    temporal = bytearray(datos)
+    temporal[OFFSET_CRC:OFFSET_CRC + 4] = b"\x00\x00\x00\x00"
+    return zlib.crc32(temporal) & 0xFFFFFFFF
+
+
+def leer_nombre(datos):
+    nombre = datos.split(b"\x00", 1)[0]
+    return nombre.decode("utf-8").strip()
+
+
+def escribir_nombre(datos, posicion, nombre):
+    texto = nombre.encode("utf-8")
+
+    if len(texto) > TAM_NOMBRE:
+        raise ValueError(
+            "Nombre demasiado largo: " + nombre
+        )
+
+    datos[posicion:posicion + TAM_NOMBRE] = (
+        texto + b"\x00" * (TAM_NOMBRE - len(texto))
+    )
+
+
+def normalizar_nombre(nombre):
+    # Ejemplo: MESSI -> Messi
+    return nombre.lower().title()
+
+
+def procesar_archivo(ruta):
+    ruta = Path(ruta)
+    original = ruta.read_bytes()
+
+    if len(original) < FIN_TABLA:
+        raise ValueError(
+            "El archivo es demasiado pequeño.\n"
+            "Puede que no sea el DATA.BIN esperado."
+        )
+
+    # Comprobar CRC original
+    crc_guardado = struct.unpack(
+        ">I",
+        original[OFFSET_CRC:OFFSET_CRC + 4]
+    )[0]
+
+    crc_calculado = calcular_crc(original)
+
+    if crc_guardado != crc_calculado:
+        raise ValueError(
+            "El CRC32 original no coincide.\n\n"
+            f"Guardado: {crc_guardado:08X}\n"
+            f"Calculado: {crc_calculado:08X}\n\n"
+            "No se modificó ningún archivo."
+        )
+
+    resultado = bytearray(original)
+
+    modificados = 0
+    vacios = 0
+
+    for i in range(CANT_JUGADORES):
+
+        base = INICIO_JUGADORES + i * TAM_REGISTRO
+
+        # Leer el nombre latino original
+        posicion_latino = base + OFFSET_NOMBRE_LATINO
+
+        campo_latino = original[
+            posicion_latino:posicion_latino + TAM_NOMBRE
+        ]
+
+        nombre = leer_nombre(campo_latino)
+
+        if not nombre:
+            vacios += 1
+            continue
+
+        nombre = normalizar_nombre(nombre)
+
+        # Escribir nombre latino en el campo japonés
+        escribir_nombre(
+            resultado,
+            base + OFFSET_NOMBRE_JAPONES,
+            nombre
+        )
+
+        # Normalizar también el campo latino
+        escribir_nombre(
+            resultado,
+            posicion_latino,
+            nombre
+        )
+
+        # El nombre de camiseta (+96) permanece intacto
+        modificados += 1
+
+    # Recalcular CRC32
+    resultado[OFFSET_CRC:OFFSET_CRC + 4] = b"\x00\x00\x00\x00"
+
+    nuevo_crc = zlib.crc32(resultado) & 0xFFFFFFFF
+
+    resultado[OFFSET_CRC:OFFSET_CRC + 4] = struct.pack(
+        ">I", nuevo_crc
+    )
+
+    # Crear archivo nuevo
+    salida = ruta.with_name(ruta.stem + "_LATIN" + ruta.suffix)
+
+    if salida.exists():
+        raise FileExistsError(
+            "Ya existe el archivo:\n" + str(salida) +
+            "\n\nCambiale el nombre o movelo antes de continuar."
+        )
+
+    salida.write_bytes(resultado)
+
+    # Verificar el archivo generado
+    comprobacion = salida.read_bytes()
+
+    crc_final_guardado = struct.unpack(
+        ">I",
+        comprobacion[OFFSET_CRC:OFFSET_CRC + 4]
+    )[0]
+
+    crc_final_calculado = calcular_crc(comprobacion)
+
+    if crc_final_guardado != crc_final_calculado:
+        salida.unlink()
+        raise ValueError("Falló la verificación del CRC32 final.")
+
+    return salida, modificados, vacios, nuevo_crc
+
+
+def main():
+
+    ventana = tk.Tk()
+    ventana.withdraw()
+
+    archivo = filedialog.askopenfilename(
+        title="Seleccionar DATA.BIN de Winning Eleven 2010",
+        filetypes=[
+            ("DATA.BIN", "DATA.BIN"),
+            ("Archivos BIN", "*.BIN"),
+            ("Todos los archivos", "*.*")
+        ]
+    )
+
+    if not archivo:
+        return
+
+    try:
+
+        salida, modificados, vacios, crc = procesar_archivo(
+            archivo
+        )
+
+        messagebox.showinfo(
+            "Proceso terminado",
+            "EDIT procesado correctamente.\n\n"
+            f"Jugadores modificados: {modificados}\n"
+            f"Nombres vacíos: {vacios}\n\n"
+            "Ejemplo del resultado:\n"
+            "Nombre japonés: Messi\n"
+            "Nombre latino: Messi\n"
+            "Nombre camiseta: MESSI\n\n"
+            f"CRC32: {crc:08X}\n\n"
+            f"Archivo creado:\n{salida}\n\n"
+            "El archivo original permanece intacto."
+        )
+
+    except Exception as error:
+
+        messagebox.showerror(
+            "Error",
+            str(error)
+        )
+
+
+if __name__ == "__main__":
+    main()
+</CodeBlock>
+
+### Cómo ejecutarlo
+
+1. Abrí el Bloc de notas.
+2. Pegá todo el código.
+3. Guardalo como `WE2010_Latinizar.py` (tipo: Todos los archivos).
+4. Hacé doble clic sobre el archivo.
+5. Seleccioná `DATA.BIN`.
+6. El programa generará `DATA_LATIN.BIN` en la misma carpeta.
+
+**Importante:** el script está basado en la estructura de 6.678 registros y el CRC32 que comprobamos en el EDIT japonés. Si el `DATA.BIN` seleccionado tiene otra estructura o un CRC diferente, se detendrá sin modificarlo. Todavía falta probarlo con Aoki Samurai para confirmar que reconoce los nombres.
+
+No modifica el nombre de camiseta: el resultado esperado es `Messi | Messi | MESSI`.

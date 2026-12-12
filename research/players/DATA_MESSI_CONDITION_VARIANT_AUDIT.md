@@ -123,3 +123,16 @@ La variante es mucho más útil que una segunda base independiente porque el cam
 - Historia de Git del commit `272d6ff2834858cca05f534d0d15a6acbbc1053c` y su revisión padre `54c50391790a7775155c91cee32f4a7f386b2e47`.
 
 **Modo de trabajo:** lectura binaria en memoria y comparación por ID. No se modificaron los BIN originales.
+
+
+## 8. Efecto sobre las frecuencias de la base
+
+La comparación de las frecuencias de cada byte en los 6.743 registros confirma que los tres cambios producen estados nuevos o incrementan un valor existente en una sola unidad:
+
+| Offset | Base DATA_166Duplicado | Variante DATA_MessiCondition | Lectura |
+|---:|---|---|---|
+| 115 | 0 en 6.743/6.743 | 0 en 6.742; 1 en Messi | El valor 1 aparece como único caso |
+| 145 | 118 en 173 registros; 150 en 148 | 118 en 172; 150 en 149 | Un jugador pasa de 118 a 150 |
+| 157 | 0: 6.698; 64: 24; 128: 21 | 0: 6.697; 16: 1; 64: 24; 128: 21 | El valor 16 aparece como único caso |
+
+El valor 1 de byte 115 y el valor 16 de byte 157 no aparecen en la base. La variante introduce ambos en Messi y solo en Messi. Esto refuerza que se trata de una modificación aislada, pero no identifica qué controles o acciones originaron los valores.

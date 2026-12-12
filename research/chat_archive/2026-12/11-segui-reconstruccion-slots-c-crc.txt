@@ -1,0 +1,176 @@
+Encontré algo decisivo. Pude leer directamente los tres BIN del repositorio y comparar sus cabeceras y sus últimos bytes. **Ya tenemos identificado el CRC32 y la estructura del bloque final.**
+
+Y tengo que corregir algo de mi respuesta anterior: el CRC en `0x08` sí está demostrado. No era una hipótesis.
+
+## 1. Reconstrucción de la cabecera
+
+<badge color="success">CRC32 confirmado</badge>
+
+La cabecera ocupa exactamente **252 bytes (`0xFC`)**. El primer registro de jugador comienza inmediatamente después.
+
+| Offset | Tamaño | Contenido | Estado |
+|---|---:|---|---|
+| `0x00–03` | 4 | `01 00 0F 01` | Identificador/versión, significado pendiente |
+| `0x04–07` | 4 | Tamaño del archivo menos 32 | Confirmado |
+| `0x08–0B` | 4 | CRC32 en big-endian | Confirmado |
+| `0x0C–0F` | 4 | Ceros | Observado |
+| `0x10–23` | 20 | Metadatos/reservado | Sin identificar |
+| `0x24–2C` | 9 | Texto japonés `ダミー` | Confirmado |
+| `0x2D–51` | 37 | Relleno | Observado |
+| `0x52–56` | 5 | `DUMMY` | Confirmado |
+| `0x57–7F` | 41 | Relleno | Observado |
+| `0x80–84` | 5 | `DUMMY` | Confirmado |
+| `0x85–FB` | 119 | Datos de control y campos desconocidos | Parcial |
+
+Hay dos bytes que merecen especial atención:
+
+- `0xBC`: cambia entre los dos EDIT japoneses.
+- `0xED`: también cambia entre las dos versiones.
+
+No sabemos todavía qué representan. Deben conservarse intactos.
+
+### El campo de tamaño
+
+Encontré esta relación en los archivos:
+
+| Archivo | Tamaño real | Valor almacenado en `0x04–07` |
+|---|---:|---:|
+| BLJM60224EEDIT.BIN | 5.632.584 | 5.632.552 |
+| BLJM60176EEDIT.BIN | 5.259.784 | 5.259.752 |
+
+La diferencia es exactamente 32 bytes.
+
+Por tanto:
+
+\[
+\text{Tamaño almacenado}=\text{Tamaño del archivo}-32
+\]
+
+Como nuestra traducción no modifica el tamaño, este campo debe permanecer igual.
+
+## 2. El CRC32: ya sabemos cómo funciona
+
+Esta es la comprobación más importante de toda la investigación.
+
+El campo `0x08–0B` contiene un CRC32 estándar. Para calcularlo:
+
+1. Se toma el archivo completo.
+2. Se reemplazan temporalmente los cuatro bytes de `0x08–0B` por ceros.
+3. Se calcula CRC32 estándar (IEEE).
+4. El resultado se guarda en `0x08–0B` en big-endian.
+
+<box border radius="lg" padding={3} gap={3}>
+  **Comprobación contra los originales**
+
+  | Archivo | CRC almacenado | CRC calculado |
+  |---|---|---|
+  | BLJM60224EEDIT.BIN | `C4566C52` | `C4566C52` |
+  | DATA_166Duplicado.BIN | `7E0FE777` | `7E0FE777` |
+  | BLJM60176EEDIT.BIN | `C4A7DA02` | `C4A7DA02` |
+
+  <badge color="success">3 coincidencias exactas</badge>
+  <text color="secondary" size="xs">Comprobación realizada sobre los archivos completos, incluyendo las regiones posteriores a los jugadores.</text>
+</box>
+
+**Esto explica probablemente por qué el juego rechazó nuestra traducción.**
+
+El primer script modificó los nombres, pero dejó el CRC original. El resultado tenía una cabecera que ya no describía correctamente el contenido del archivo.
+
+## 3. Reconstrucción del bloque final
+
+También encontré una estructura repetitiva muy clara.
+
+<badge color="success">30 registros identificados</badge>
+
+<box border radius="lg" padding={3} gap={2}>
+  **Bloque final del EDIT**
+
+  <title size="2xl" tabularNums>4.200 bytes</title>
+  <text color="secondary" size="xs">0x1068 bytes · 30 registros de 140 bytes</text>
+  <divider color="subtle"/>
+  **Inicio:** `0x55E1E0`
+
+  **Final:** `0x55F247`
+
+  **Tamaño de cada registro:** 140 bytes (`0x8C`).
+
+  <divider color="subtle"/>
+  **Estructura de cada registro**
+
+  <row gap={1}>
+    <box flex="5" background="surface-tertiary" radius="sm" padding={2}>
+      <text weight="medium" size="xs">138 bytes</text>
+      <caption>Todos ceros</caption>
+    </box>
+    <box flex="1" background="#287B61" radius="sm" padding={2}>
+      <text color="#FFFFFF" weight="semibold" size="xs">FF FF</text>
+    </box>
+  </row>
+  <caption>Los dos últimos bytes de cada registro son siempre FF FF.</caption>
+</box>
+
+Los 30 registros siguen el mismo patrón:
+
+- 138 bytes en cero.
+- Dos bytes finales `FF FF`.
+- Separación entre marcadores: 140 bytes.
+
+El último `FF FF` aparece exactamente en los dos últimos bytes del archivo.
+
+Comprobé este patrón en los dos archivos de Aoki y también en `BLJM60176EEDIT.BIN`.
+
+Todavía no sabemos qué representan semánticamente esos 30 registros. Podrían ser espacios reservados o entradas vacías de una tabla. Por ahora, lo correcto es conservarlos sin modificación.
+
+## 4. Qué debemos modificar en el traductor
+
+La buena noticia es que no necesitamos reconstruir ni regenerar toda la cabecera.
+
+Hay que agregar el recálculo del CRC32 después de copiar los nombres y antes de escribir el archivo:
+
+```python id="wepj8b"
+import zlib
+
+# Recalcular CRC32 del archivo completo
+# El campo CRC está en 0x08-0x0B
+
+resultado[0x08:0x0C] = b"\x00\x00\x00\x00"
+
+nuevo_crc = zlib.crc32(resultado) & 0xFFFFFFFF
+
+resultado[0x08:0x0C] = nuevo_crc.to_bytes(4, "big")
+
+# Verificar el CRC
+verificacion = bytearray(resultado)
+
+crc_guardado = int.from_bytes(
+    verificacion[0x08:0x0C], "big"
+)
+
+verificacion[0x08:0x0C] = b"\x00\x00\x00\x00"
+
+crc_calculado = zlib.crc32(verificacion) & 0xFFFFFFFF
+
+if crc_guardado != crc_calculado:
+    raise ValueError("Error: CRC32 incorrecto")
+```
+
+No debemos modificar el bloque final, los campos desconocidos de la cabecera ni el tamaño del archivo.
+
+---
+
+## 5. Estado de la reconstrucción
+
+| Elemento | Resultado |
+|---|---|
+| Cabecera de 252 bytes | Reconstruida parcialmente |
+| Campo de tamaño | Confirmado |
+| CRC32 | Confirmado |
+| Texto y marcadores de cabecera | Identificados |
+| Campos desconocidos de cabecera | Pendientes |
+| Bloque final | 30 registros de 140 bytes |
+| Marcador final `FF FF` | Confirmado |
+| Significado de los 30 registros | Pendiente |
+
+**Mi recomendación:** ahora debemos preparar una segunda versión del traductor que conserve todos los bytes originales, modifique únicamente los nombres y recalcule el CRC32.
+
+Esta vez podremos comprobar la validez del archivo antes de llevarlo a la PS3. Todavía no podemos garantizar que el CRC sea la única validación, pero ya hemos encontrado y corregido una condición real que el primer traductor incumplía.

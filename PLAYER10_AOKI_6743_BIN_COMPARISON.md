@@ -204,6 +204,39 @@ Se cruzaron los 65 IDs suplementarios con las 1.058 posiciones de `WE2010_roster
 - Las 63 coincidencias corresponden a **63 IDs únicos**; no hay duplicados entre esas coincidencias.
 - Están distribuidas en **24 equipos**.
 - Dos registros no aparecen en los 1.058 puestos: `KHAMLENKO` (106138) y `RAVSKYI` (106374). Se mantienen sin equipo asignado en el cruce.
+- La búsqueda de sus IDs big-endian de cuatro bytes en todo `DATA_166Duplicado.BIN` encontró únicamente el ID propio de cada registro (`0x166BE4` y `0x169524`, respectivamente); no hay otra referencia exacta de esos IDs en el BIN.
+
+Distribución de las 63 coincidencias:
+
+| Equipo | Jugadores |
+|---|---:|
+| Bosnia and Herzegovina | 2 |
+| Montenegro | 1 |
+| Slovakia | 2 |
+| Wales | 2 |
+| Angola | 4 |
+| Mali | 3 |
+| Nigeria | 1 |
+| Togo | 6 |
+| Tunisia | 3 |
+| Honduras | 2 |
+| Mexico | 1 |
+| Trinidad and Tobago | 2 |
+| United States | 1 |
+| Bahrain | 1 |
+| China | 3 |
+| Iran | 2 |
+| Kuwait | 5 |
+| Oman | 4 |
+| Syria | 4 |
+| Thailand | 5 |
+| UAE | 1 |
+| Uzbekistan | 6 |
+| Classic England | 1 |
+| Classic Brazil | 1 |
+| **Total** | **63** |
+
+Los dos IDs sin referencia en las plantillas extraídas no deben asignarse por similitud de nombre ni por su posición en el archivo.
 
 Los dos archivos nuevos para trabajar con la base completa son:
 

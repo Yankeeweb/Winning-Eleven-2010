@@ -172,3 +172,51 @@ Distribución total de `slot & 0x1F`:
 Los 65 registros adicionales tienen todos `FaceSlot >> 5 = 1`; sus cinco bits inferiores se conservan en el CSV suplementario. La interpretación visual de esos códigos sigue pendiente.
 
 Ver [PLAYER10_AOKI_6743_BIN_COMPARISON.md](PLAYER10_AOKI_6743_BIN_COMPARISON.md) para los límites exactos de tabla, comparación binaria y lista de registros adicionales.
+
+
+## 8. Nueva observación: los cinco bits inferiores forman un rango compatible con entero signed de 5 bits
+
+Al revisar los 6.743 registros físicos, aparece una regularidad adicional:
+
+- Los únicos valores observados en `slot & 0x1F` son **0–7 y 25–31**.
+- No aparece ningún valor entre 8 y 24.
+- Si se interpreta el campo como entero signed de 5 bits, usando `v >= 16 ? v - 32 : v`, los valores se convierten exactamente en el rango **−7 a +7**.
+
+Ejemplos de esa conversión:
+
+| Cinco bits | Decimal sin signo | Candidato signed |
+|---|---:|---:|
+| `00000` | 0 | 0 |
+| `00111` | 7 | +7 |
+| `11001` | 25 | −7 |
+| `11111` | 31 | −1 |
+
+Distribución transformada sobre los 6.743 registros:
+
+| Valor signed | FaceSlot | HairSlot |
+|---:|---:|---:|
+| −7 | 56 | 55 |
+| −6 | 36 | 72 |
+| −5 | 152 | 289 |
+| −4 | 180 | 257 |
+| −3 | 523 | 643 |
+| −2 | 683 | 892 |
+| −1 | 406 | 521 |
+| 0 | 3.006 | 2.230 |
+| +1 | 436 | 725 |
+| +2 | 409 | 421 |
+| +3 | 504 | 471 |
+| +4 | 275 | 118 |
+| +5 | 45 | 33 |
+| +6 | 20 | 10 |
+| +7 | 12 | 6 |
+
+**Hipótesis estructural, no semántica:** los cinco bits inferiores podrían ser un pequeño desplazamiento firmado o un código de variación acotado, independiente del índice principal `slot >> 5`. No hay evidencia suficiente para llamarlo desplazamiento geométrico, color, barba, bigote ni tipo de modelo.
+
+Comprobaciones que limitan la interpretación:
+
+- Los valores aparecen en varios `FaceMode`; no hay correspondencia uno-a-uno entre el subcampo y Default/Build/Scan/Special.
+- `HasLinkedFace` true aparece en 22 registros y `HasLinkedHair` true en 4; sus valores inferiores no forman un único código común.
+- Los 65 registros adicionales tienen `FaceSlot >> 5 = 1`, pero presentan varios valores inferiores distintos. Por tanto, el subcampo no es simplemente otro nombre del índice principal.
+
+Para un editor, la regla segura sigue siendo conservar los dos bytes crudos. Esta lectura signed es una vía de investigación para pruebas controladas, no una transformación que deba aplicarse al guardar.

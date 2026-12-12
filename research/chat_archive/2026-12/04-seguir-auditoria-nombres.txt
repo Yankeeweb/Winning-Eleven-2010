@@ -1,0 +1,151 @@
+## Resultado del cruce de las tres fuentes
+
+<badge color="success">Auditoría binaria completada</badge> <badge color="warning">Equivalencias pendientes de validación</badge>
+
+Trabajé directamente sobre los archivos de la rama principal de tu repositorio, sin modificar nada.
+
+### 1. Inventario confirmado
+
+| Archivo | Resultado |
+|---|---|
+| `BLJM60224EEDIT.BIN` | 5.632.584 bytes |
+| `IDPlayers.ini` | 6.838 identificadores |
+| `Fakes.ini` | 46 selecciones/equipos |
+| Registros del BIN | 6.678 |
+| Jugadores listados en Fakes.ini | 1.103 |
+
+La lectura del BIN confirma nuevamente:
+
+- Inicio: `0xFC`.
+- Tamaño: 220 bytes.
+- Primer jugador: ABE, ID 72.
+- Segundo jugador: SATO, ID 80.
+- Tercer jugador: NAKAZAWA, ID 135.
+
+### 2. Resultado de las coincidencias
+
+Comparé los nombres de `Fakes.ini` contra tres campos del registro de cada jugador:
+
+- Identificador y nombre de `IDPlayers.ini`.
+- Nombre latino (+50).
+- Nombre de camiseta (+96).
+
+<box border radius="lg" padding={3} gap={3}>
+  **Clasificación de los 1.103 nombres**
+  <title size="2xl" tabularNums>175</title>
+  **Coincidencias únicas**
+  <box background="surface-tertiary" radius="full" height="12px" clip>
+    <box background="#16A36A" height="12px" width="15.87%" radius="full"/>
+  </box>
+  <row justify="between">
+    <text color="secondary" size="sm">25 ambiguas</text>
+    <text color="secondary" size="sm">903 sin coincidencia exacta</text>
+  </row>
+  <divider color="subtle"/>
+  <grid columns={3} gap={2}>
+    <grid-item>
+      <title color="success" size="xl" tabularNums>175</title>
+      <caption>Únicas</caption>
+    </grid-item>
+    <grid-item>
+      <title color="warning" size="xl" tabularNums>25</title>
+      <caption>Ambiguas</caption>
+    </grid-item>
+    <grid-item>
+      <title size="xl" tabularNums>903</title>
+      <caption>Sin coincidencia</caption>
+    </grid-item>
+  </grid>
+  <caption>Comparación exacta, normalizando mayúsculas y acentos. No incluye equivalencias aproximadas.</caption>
+</box>
+
+### 3. Ejemplos de coincidencias únicas
+
+Estas son algunas correspondencias que encontramos:
+
+| Selección | Jugador | ID |
+|---|---|---:|
+| Serbia | Vidic | 5029 |
+| Serbia | Stojkovic | 34435 |
+| Serbia | Pantelic | 7118 |
+| Montenegro | Jovetic | 38051 |
+| Montenegro | Vucinic | 6737 |
+| Eslovaquia | Skrtel | 32828 |
+| Eslovaquia | Hamsik | 33799 |
+| Ucrania | Shevchenko | 1365 |
+| Gales | Bale | 35496 |
+| Gales | Bellamy | 804 |
+| Marruecos | Kharja | 5798 |
+| Nigeria | — | Pendiente |
+
+Son coincidencias de nombres almacenados, no todavía pruebas de que esos jugadores ocupen el dorsal correspondiente en el equipo.
+
+### 4. Un problema que debemos resolver
+
+Encontré casos interesantes de nombres repetidos.
+
+Por ejemplo:
+
+| Selección | Nombre | Candidatos |
+|---|---|---|
+| Nigeria | Uche | 8374 / 9277 |
+| Serbia | Lazovic | 5617 / 40204 |
+| Canadá | Hutchinson | 33962 / 37077 |
+| Venezuela | Acosta | 37315 / 38115 / 50172 |
+
+No podemos elegir uno arbitrariamente.
+
+Esto demuestra por qué necesitamos reconstruir los registros de equipos: el identificador del equipo y la posición del jugador dentro de su plantilla pueden resolver estas ambigüedades.
+
+---
+
+## 5. Siguiente fase: reconstruir los planteles
+
+Aquí está el trabajo que considero prioritario.
+
+<box border radius="lg" padding={3} gap={2}>
+  **Cruce estructural que necesitamos conseguir**
+  <box background="surface-secondary" radius="md" padding={3} align="center">
+    **Fakes.ini**
+
+    <text color="secondary" size="xs">Equipo 25 · Serbia · Dorsal 2 · Vidic</text>
+  </box>
+  <box align="center">
+    <icon name="arrow-down" color="secondary" size="lg"/>
+  </box>
+  <box background="surface-secondary" radius="md" padding={3} align="center">
+    **Registro de equipo en el BIN**
+
+    <text color="secondary" size="xs">Identificar el listado de jugadores y sus identificadores</text>
+  </box>
+  <box align="center">
+    <icon name="arrow-down" color="secondary" size="lg"/>
+  </box>
+  <box background="surface-secondary" radius="md" padding={3} align="center">
+    **Tabla de jugadores**
+
+    <text color="secondary" size="xs">Localizar el ID real y su registro de 220 bytes</text>
+  </box>
+  <box align="center">
+    <icon name="arrow-down" color="secondary" size="lg"/>
+  </box>
+  <box background="surface" border={{size:1,color:"#16A36A"}} radius="md" padding={3} align="center">
+    **Equivalencia verificable**
+
+    <badge color="success">Objetivo</badge>
+    <text size="xs" color="secondary">Equipo + dorsal + ID + nombre</text>
+  </box>
+</box>
+
+La investigación anterior ya había encontrado registros de equipos con una separación candidata de 1.896 bytes. Ahora tenemos que identificar dentro de ellos los campos que contienen los IDs de los jugadores.
+
+**Mi próximo paso será investigar esos registros de 1.896 bytes y cruzarlos con los 46 planteles de `Fakes.ini`.**
+
+Esto puede permitirnos construir algo mucho más interesante que una tabla de traducciones: un sistema que identifique automáticamente qué jugador ficticio debe convertirse en qué futbolista real, conservando sus atributos y apariencia cuando corresponda.
+
+Referencias:
+- [BLJM60224EEDIT.BIN](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/BLJM60224EEDIT.BIN)
+- [Fakes.ini](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/Fakes.ini)
+- [IDPlayers.ini](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/main/IDPlayers.ini)
+
+**Seguimos en modo de solo lectura.** No hay modificaciones ni commits realizados.

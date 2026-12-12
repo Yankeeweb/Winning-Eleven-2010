@@ -40,27 +40,32 @@ También son idénticas estas regiones ya delimitadas:
 
 | Región | Intervalo | Diferencias |
 |---|---|---:|
-| Tabla de jugadores | `0xFC–0x16A3BF` | **0** |
-| Catálogo de equipos | `0x2E11E0–0x37FE37` (343 × 1.896 bytes) | **0** |
-| Zona de plantillas | `0x37FE38–0x55E1DF` | **0** |
+| Tabla completa de jugadores | `0xFC–0x16A3BF` | **0** |
+| Referencias de jugadores en planteles | 166 bytes modificados | 166 |
+| Campo de 2 bytes en catálogo de equipos | 286 pares modificados | 572 |
 | Bloque final 30 × 140 bytes | `0x55E1E0–0x55F247` | **0** |
 
-Los archivos difieren en la cabecera y en una región intermedia:
+Los archivos difieren en la cabecera y en dos estructuras ya delimitadas dentro del área intermedia:
 
-- `0x08–0x0B`: CRC32 distinto, como corresponde a archivos cuyo contenido no es idéntico.
-- Entre `0x16A3C0` y `0x2E11E0`: **738 bytes diferentes**.
-- No se asigna todavía una función semántica a esos 738 bytes.
+- `0x08–0x0B`: CRC32 distinto.
+- **166 bytes** en referencias de jugadores de las plantillas: en cada caso cambia el segundo byte de un ID big-endian, de `01` en Aoki a `00` en DATA.
+- **572 bytes** en el catálogo de equipos: 286 ocurrencias de un campo de dos bytes, de `F5 80` en Aoki a `FE 00` en DATA.
+- El resto de los bytes comparados fuera de esas estructuras es idéntico.
 
-Distribución de las diferencias de esa región:
+Distribución de las 738 diferencias intermedias:
 
 | Cambio DATA → BLJM | Cantidad |
 |---|---:|
-| `00 → 01` | 166 |
-| `FE → F5` | 286 |
-| `00 → 80` | 286 |
+| `00 → 01` (referencias de plantel) | 166 |
+| `FE → F5` (byte 1 del campo de catálogo) | 286 |
+| `00 → 80` (byte 2 del campo de catálogo) | 286 |
 | **Total** | **738** |
 
-Las diferencias aparecen dispersas. Aunque algunos intervalos se repiten, esto no basta para asignarles una estructura o significado. Mantener esa región intacta.
+Las 286 ocurrencias del catálogo están alineadas con un stride de `0x768` (1.896 bytes), en el offset relativo `+0x764` tomando como ancla el nombre de Austria en `0x1F9AC2`. La primera ocurrencia es `0x1FA226`, la última `0x28CDEE`; aparecen en los índices 0–282 y 315–317. Su significado semántico sigue sin identificar.
+
+Las 166 diferencias de plantel están en el segundo byte de IDs big-endian de cuatro bytes. Por ejemplo, Bosnia and Herzegovina, slot 2: Aoki `00 01 9A BA`, DATA `00 00 9A BA`.
+
+No se asigna significado a los cambios más allá de lo demostrado por su ubicación y patrón. Mantener intactos estos campos hasta completar la auditoría específica de equipos.
 
 ## 4. Corrección del recuento histórico del CSV
 
@@ -178,12 +183,12 @@ Los 65 registros adicionales están todos fuera de `IDPlayers.ini`. No se debe u
 
 ## Fuentes del repositorio
 
-- [BLJM60224EEDIT.BIN](../../BLJM60224EEDIT.BIN)
-- [DATA_166Duplicado.BIN](../../DATA_166Duplicado.BIN)
-- [Players_AOKI.csv](../../Players_AOKI.csv)
-- [Players_AOKI_EXTRA_65.csv](../../Players_AOKI_EXTRA_65.csv)
-- [IDPlayers.ini](../../IDPlayers.ini)
-- [PLAYER10_FACEMODE_RECONSTRUCTION.md](../../PLAYER10_FACEMODE_RECONSTRUCTION.md)
-- [PLAYER10_SLOT_DISTRIBUTION_AOKI.md](../../PLAYER10_SLOT_DISTRIBUTION_AOKI.md)
+- [BLJM60224EEDIT.BIN](BLJM60224EEDIT.BIN)
+- [DATA_166Duplicado.BIN](DATA_166Duplicado.BIN)
+- [Players_AOKI.csv](Players_AOKI.csv)
+- [Players_AOKI_EXTRA_65.csv](Players_AOKI_EXTRA_65.csv)
+- [IDPlayers.ini](IDPlayers.ini)
+- [PLAYER10_FACEMODE_RECONSTRUCTION.md](PLAYER10_FACEMODE_RECONSTRUCTION.md)
+- [PLAYER10_SLOT_DISTRIBUTION_AOKI.md](PLAYER10_SLOT_DISTRIBUTION_AOKI.md)
 
 **Método:** lectura binaria y comparación de solo lectura. No se modificaron los BIN originales.

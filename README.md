@@ -40,3 +40,7 @@ Se incorporó el respaldo íntegro de los 13 documentos de la conversación ante
 - [Archivo de la conversación anterior y traspaso técnico](research/chat_archive/2026-12/README.md)
 
 Los textos originales se conservan individualmente en el mismo directorio. Los enlaces sandbox mencionados dentro de esos textos son históricos y no garantizan que los binarios sigan disponibles.
+
+## Auditoría de selecciones asiáticas y clásicas
+
+- [Auditoría de selecciones asiáticas y clásicas](research/selecciones/AUDITORIA_SELECCIONES_ASIA_CLASICAS.md): IDs, alias PS3, seis coincidencias asiáticas exactas, discrepancias de dorsales, identificaciones clásicas corroboradas y pendientes.

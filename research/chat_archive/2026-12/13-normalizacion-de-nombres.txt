@@ -1,0 +1,13 @@
+Probá con este enlace directo de descarga:
+
+<row align="center" border radius="lg" padding={3} gap={3}>
+  <icon name="file-check" color="success" size="2xl"/>
+  <box flex="1" gap={1}>
+    **DATA_TRADUCIDO_6743_CORREGIDO.BIN**
+    <caption>5.632.584 bytes · Archivo verificado</caption>
+  </box>
+</row>
+
+[<icon name="download" size="sm" inline/> Descargar DATA_TRADUCIDO_6743_CORREGIDO.BIN](sandbox:/mnt/data/DATA_TRADUCIDO_6743_CORREGIDO.BIN)
+
+Verifiqué que el archivo existe y que su SHA-256 coincide con el generado anteriormente.

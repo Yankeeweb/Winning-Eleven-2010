@@ -249,3 +249,11 @@ El byte 115 pasa de 0 a 1, pero el getter ActiveCallname solo devuelve -1 para e
 Informe: [DATA_MESSI_CONDITION_VARIANT_AUDIT.md](research/players/DATA_MESSI_CONDITION_VARIANT_AUDIT.md).
 
 Próximo paso: confirmar con el usuario qué operación se realizó para generar esta variante. Si fue una edición de condición, la discrepancia entre la intención y los getters puede revelar un mapeo incorrecto del editor o una diferencia entre la interpretación de la DLL y el juego PS3.
+
+
+Frecuencias de control en los 6.743 registros:
+- Byte 115 era 0 en todos los registros base; en la variante aparece 1 únicamente en Messi.
+- Byte 157 en la base: 0 (6.698), 64 (24), 128 (21); la variante introduce 16 como valor único en Messi.
+- Byte 145: el conteo de 118 baja de 173 a 172 y el de 150 sube de 148 a 149.
+
+La variante queda clasificada como **comparación aislada de un registro, acción de origen no identificada**. Ver sección 8 del informe vinculado.

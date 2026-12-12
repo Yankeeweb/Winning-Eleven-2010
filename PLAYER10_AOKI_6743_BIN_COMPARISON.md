@@ -1,0 +1,189 @@
+# Auditoría comparativa: tabla física de jugadores Aoki y DATA_166Duplicado
+
+## Resultado principal
+
+La tabla física de jugadores de **ambos BIN** contiene **6.743 registros de 220 bytes**, no 6.678. El CSV histórico `Players_AOKI.csv` contiene solamente los primeros 6.678; omite los últimos 65 registros, que ya están presentes en los dos BIN originales.
+
+La comparación binaria directa demuestra que los **6.743 registros completos son idénticos byte por byte** entre `BLJM60224EEDIT.BIN` y `DATA_166Duplicado.BIN`. Por tanto, la diferencia de 65 no es una diferencia entre las dos versiones: es una omisión del CSV derivado.
+
+## 1. Archivos y huellas
+
+| Archivo | Tamaño | SHA/blob Git |
+|---|---:|---|
+| `BLJM60224EEDIT.BIN` | 5.632.584 bytes | `60514e384d59b3bbce003cd0fba1cf61e6aaa274` |
+| `DATA_166Duplicado.BIN` | 5.632.584 bytes | `97113252a4d00b43ab5a2141ea9f9441a74a02cd` |
+| `Players_AOKI.csv` | 3.871.928 bytes | `fe468987326d971eb4ca185fd08135aaa3a6d4df` |
+| `IDPlayers.ini` | 108.071 bytes | `5e12f1cae1afce075b9f5d2816cf0c4becb8c641` |
+| `Faces.txt` | — | `0656abcb4080a7094f737bcb346f6286c2cf8593` |
+
+## 2. Límites exactos de la tabla
+
+- Inicio: `0xFC` (252 decimal).
+- Stride: `0xDC` = 220 bytes.
+- Registros con ID distinto de cero: **6.743**.
+- Primer registro: índice 0, ID 72, offset `0xFC` (ABE).
+- Último registro: índice 6.742, ID 106567, offset `0x16A2E4` (BREVEL).
+- Terminador: ID cero en `0x16A3C0`.
+- Fin de los registros: `0x16A3C0` (exclusivo).
+
+Cálculo:
+
+`0xFC + 6.743 × 220 = 0x16A3C0`
+
+Los IDs son estrictamente crecientes en los 6.743 registros. El terminador está inmediatamente después del último.
+
+## 3. Comparación byte por byte entre los dos BIN
+
+La región completa de jugadores `[0xFC, 0x16A3C0)` tiene **cero bytes diferentes** entre ambos archivos. Esto incluye identidad, nombres, camiseta, estadísticas, slots, apariencia y todos los bytes opacos.
+
+También son idénticas estas regiones ya delimitadas:
+
+| Región | Intervalo | Diferencias |
+|---|---|---:|
+| Tabla de jugadores | `0xFC–0x16A3BF` | **0** |
+| Catálogo de equipos | `0x2E11E0–0x37FE37` (343 × 1.896 bytes) | **0** |
+| Zona de plantillas | `0x37FE38–0x55E1DF` | **0** |
+| Bloque final 30 × 140 bytes | `0x55E1E0–0x55F247` | **0** |
+
+Los archivos difieren en la cabecera y en una región intermedia:
+
+- `0x08–0x0B`: CRC32 distinto, como corresponde a archivos cuyo contenido no es idéntico.
+- Entre `0x16A3C0` y `0x2E11E0`: **738 bytes diferentes**.
+- No se asigna todavía una función semántica a esos 738 bytes.
+
+Distribución de las diferencias de esa región:
+
+| Cambio DATA → BLJM | Cantidad |
+|---|---:|
+| `00 → 01` | 166 |
+| `FE → F5` | 286 |
+| `00 → 80` | 286 |
+| **Total** | **738** |
+
+Las diferencias aparecen dispersas. Aunque algunos intervalos se repiten, esto no basta para asignarles una estructura o significado. Mantener esa región intacta.
+
+## 4. Corrección del recuento histórico del CSV
+
+`Players_AOKI.csv` termina en el índice 6.677, ID 105893 (`NOIMEIT`). Sin embargo, el BIN continúa con 65 registros válidos adicionales:
+
+- Primer omitido: índice 6.678, ID 106138 (`KHAMLENKO`), offset `0x166BE4`.
+- Último omitido: índice 6.742, ID 106567 (`BREVEL`), offset `0x16A2E4`.
+- El registro siguiente, en `0x16A3C0`, tiene ID cero.
+
+Los 65 registros omitidos están exportados con el mismo esquema de columnas que el CSV original en:
+
+- [Players_AOKI_EXTRA_65.csv](Players_AOKI_EXTRA_65.csv)
+
+El campo `old_IDPlayers_ini_name` queda vacío en esas filas porque ninguno de estos 65 IDs aparece en `IDPlayers.ini`. Esto no explica por sí solo por qué faltaban en el CSV histórico: el INI tampoco contiene todos los IDs de la tabla.
+
+**Importante:** los conteos históricos de 6.678 en los informes de apariencia y slots describen correctamente el CSV disponible en ese momento, pero no la tabla física completa. Deben utilizarse los recuentos actualizados de esta auditoría para el BIN entero.
+
+## 5. Apariencia de los 65 registros adicionales
+
+Se aplicaron las reglas IL ya reconstruidas para `FaceMode`, `HasLinkedFace` y `HasLinkedHair` a los bytes 163 y 215 de los 65 registros adicionales.
+
+| FaceMode | Registros adicionales |
+|---|---:|
+| Default | 58 |
+| Build | 7 |
+| Special | 0 |
+| Scan | 0 |
+| **Total** | **65** |
+
+- `HasLinkedFace = true`: 0.
+- `HasLinkedHair = true`: 0.
+- Los 65 tienen `FaceSlot >> 5 = 1`.
+- Los 65 tienen un índice principal de HairSlot distinto de cero; los valores se conservan individualmente en el CSV suplementario.
+
+Que el índice principal de FaceSlot sea 1 no demuestra por sí solo qué aspecto visual produce el modelo. Tampoco se interpreta el índice de HairSlot mediante `Faces.txt`.
+
+## 6. Recuento actualizado de FaceMode sobre los 6.743 registros
+
+| FaceMode | CSV histórico (6.678) | 65 omitidos | BIN completo (6.743) |
+|---|---:|---:|---:|
+| Default | 6.335 | 58 | **6.393** |
+| Special | 22 | 0 | **22** |
+| Build | 149 | 7 | **156** |
+| Scan | 172 | 0 | **172** |
+| **Total** | **6.678** | **65** | **6.743** |
+
+Los resultados de los getters de enlace en el BIN completo siguen siendo:
+
+| Getter | True |
+|---|---:|
+| `HasLinkedFace` | 22 |
+| `HasLinkedHair` | 4 |
+
+Los 65 registros nuevos no cambian los conteos de vinculación.
+
+## 7. Recuento actualizado de HairSlot y FaceSlot
+
+La interpretación empírica sigue siendo big-endian para el BIN PS3:
+
+- HairSlot: `+164..+165`.
+- FaceSlot: `+166..+167`.
+- Índice principal candidato: `slot >> 5`.
+- Cinco bits inferiores: `slot & 0x1F`.
+
+| Métrica | FaceSlot | HairSlot |
+|---|---:|---:|
+| Índice principal 1 | 5.741 | 467 |
+| Índices principales distintos de 1 | 1.002 | 6.276 |
+| Índices distintos usados | 1.003 | 1.094 |
+| Rango | 1–1.483 | 1–1.483 |
+
+Relación entre ambos slots:
+
+| Comparación | Registros |
+|---|---:|
+| Mismo índice principal | 1.469 |
+| Slot completo idéntico | 1.124 |
+| Mismos cinco bits inferiores | 2.036 |
+
+Distribución total de los cinco bits inferiores en los 6.743 registros:
+
+| Valor | FaceSlot | HairSlot |
+|---:|---:|---:|
+| 0 | 3.006 | 2.230 |
+| 1 | 436 | 725 |
+| 2 | 409 | 421 |
+| 3 | 504 | 471 |
+| 4 | 275 | 118 |
+| 5 | 45 | 33 |
+| 6 | 20 | 10 |
+| 7 | 12 | 6 |
+| 25 | 56 | 55 |
+| 26 | 36 | 72 |
+| 27 | 152 | 289 |
+| 28 | 180 | 257 |
+| 29 | 523 | 643 |
+| 30 | 683 | 892 |
+| 31 | 406 | 521 |
+
+Los valores 8–24 no aparecen en los cinco bits inferiores de ninguno de los dos slots. Su significado sigue pendiente.
+
+## 8. Relación con IDPlayers.ini
+
+`IDPlayers.ini` contiene 6.838 entradas numéricas. De los 6.743 IDs físicos de la tabla, 5.709 tienen una entrada con el mismo ID en el INI; 1.034 no la tienen.
+
+Los 65 registros adicionales están todos fuera de `IDPlayers.ini`. No se debe utilizar el INI como criterio único para contar registros ni para delimitar el final de la tabla.
+
+## 9. Consecuencias para el proyecto
+
+1. El lector binario debe detectar el final por el ID cero, no fijar 6.678 como cantidad.
+2. `Players_AOKI.csv` es una exportación parcial de la tabla física. El CSV suplementario completa los 65 registros omitidos sin alterar el original.
+3. Las estadísticas de apariencia que antes se calcularon sobre 6.678 registros deben etiquetarse como subconjunto; el recuento actualizado de 6.743 es el válido para el BIN completo.
+4. No se deben interpretar los 738 bytes diferentes de la región intermedia hasta identificar su estructura.
+5. Los dos BIN son una referencia excelente para comparar cambios: la tabla completa de jugadores y las regiones de equipos/plantillas delimitadas son idénticas.
+
+## Fuentes del repositorio
+
+- [BLJM60224EEDIT.BIN](../../BLJM60224EEDIT.BIN)
+- [DATA_166Duplicado.BIN](../../DATA_166Duplicado.BIN)
+- [Players_AOKI.csv](../../Players_AOKI.csv)
+- [Players_AOKI_EXTRA_65.csv](../../Players_AOKI_EXTRA_65.csv)
+- [IDPlayers.ini](../../IDPlayers.ini)
+- [PLAYER10_FACEMODE_RECONSTRUCTION.md](../../PLAYER10_FACEMODE_RECONSTRUCTION.md)
+- [PLAYER10_SLOT_DISTRIBUTION_AOKI.md](../../PLAYER10_SLOT_DISTRIBUTION_AOKI.md)
+
+**Método:** lectura binaria y comparación de solo lectura. No se modificaron los BIN originales.

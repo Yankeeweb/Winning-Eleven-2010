@@ -31,3 +31,12 @@ y se omiten si no existe; nunca escriben sobre él (trabajan sobre copias tempor
 - Barba y bigote: no implementados.
 - Bloques finales de 30×140 bytes: no se pudieron verificar en la muestra (la zona final está en cero); el módulo nunca escribe fuera de la tabla de jugadores.
 - Lista de modelos de `Faces.txt`: no disponible aquí; `set_hair_index/set_face_index` aceptan un conjunto `allowed` para validarla.
+
+
+## Archivo de continuidad de la investigación
+
+Se incorporó el respaldo íntegro de los 13 documentos de la conversación anterior, junto con un índice técnico que distingue resultados históricos, variantes de BIN y pendientes:
+
+- [Archivo de la conversación anterior y traspaso técnico](research/chat_archive/2026-12/README.md)
+
+Los textos originales se conservan individualmente en el mismo directorio. Los enlaces sandbox mencionados dentro de esos textos son históricos y no garantizan que los binarios sigan disponibles.

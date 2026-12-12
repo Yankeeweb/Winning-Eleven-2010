@@ -326,3 +326,12 @@ Pendiente:
 ## Distribución empírica de los slots
 
 Los conteos de HairSlot y FaceSlot de los 6.678 registros Aoki, la correlación de `FaceSlot >> 5` con `Faces.txt` y las distribuciones de los cinco bits inferiores se documentan en [PLAYER10_SLOT_DISTRIBUTION_AOKI.md](PLAYER10_SLOT_DISTRIBUTION_AOKI.md). Ese informe separa la correlación estadística del significado visual, que todavía requiere validación.
+
+
+## 12. Corrección del alcance de la muestra: 6.743 registros físicos
+
+La referencia anterior a 6.678 registros corresponde al número de filas de `Players_AOKI.csv`. Una comparación binaria directa de `BLJM60224EEDIT.BIN` y `DATA_166Duplicado.BIN` demuestra que ambos contienen 6.743 registros físicos consecutivos de 220 bytes desde `0xFC`, con terminador ID cero en `0x16A3C0`. Los 6.743 registros son idénticos byte por byte entre ambos BIN.
+
+Los 65 registros omitidos por el CSV están en índices 6.678–6.742. Aplicando los getters reconstruidos a los 6.743 registros, los resultados actualizados son Default 6.393, Special 22, Build 156 y Scan 172; HasLinkedFace true 22 y HasLinkedHair true 4. Los 65 adicionales son 58 Default y 7 Build, sin casos de vinculación.
+
+El análisis y el CSV complementario están en [PLAYER10_AOKI_6743_BIN_COMPARISON.md](PLAYER10_AOKI_6743_BIN_COMPARISON.md) y [Players_AOKI_EXTRA_65.csv](Players_AOKI_EXTRA_65.csv). La validación exhaustiva del setter contra el IL no cambia; lo que cambia es el tamaño de la muestra física.

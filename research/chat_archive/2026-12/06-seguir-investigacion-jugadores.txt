@@ -1,0 +1,207 @@
+Seguimos con la investigación de **Winning Eleven 2010 PS3**, manteniendo el alcance que establecimos: exclusivamente los jugadores.
+
+La siguiente etapa es reconstruir los registros de 220 bytes hasta conseguir una ficha completa que permita identificar y modificar individualmente a cada futbolista.
+
+Hay una cuestión que quiero resolver antes de avanzar: distinguir los campos que realmente conocemos por la DLL de aquellos cuya interpretación todavía es una hipótesis.
+
+No vamos a modificar el BIN original ni realizar commits en GitHub. Todo el análisis será de solo lectura.
+
+## 1. Auditoría de `PES2010Lib.dll`
+
+He vuelto a consultar la DLL del repositorio.
+
+<row align="center" gap={2}>
+  <badge color="success">Archivo localizado</badge>
+  <text color="secondary" size="xs">Solo lectura</text>
+</row>
+
+- Archivo: `PES2010Lib.dll`
+- Tamaño: 112.128 bytes.
+- SHA: `20384736312a64e2c88cfdc4bd614d754549c48f`
+
+He comprobado que contiene, entre otros, los siguientes accesores:
+
+| Propiedad | Get / Set |
+|---|---|
+| CallName | Sí |
+| ActiveCallname | Sí |
+| StrongerFoot | Sí |
+| Nationality | Sí |
+| Height / Weight | Sí |
+| GrowthType | Sí |
+| Reputation | Sí |
+| Attack | Sí |
+| DribbleAcc / DribbleSpeed | Sí |
+| TeamWork | Sí |
+| Registered | Sí |
+| HairSlot | Sí |
+| FaceSlot | Sí |
+| SkinTexture | Sí |
+| Boot | Sí |
+
+Esto confirma que la biblioteca contempla esas propiedades. Sin embargo, encontrar sus nombres no demuestra por sí solo sus offsets binarios: necesitamos comprobar el código de los accesores y sus operaciones de lectura y escritura.
+
+## 2. Una corrección importante sobre los nombres
+
+La estructura debe tratarse así:
+
+| Offset relativo | Campo | Estado |
+|---:|---|---|
+| +0 | ID | Confirmado |
+| +4 | Nombre japonés | Confirmado |
+| +50 | Nombre latino | Confirmado |
+| +96 | Nombre de camiseta | Candidato |
+| +112 | CallName | Identificado en DLL |
+
+Hay que comprobar especialmente la longitud del campo de camiseta. No podemos asumir que ocupa los mismos 46 bytes que el nombre latino, porque eso invadiría el espacio atribuido a otros campos.
+
+También queda pendiente verificar el supuesto CRC32 del script anterior. No debemos utilizar ese script para generar archivos de juego hasta demostrar el algoritmo, el offset y el alcance del checksum.
+
+## 3. Reconstrucción de las 26 estadísticas
+
+Encontré un avance importante al enumerar las propiedades de `Player10` dentro de la DLL: podemos separar individualmente los 26 atributos principales.
+
+Esta es la correspondencia que debemos contrastar con los accesores binarios:
+
+| Offset | Propiedad de la DLL |
+|---:|---|
+| 118 | Attack |
+| 119 | Defence |
+| 120 | BodyBalance |
+| 121 | Stamina |
+| 122 | TopSpeed |
+| 123 | Acceleration |
+| 124 | Response |
+| 125 | Agility |
+| 126 | DribbleAcc |
+| 127 | DribbleSpeed |
+| 128 | ShortPassAcc |
+| 129 | ShortPassSpeed |
+| 130 | LongPassAcc |
+| 131 | LongPassSpeed |
+| 132 | ShootAcc |
+| 133 | ShootPower |
+| 134 | ShootTechnique |
+| 135 | FKAcc |
+| 136 | Swerve |
+| 137 | Header |
+| 138 | Jump |
+| 139 | TeamWork |
+| 140 | Technique |
+| 141 | Aggression |
+| 142 | Mentality |
+| 143 | GKSkill |
+
+<badge color="success">Nombres de propiedades identificados</badge>
+
+La secuencia permite resolver una ambigüedad anterior: los campos 136, 137 y 138 corresponden a Swerve, Header y Jump, respectivamente.
+
+Todavía falta demostrar cómo se codifican sus valores en los bytes. No debemos convertir directamente los valores hexadecimales en estadísticas sin conocer las operaciones de los getters y setters.
+
+## 4. Apariencia: nuevos campos encontrados
+
+La DLL contiene más propiedades de apariencia de las que habíamos enumerado inicialmente.
+
+| Propiedad | Offset candidato | Función |
+|---|---:|---|
+| HairSlot | 164 | Asignación de cabello |
+| HasLinkedHair | Pendiente | Vinculación de cabello |
+| FaceSlot | 166 | Asignación de rostro |
+| HasLinkedFace | Pendiente | Vinculación de rostro |
+| Activation | Pendiente | Activación |
+| ActivationDefault | Pendiente | Activación predeterminada |
+| FaceMode | Pendiente | Modo facial |
+| SkinColor | 212 | Color de piel |
+| SkinTexture | 201 | Textura de piel |
+
+También aparecen propiedades para:
+
+- Untucked_shirt.
+- Boot.
+- Tape.
+- Gloves.
+- FriendshipBraceletRight / Left.
+- WristbandRight / Left.
+- Undershorts.
+- UniformSocks.
+- UniformSleeves.
+
+Esto amplía considerablemente las posibilidades de reconstruir la apariencia de los jugadores.
+
+### ¿Y la barba y el bigote?
+
+Hay un detalle interesante: en los nombres de propiedades que encontramos no aparece ningún getter llamado `Beard`, `Mustache` o `FacialHair`.
+
+Por ahora hay tres posibilidades:
+
+1. Que formen parte del modelo facial seleccionado.
+2. Que estén controlados mediante alguna bandera de apariencia.
+3. Que se encuentren codificados dentro de otro campo todavía desconocido.
+
+No voy a asignarles un offset hasta comprobarlo.
+
+## 5. Comprobación directa sobre el BIN de Aoki
+
+También volví a leer el archivo original `BLJM60224EEDIT.BIN`.
+
+<box border radius="lg" padding={3} gap={2}>
+  **Primeros seis registros comprobados**
+  | Índice | ID | Nombre latino |
+  |---:|---:|---|
+  | 0 | 72 | ABE |
+  | 1 | 80 | SATO |
+  | 2 | 135 | NAKAZAWA |
+  | 3 | 162 | ISHIKAWA |
+  | 4 | 163 | NAKAMURA |
+  | 5 | 220 | MAEDA |
+
+  <divider color="subtle"/>
+  <grid columns={2} gap={2}>
+    <grid-item>
+      <title size="xl" tabularNums>220</title>
+      <caption>Bytes por registro</caption>
+    </grid-item>
+    <grid-item>
+      <title size="xl" tabularNums>6.678</title>
+      <caption>Registros</caption>
+    </grid-item>
+  </grid>
+  <text color="secondary" size="xs">Inicio: 0xFC · Último registro: 0x166B08 · Final exclusivo: 0x166BE4</text>
+</box>
+
+Una observación: en estos seis jugadores, el nombre latino y el nombre de camiseta coinciden. Necesitamos examinar otros jugadores para determinar cuándo se diferencian.
+
+## 6. Próxima etapa técnica
+
+Propongo concentrar el trabajo en cuatro investigaciones:
+
+<box border radius="lg" padding={3} gap={3}>
+  <list connector="solid" marker="number" gap={3}>
+    <list-item>
+      **Descifrar los getters y setters**
+
+      Recuperar las operaciones exactas de `Player10` para conocer cómo se leen y escriben las estadísticas.
+    </list-item>
+    <list-item>
+      **Reconstruir los bytes 144–159**
+
+      Identificar lesiones, condición, pie débil, crecimiento y reputación, sin asumir posiciones.
+    </list-item>
+    <list-item>
+      **Resolver Face y Hair**
+
+      Determinar los índices, las vinculaciones y las banderas de apariencia. Investigar específicamente barba y bigote.
+    </list-item>
+    <list-item>
+      **Reconstruir los bytes 160–219**
+
+      Identificar todos los accesorios, equipamiento, nacionalidad y edad.
+    </list-item>
+  </list>
+</box>
+
+**El resultado que buscamos:** una base de datos con una ficha completa por jugador, capaz de exportar e importar los 220 bytes sin destruir información desconocida.
+
+Mi prioridad inmediata es recuperar el código interno de los getters y setters de `Player10`. Eso nos permitirá pasar de una lista de offsets candidatos a una especificación binaria verificable.
+
+Seguimos sin modificar el repositorio ni los archivos originales.

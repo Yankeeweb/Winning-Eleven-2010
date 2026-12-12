@@ -4,8 +4,11 @@ Esta base sustituye como referencia de investigación a la antigua tabla de IDs 
 
 ## Archivos generados
 
-- [Players_AOKI.csv](Players_AOKI.csv): base maestra con una fila por registro Aoki.
-- [IDPlayers_AOKI.ini](IDPlayers_AOKI.ini): tabla compatible con el formato `[ID] / ID=NAME`, generada desde los IDs y nombres latinos del BIN Aoki.
+- [Players_AOKI_FULL_6743.csv](Players_AOKI_FULL_6743.csv): base maestra completa, con una fila por cada uno de los 6.743 registros físicos.
+- [IDPlayers_AOKI_FULL.ini](IDPlayers_AOKI_FULL.ini): índice completo `[ID] / ID=NAME`, con 6.743 IDs únicos.
+- [Players_AOKI.csv](Players_AOKI.csv): exportación histórica parcial de 6.678 filas; no usarla como tabla completa.
+- [Players_AOKI_EXTRA_65.csv](Players_AOKI_EXTRA_65.csv): las 65 filas que faltaban en la exportación histórica.
+- [Players_AOKI_EXTRA_65_ROSTER_MAP.csv](Players_AOKI_EXTRA_65_ROSTER_MAP.csv): cruce de esas 65 filas con las plantillas auditadas.
 - [BLJM60224EEDIT.BIN](BLJM60224EEDIT.BIN): archivo binario de origen.
 
 ## Validación
@@ -14,10 +17,12 @@ Esta base sustituye como referencia de investigación a la antigua tabla de IDs 
 - SHA-1 del blob GitHub: `60514e384d59b3bbce003cd0fba1cf61e6aaa274`.
 - Inicio de la tabla: `0xFC` (252).
 - Tamaño del registro: 220 bytes (`0xDC`).
-- Registros procesados: 6.678.
-- IDs únicos en la tabla: 6.678.
+- Registros físicos procesados: **6.743**.
+- IDs únicos en la tabla: **6.743**.
 - Primeros registros: 72 ABE; 80 SATO; 135 NAKAZAWA.
-- Comparación con el antiguo `IDPlayers.ini`: 5.709 IDs coinciden; 969 IDs Aoki no estaban en esa tabla antigua; 212 IDs compartidos tienen un nombre diferente.
+- Último registro: 106567 BREVEL.
+- Comparación con el antiguo `IDPlayers.ini`: 5.709 IDs coinciden; 1.034 IDs físicos Aoki no tienen entrada en esa tabla antigua; 212 IDs compartidos tienen un nombre diferente.
+- Terminador físico: ID cero en `0x16A3C0`, después de 6.743 registros.
 
 ## Columnas importantes del CSV
 
@@ -34,7 +39,7 @@ Esta base sustituye como referencia de investigación a la antigua tabla de IDs 
 
 Los campos de HairSlot, FaceSlot, Face Hair y Appearance Flags todavía requieren validación interna. El CSV conserva sus bytes para no perder información, pero no inventa interpretaciones. Los valores de atributos también se mantienen crudos donde existen máscaras o subcampos pendientes de separar.
 
-El antiguo `IDPlayers.ini` no fue sobrescrito. Para análisis de la versión Aoki, usar `IDPlayers_AOKI.ini` y `Players_AOKI.csv`.
+El antiguo `IDPlayers.ini` no fue sobrescrito. Para análisis de la versión Aoki, usar `IDPlayers_AOKI_FULL.ini` y `Players_AOKI_FULL_6743.csv`.
 
 ## Auditoría de integridad de IDPlayers_AOKI.ini — 2026-12-10
 
@@ -53,3 +58,18 @@ Se volvió a generar conceptualmente la tabla desde su fuente correcta y se comp
 **Conclusión operativa:** `IDPlayers_AOKI.ini` es la tabla de IDs válida para Aoki y sustituye a `IDPlayers.ini` en cualquier tarea referida a esta base. Se conserva `IDPlayers.ini` sin sobrescribirlo para no destruir la referencia histórica de la otra versión. No se debe consultar como fuente de nombres Aoki ni mezclar sus entradas con la tabla Aoki.
 
 La comparación histórica con `IDPlayers.ini` es solo informativa y no participa en la generación ni validación de `IDPlayers_AOKI.ini`.
+
+
+## Actualización de integridad: tabla física completa de 6.743 registros
+
+La comparación binaria directa de `BLJM60224EEDIT.BIN` y `DATA_166Duplicado.BIN` demostró que ambos contienen 6.743 registros de 220 bytes idénticos desde `0xFC` hasta `0x16A3BF`. El terminador ID cero está en `0x16A3C0`.
+
+El CSV histórico tenía 6.678 filas y omitía los últimos 65 registros. Se conservaron por separado y se generaron los archivos completos:
+
+- `Players_AOKI_FULL_6743.csv`: 6.743 filas y 61 columnas.
+- `IDPlayers_AOKI_FULL.ini`: 6.743 entradas, IDs únicos y orden estrictamente creciente; primera `72=ABE`, última `106567=BREVEL`.
+- `Players_AOKI_EXTRA_65_ROSTER_MAP.csv`: 63 de los 65 IDs adicionales aparecen una vez en las 1.058 posiciones de los 46 equipos; dos no aparecen en esos puestos.
+
+La antigua auditoría de integridad de `IDPlayers_AOKI.ini` (6.678 entradas) sigue describiendo ese archivo histórico, pero ya no debe usarse como índice completo. El índice completo es `IDPlayers_AOKI_FULL.ini`.
+
+Ver [PLAYER10_AOKI_6743_BIN_COMPARISON.md](PLAYER10_AOKI_6743_BIN_COMPARISON.md) para offsets, comparación binaria y estadísticas actualizadas.

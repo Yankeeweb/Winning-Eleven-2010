@@ -275,13 +275,15 @@ Para no basarnos solo en los 63 registros adicionales, se compararon los **1.058
 | Resultado | Puestos |
 |---|---:|
 | Equipo + número candidato coincide con una clave de Fakes.ini | **894** |
-| Sin sección de equipo correspondiente en Fakes.ini | 115 |
-| Hay sección, pero el número candidato no es una de sus claves | 49 |
+| La sección existe, pero el número candidato no es una clave | 164 |
+| De esos casos: cinco bloques `MASTER LEAGUE HIDE`, 23 puestos cada uno, con candidato 0 | 115 |
+| De esos casos: otras selecciones con candidato 24 o superior, fuera de sus claves | 49 |
+| Secciones sin correspondencia tras normalizar nombres | **0** |
 | **Total** | **1.058** |
 
-Los 115 casos sin sección corresponden a los cinco bloques `MASTER LEAGUE HIDE` (23 puestos cada uno), cuyo campo numérico es cero. Los otros 49 casos tienen valores candidatos mayores que 23, fuera de las claves 1–23 presentes en las secciones Fakes.ini. Entre las 894 coincidencias no se repite ninguna combinación equipo/número.
+Los cinco bloques `MASTER LEAGUE HIDE 1–5` sí tienen secciones en `Fakes.ini` (escritas como `MASTERLEAGUE HIDE1–5`) y cada sección contiene 32 nombres. Sin embargo, los 23 puestos extraídos de cada bloque tienen `number_byte_candidate = 0`, que no coincide con ninguna clave de jugador. Los otros 49 casos pertenecen a selecciones con una sección válida, pero sus candidatos son mayores que 23 y no aparecen como claves de esa sección. Bahrain se normalizó contra la sección escrita `BARHAIN`.
 
-Esto aporta evidencia amplia de que el campo de 23 bytes está relacionado con la clave numérica/número de jugador usado por `Fakes.ini`. Sin embargo, los 49 valores fuera del rango de claves y los bloques Master League impiden declarar que sea un número de camiseta universalmente confirmado. Se conserva el nombre `number_byte_candidate`.
+Entre las 894 coincidencias no se repite ninguna combinación equipo/número. Esto aporta evidencia amplia de que el campo de 23 bytes está relacionado con la clave numérica/número de jugador usado por `Fakes.ini`. Sin embargo, los 164 casos sin coincidencia impiden declarar que sea un número de camiseta universalmente confirmado. Se conserva el nombre `number_byte_candidate`.
 
 Archivo completo de contraste:
 

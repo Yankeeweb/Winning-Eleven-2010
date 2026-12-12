@@ -1,0 +1,66 @@
+player_id,record_index,record_offset,fake_name_in_BIN,shirt_name,team_from_roster,roster_index,number_byte_candidate,roster_player_id_offset,fakes_ini_team_section,fakes_ini_key,fakes_ini_player_name_candidate,crosswalk_status
+106138,6678,1469412,KHAMLENKO,KHAMLENKO,,,,,,,,"No match in the 1,058 audited roster positions"
+106271,6679,1469632,CHANES,CHANES,Wales,11,15,0x1B79F0,WALES,15,Morgan,Team + number_byte_candidate matches Fakes.ini key
+106272,6680,1469852,EARTHONG,EARTHONG,Wales,15,13,0x1B7A00,WALES,13,Price,Team + number_byte_candidate matches Fakes.ini key
+106283,6681,1470072,KATERABAN,KATERABAN,Montenegro,20,15,0x1B6F30,MONTENEGRO,15,Tanasijevic,Team + number_byte_candidate matches Fakes.ini key
+106292,6682,1470292,JUERZO,JUERZO,Mexico,17,22,0x1B8590,MEXICO,22,Dos Santos,Team + number_byte_candidate matches Fakes.ini key
+106294,6683,1470512,LENSOW,LENSOW,Trinidad and Tobago,18,19,0x1B8638,TRINIDAD AND TOBAGO,19,Theobald,Team + number_byte_candidate matches Fakes.ini key
+106295,6684,1470732,MARTON,MARTON,United States,13,21,0x1B86C8,UNITED STATES,21,Adu,Team + number_byte_candidate matches Fakes.ini key
+106304,6685,1470952,ALDOWAHDA,ALDOWAHDA,Bahrain,19,18,0x1B8E90,BARHAIN,18,Mahmood Jalal,Team + number_byte_candidate matches Fakes.ini key
+106305,6686,1471172,MAHEINI,MAHEINI,Iran,13,12,0x1B8FC0,IRAN,12,Talebloo,Team + number_byte_candidate matches Fakes.ini key
+106306,6687,1471392,FOYLAOH,FOYLAOH,Iran,22,11,0x1B8FE4,IRAN,11,Borhani,Team + number_byte_candidate matches Fakes.ini key
+106323,6688,1471612,ALHESSAM,ALHESSAM,Syria,5,12,0x1B9564,SYRIA,12,Radwan Al Azhar,Team + number_byte_candidate matches Fakes.ini key
+106324,6689,1471832,TARRES,TARRES,Syria,6,20,0x1B9568,SYRIA,20,Firas Al Khatib,Team + number_byte_candidate matches Fakes.ini key
+106325,6690,1472052,ALHEIZ,ALHEIZ,Syria,12,23,0x1B9580,SYRIA,23,Al Agha,Team + number_byte_candidate matches Fakes.ini key
+106326,6691,1472272,SHORZ,SHORZ,Syria,20,19,0x1B95A0,SYRIA,19,Abdelrazaq Al Hussain,Team + number_byte_candidate matches Fakes.ini key
+106327,6692,1472492,KAOZHU,KAOZHU,Thailand,13,30,0x1B9628,THAILAND,30,,"Roster match exists, but candidate number is not a Fakes.ini key"
+106328,6693,1472712,SMARUS,SMARUS,Thailand,14,23,0x1B962C,THAILAND,23,Rangsiyo,Team + number_byte_candidate matches Fakes.ini key
+106329,6694,1472932,PEAKON,PEAKON,Thailand,18,14,0x1B963C,THAILAND,14,Siriwong,Team + number_byte_candidate matches Fakes.ini key
+106330,6695,1473152,ARUPA,ARUPA,Thailand,17,11,0x1B9638,THAILAND,11,Dangda,Team + number_byte_candidate matches Fakes.ini key
+106331,6696,1473372,ARKAN,ARKAN,Thailand,22,12,0x1B964C,THAILAND,12,Hathairattanakool,Team + number_byte_candidate matches Fakes.ini key
+106332,6697,1473592,KUZNETZ,KUZNETZ,Uzbekistan,13,22,0x1B9770,UZBEKISTAN,22,Erkinov,Team + number_byte_candidate matches Fakes.ini key
+106333,6698,1473812,KARKADOV,KARKADOV,Uzbekistan,15,18,0x1B9778,UZBEKISTAN,18,Ibragimov,Team + number_byte_candidate matches Fakes.ini key
+106334,6699,1474032,ARDONEV,ARDONEV,Uzbekistan,19,13,0x1B9788,UZBEKISTAN,13,Djeparov,Team + number_byte_candidate matches Fakes.ini key
+106335,6700,1474252,PISKOV,PISKOV,Uzbekistan,20,6,0x1B978C,UZBEKISTAN,6,Suyunov,Team + number_byte_candidate matches Fakes.ini key
+106336,6701,1474472,NARNEV,NARNEV,Uzbekistan,22,11,0x1B9794,UZBEKISTAN,11,Kapadze,Team + number_byte_candidate matches Fakes.ini key
+106337,6702,1474692,SOMDOV,SOMDOV,Uzbekistan,23,21,0x1B9798,UZBEKISTAN,21,Soliev,Team + number_byte_candidate matches Fakes.ini key
+106338,6703,1474912,WAGROL,WAGROL,Angola,13,23,0x1B7B40,ANGOLA,23,Mantorras,Team + number_byte_candidate matches Fakes.ini key
+106339,6704,1475132,CATNEL,CATNEL,Angola,1,16,0x1B7B10,ANGOLA,16,Rui Marques,Team + number_byte_candidate matches Fakes.ini key
+106340,6705,1475352,DJENAM,DJENAM,Angola,20,22,0x1B7B5C,ANGOLA,22,Love,Team + number_byte_candidate matches Fakes.ini key
+106341,6706,1475572,ZHU LAOHAN,ZHU LAOHAN,China,4,15,0x1B8EF8,CHINA,15,Feng Xiating,Team + number_byte_candidate matches Fakes.ini key
+106342,6707,1475792,DAN ZHOXING,DAN ZHOXING,China,20,9,0x1B8F38,CHINA,9,Hao Junmin,Team + number_byte_candidate matches Fakes.ini key
+106343,6708,1476012,ZHA LING,ZHA LING,China,21,11,0x1B8F3C,CHINA,11,Gao Lin,Team + number_byte_candidate matches Fakes.ini key
+106344,6709,1476232,BARTHAI,BARTHAI,Mali,4,5,0x1B7EF4,MALI,5,Tamboura,Team + number_byte_candidate matches Fakes.ini key
+106345,6710,1476452,LOU DEIRELUA,LOU DEIRELUA,Mali,19,12,0x1B7F30,MALI,12,Soumbeïla Diakité,Team + number_byte_candidate matches Fakes.ini key
+106346,6711,1476672,TIM DIONE,TIM DIONE,Mali,21,22,0x1B7F38,MALI,22,Yatabaré,Team + number_byte_candidate matches Fakes.ini key
+106347,6712,1476892,ELMANON,ELMANON,Nigeria,11,10,0x1B8058,NIGERIA,10,Obinna,Team + number_byte_candidate matches Fakes.ini key
+106348,6713,1477112,SALUHM,SALUHM,Oman,7,9,0x1B92DC,OMAN,9,Issam Fayal,Team + number_byte_candidate matches Fakes.ini key
+106349,6714,1477332,ALAHALIN,ALAHALIN,Oman,18,16,0x1B9308,OMAN,16,Hassan Rabia,Team + number_byte_candidate matches Fakes.ini key
+106350,6715,1477552,MALON,MALON,Oman,17,14,0x1B9304,OMAN,14,Fawzi Basheer Bait,Team + number_byte_candidate matches Fakes.ini key
+106351,6716,1477772,AL HALAM,AL HALAM,Oman,20,15,0x1B9310,OMAN,15,Ahmed Hadid,Team + number_byte_candidate matches Fakes.ini key
+106362,6717,1477992,MOUGEROET,MOUGEROET,Tunisia,19,7,0x1B8308,TUNISIA,7,Anis Boussaïdi,Team + number_byte_candidate matches Fakes.ini key
+106363,6718,1478212,DALMOU,DALMOU,Tunisia,8,3,0x1B82DC,TUNISIA,3,Karim Haggui,Team + number_byte_candidate matches Fakes.ini key
+106364,6719,1478432,JEANMA,JEANMA,Tunisia,16,6,0x1B82FC,TUNISIA,6,Hocine Ragued,Team + number_byte_candidate matches Fakes.ini key
+106365,6720,1478652,ALQUASOM,ALQUASOM,Togo,3,23,0x1B8224,TOGO,23,J. Ayité,Team + number_byte_candidate matches Fakes.ini key
+106366,6721,1478872,TALMOT,TALMOT,Togo,4,21,0x1B8228,TOGO,21,F. Ayité,Team + number_byte_candidate matches Fakes.ini key
+106367,6722,1479092,MARQUE,MARQUE,Togo,6,13,0x1B8230,TOGO,13,Agassa,Team + number_byte_candidate matches Fakes.ini key
+106368,6723,1479312,BROUNARD,BROUNARD,Togo,8,10,0x1B8238,TOGO,10,Mohamed Kader,Team + number_byte_candidate matches Fakes.ini key
+106369,6724,1479532,TCHAMBA,TCHAMBA,Togo,13,22,0x1B824C,TOGO,22,Adékambi Olufadé,Team + number_byte_candidate matches Fakes.ini key
+106370,6725,1479752,KTORINMBI,KTORINMBI,Togo,23,19,0x1B8274,TOGO,19,M. Salifou,Team + number_byte_candidate matches Fakes.ini key
+106374,6726,1479972,RAVSKYI,RAVSKYI,,,,,,,,"No match in the 1,058 audited roster positions"
+106375,6727,1480192,ZENEC,ZENEC,Bosnia and Herzegovina,22,11,0x1B6640,BOSNIA AND HERZEGOVINA,11,Muslimovic,Team + number_byte_candidate matches Fakes.ini key
+106393,6728,1480412,STONAC,STONAC,Bosnia and Herzegovina,20,9,0x1B6638,BOSNIA AND HERZEGOVINA,9,Salihovic,Team + number_byte_candidate matches Fakes.ini key
+106462,6729,1480632,ALAMOHL,ALAMOHL,Kuwait,6,17,0x1B9190,KUWAIT,17,Adel Al Shammari,Team + number_byte_candidate matches Fakes.ini key
+106463,6730,1480852,ANSULAMAD,ANSULAMAD,Kuwait,11,9,0x1B91A4,KUWAIT,9,Khalaf Ahmed,Team + number_byte_candidate matches Fakes.ini key
+106464,6731,1481072,KARBOD,KARBOD,Kuwait,12,23,0x1B91A8,KUWAIT,23,Ahmad Ajab,Team + number_byte_candidate matches Fakes.ini key
+106465,6732,1481292,ALEDOM,ALEDOM,Kuwait,14,25,0x1B91B0,KUWAIT,25,,"Roster match exists, but candidate number is not a Fakes.ini key"
+106466,6733,1481512,AMARAB,AMARAB,Kuwait,22,11,0x1B91D0,KUWAIT,11,Khaled Al Mazeedi,Team + number_byte_candidate matches Fakes.ini key
+106467,6734,1481732,ALSHAINE,ALSHAINE,UAE,10,10,0x1B96C0,UAE,10,Mohamed Omar,Team + number_byte_candidate matches Fakes.ini key
+106493,6735,1481952,SAGHENE,SAGHENE,Slovakia,13,23,0x1B757C,SLOVAKIA,23,Jakubko,Team + number_byte_candidate matches Fakes.ini key
+106494,6736,1482172,KOMPONEK,KOMPONEK,Slovakia,18,4,0x1B7590,SLOVAKIA,4,Pekarík,Team + number_byte_candidate matches Fakes.ini key
+106509,6737,1482392,PALTERAZ,PALTERAZ,Honduras,17,12,0x1B84EC,HONDURAS,12,Bodden,Team + number_byte_candidate matches Fakes.ini key
+106510,6738,1482612,CATELAZ,CATELAZ,Honduras,13,23,0x1B84DC,HONDURAS,23,Welcome,Team + number_byte_candidate matches Fakes.ini key
+106517,6739,1482832,JOINING,JOINING,Trinidad and Tobago,23,14,0x1B864C,TRINIDAD AND TOBAGO,14,Abu Bakr,Team + number_byte_candidate matches Fakes.ini key
+106518,6740,1483052,MALENO,MALENO,Angola,6,19,0x1B7B24,ANGOLA,19,Mendonça,Team + number_byte_candidate matches Fakes.ini key
+106566,6741,1483272,WALKERS,WALKERS,Classic England,16,15,0x1B98C4,CLASSIC ENGLAND,15,Anderton,Team + number_byte_candidate matches Fakes.ini key
+106567,6742,1483492,BREVEL,BREVEL,Classic Brazil,15,3,0x1B9C98,CLASSIC BRAZIL,3,Ricardo Rocha,Team + number_byte_candidate matches Fakes.ini key

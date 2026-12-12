@@ -318,7 +318,7 @@ Pendiente:
 - [AOKI_PLAYERS_DATABASE.md](AOKI_PLAYERS_DATABASE.md) — procedencia y estructura de la base Aoki.
 - [Players_AOKI.csv](Players_AOKI.csv) — registros Aoki analizados.
 - [Dummy.player10](Dummy.player10) — registro de prueba de 220 bytes.
-- [DATA_166Duplicado.BIN](DATA_166Duplicado.BIN) — archivo pendiente de inspección estructural.
+- [DATA_166Duplicado.BIN](DATA_166Duplicado.BIN) — archivo inspeccionado y comparado con BLJM60224EEDIT.BIN; ver `PLAYER10_AOKI_6743_BIN_COMPARISON.md`.
 
 **Alcance:** documentación de ingeniería inversa basada en la DLL y en la base Aoki disponibles en el repositorio. No se modificaron BIN originales ni datos del juego.
 

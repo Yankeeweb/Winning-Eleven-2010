@@ -629,6 +629,20 @@ Las asignaciones anteriores son puntos de partida documentados, no autorización
 - [WE Playmaker 2010 wiki — Classic Teams](https://w.atwiki.jp/wepm2010/pages/50.html): lista japonesa con nombre ficticio y nombre real para Argentina y Brasil.
 - [Nombres reales de seleccionados PES2010 — PesSoccerWorld](https://foro.pesoccerworld.com/viewtopic.php?t=90355): lista comunitaria adicional; debe contrastarse por alias exacto.
 
+
+## 1.4 Cruce adicional con `IDPlayers.ini`: candidatos sin enlace al bloque PS3
+
+Hice un segundo cruce exacto de los nombres escritos en `Fakes.ini` contra las claves de `IDPlayers.ini`. Aparecieron estos resultados textuales adicionales:
+
+| Equipo | Nombre en Fakes.ini | IDPlayers.ini | Validación contra los 23 IDs del bloque |
+|---|---|---:|---|
+| China | Zhou Hai Bin | 6903 | No aparece en el bloque exportado de China |
+| Irán | DONA | 75035 | No aparece en el bloque exportado de Irán |
+| Uzbekistán | Denisov | 32888 | No aparece en el bloque exportado de Uzbekistán |
+| Bahréin | John | 36958 | Coincidencia demasiado genérica; descartada como identificación |
+
+Estos resultados **no se incorporan como equivalencias de jugador de la selección** porque el ID no está presente en el bloque PS3 correspondiente. Son pistas de búsqueda, no asignaciones. La ausencia puede indicar una diferencia entre la lista nominal de `Fakes.ini`, el catálogo global de IDs y la variante concreta del bloque PS3.
+
 ## 3. Selecciones asiáticas del catálogo sin bloque en Fakes.ini
 
 `IDTeams.ini` también contiene:

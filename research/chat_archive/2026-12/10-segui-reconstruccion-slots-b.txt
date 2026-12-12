@@ -1,0 +1,150 @@
+Encontré la estructura que nos faltaba para avanzar con los planteles: **los IDs de los jugadores aparecen agrupados en una zona independiente del registro de equipo de 1.896 bytes**.
+
+La prueba más clara está en Serbia. El bloque contiene el ID de equipo `1550` y, a continuación, aparecen `34435` (Stojkovic) y `5029` (Vidic), en ese mismo orden que los dorsales 1 y 2 de `Fakes.ini`. También aparecen los IDs de Jovetic (`38051`) y Vucinic (`6737`) en el bloque de Montenegro.
+
+Esto ya no es una coincidencia de nombres: tenemos referencias numéricas de jugadores dentro de estructuras asociadas a equipos. Ahora estoy delimitando los bloques y comprobando si el orden coincide con los 23 puestos de cada plantilla.
+
+Seguí con la reconstrucción de equipos usando **`DATA_166Duplicado(1).BIN`**, el archivo que ya habías modificado. Encontré una relación mucho más completa entre las estructuras de equipos y los planteles.
+
+## 1. Dos estructuras independientes
+
+<box border radius="lg" padding={3} gap={3}>
+  <box gap={1}>
+    **Catálogo de equipos**
+    <title size="2xl" color="success" tabularNums>1.896 bytes</title>
+    <text color="secondary" size="sm">Registros con nombres localizados e ID de equipo.</text>
+  </box>
+  <divider color="subtle"/>
+  <box gap={1}>
+    **Plantillas**
+    <title size="2xl" color="success" tabularNums>164 bytes</title>
+    <text color="secondary" size="sm">Registros con 23 IDs de jugadores y un campo adicional de 23 bytes.</text>
+  </box>
+</box>
+
+La relación entre ambos registros se verifica mediante el ID real del equipo, que también aparece en `IDTeams.ini`.
+
+En el catálogo de 1.896 bytes encontré los nombres localizados separados por 70 bytes. El identificador está almacenado como un entero de 16 bits big-endian inmediatamente antes del nombre principal.
+
+En los bloques de 164 bytes encontré:
+
+| Posición relativa al ID | Tamaño | Contenido |
+|---|---:|---|
+| `-32` | 23 bytes | Campo numérico asociado a los jugadores |
+| `+0` | 2 bytes | ID del equipo |
+| `+2` | 2 bytes | Ceros |
+| `+4` | 92 bytes | 23 IDs de jugadores |
+| `+96` | 28 bytes | Ceros |
+
+Los cinco equipos `MASTERLEAGUE HIDE` tienen una variante del prefijo, que mantuve separada.
+
+## 2. Reconstrucción de los planteles
+
+<grid columns={2} gap={2}>
+  <grid-item>
+    <box border radius="lg" padding={3}>
+      <title size="2xl" tabularNums>46</title>
+      **Equipos**
+    </box>
+  </grid-item>
+  <grid-item>
+    <box border radius="lg" padding={3}>
+      <title size="2xl" tabularNums>1.058</title>
+      **Posiciones**
+    </box>
+  </grid-item>
+  <grid-item>
+    <box border radius="lg" padding={3}>
+      <title size="2xl" tabularNums>23</title>
+      **Jugadores por equipo**
+    </box>
+  </grid-item>
+  <grid-item>
+    <box border radius="lg" padding={3}>
+      <title size="2xl" color="success" tabularNums>1.058</title>
+      **IDs reconocidos**
+    </box>
+  </grid-item>
+</grid>
+
+Los 1.058 IDs de las plantillas se pudieron relacionar con registros válidos de jugadores de 220 bytes. Esto confirma el enlace:
+
+`Fakes.ini → IDTeams.ini → registro de equipo → plantilla → ID de jugador → registro de 220 bytes`.
+
+Una aclaración importante: el número entre corchetes de `Fakes.ini` no siempre coincide con el ID real de `IDTeams.ini`. Por eso hice la asociación por nombre y después la comprobé contra el BIN.
+
+## 3. Resolución de jugadores ambiguos
+
+La reconstrucción permite resolver varios casos que antes no podíamos elegir por nombre solamente:
+
+| Equipo | Jugador | Candidatos | ID confirmado en plantilla |
+|---|---|---|---:|
+| Serbia | Lazovic | 5617 / 40204 | **5617** |
+| Nigeria | Uche | 8374 / 9277 | **9277** |
+| Canadá | Hutchinson | 33962 / 37077 | **33962** |
+| Venezuela | Acosta | 37315 / 38115 / 50172 | Pendiente |
+
+Por ejemplo, Serbia contiene a Lazovic con ID 5617 en la posición 23; Nigeria contiene a Uche con ID 9277 en la posición 20.
+
+Venezuela queda pendiente: ninguno de los tres candidatos aparece en sus 23 posiciones.
+
+## 4. Un campo nuevo: número de camiseta
+
+Hay otros 23 bytes antes del ID del equipo, uno por cada posición de jugador.
+
+La hipótesis más fuerte es que representan los números de camiseta asociados a los jugadores. En Serbia, por ejemplo, Vidić aparece asociado al número 5 y Dejan Stanković al 15. En algunos equipos aparecen valores superiores a 23.
+
+Todavía no lo considero confirmado semánticamente. Guardé los bytes originales en el CSV para poder contrastarlos con `Team10` de la DLL.
+
+## 5. Archivos de resultados
+
+Preparé los archivos para conservar la reconstrucción y poder consultarla sin volver a recorrer el BIN.
+
+<box border radius="lg" padding={3} gap={3}>
+  <box gap={1}>
+    **Auditoría técnica de equipos y planteles**
+    <caption>Explica las dos estructuras, offsets, validaciones y pendientes.</caption>
+    <button block onClick={() => GenUI.openUrl("sandbox:/mnt/data/WE2010_EQUIPOS_PLANTELES_AUDIT.md")}>
+      <icon name="download" size="sm"/> Descargar auditoría
+    </button>
+  </box>
+  <divider color="subtle"/>
+  <box gap={1}>
+    **Plantillas con números candidatos**
+    <caption>1.058 posiciones, nombres, IDs y byte numérico asociado.</caption>
+    <button block onClick={() => GenUI.openUrl("sandbox:/mnt/data/WE2010_rosters_con_numero.csv")}>
+      <icon name="download" size="sm"/> Descargar CSV
+    </button>
+  </box>
+  <divider color="subtle"/>
+  <box gap={1}>
+    **Catálogo de equipos de 1.896 bytes**
+    <caption>Los 46 equipos, sus IDs y offsets de catálogo y plantilla.</caption>
+    <button block onClick={() => GenUI.openUrl("sandbox:/mnt/data/WE2010_team_catalog_1896B.csv")}>
+      <icon name="download" size="sm"/> Descargar CSV
+    </button>
+  </box>
+  <divider color="subtle"/>
+  <box gap={1}>
+    **Bloques crudos de 164 bytes**
+    <caption>Bytes originales para continuar la ingeniería inversa.</caption>
+    <button block onClick={() => GenUI.openUrl("sandbox:/mnt/data/WE2010_team_blocks_164B.csv")}>
+      <icon name="download" size="sm"/> Descargar CSV
+    </button>
+  </box>
+</box>
+
+## 6. Verificación del BIN latinizado
+
+También comparé el archivo generado anteriormente `DATA_166Duplicado_ES.BIN` con el original:
+
+- Mismo tamaño: 5.632.584 bytes.
+- Los registros de equipo de 1.896 bytes permanecen idénticos.
+- Los bloques de plantillas de 164 bytes permanecen idénticos.
+- No hay cambios fuera de los campos de nombres japoneses `+4..+49` de los registros de jugadores.
+
+**No modifiqué el BIN ni hice commits en GitHub.**
+
+## Próxima etapa
+
+Voy a continuar con la identificación del campo numérico de 23 bytes y la variante de los cinco equipos Master League. Después podremos usar la relación entre plantillas e IDs para completar las equivalencias de jugadores ficticios sin depender de coincidencias aproximadas de nombres.

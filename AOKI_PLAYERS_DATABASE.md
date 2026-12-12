@@ -9,6 +9,7 @@ Esta base sustituye como referencia de investigación a la antigua tabla de IDs 
 - [Players_AOKI.csv](Players_AOKI.csv): exportación histórica parcial de 6.678 filas; no usarla como tabla completa.
 - [Players_AOKI_EXTRA_65.csv](Players_AOKI_EXTRA_65.csv): las 65 filas que faltaban en la exportación histórica.
 - [Players_AOKI_EXTRA_65_ROSTER_MAP.csv](Players_AOKI_EXTRA_65_ROSTER_MAP.csv): cruce de esas 65 filas con las plantillas auditadas.
+- [Players_AOKI_EXTRA_65_FAKESINI_MAP.csv](Players_AOKI_EXTRA_65_FAKESINI_MAP.csv): cruce por equipo y número candidato con Fakes.ini; 61 equivalencias candidatas exactas.
 - [BLJM60224EEDIT.BIN](BLJM60224EEDIT.BIN): archivo binario de origen.
 
 ## Validación

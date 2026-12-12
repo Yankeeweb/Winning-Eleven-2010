@@ -119,7 +119,7 @@ El patrón de offsets y valores está confirmado por comparación binaria. **El 
 
 La comparación separa tres capas:
 
-1. **Player10:** los 6.678 registros son exactamente iguales.
+1. **Player10:** los 6.743 registros físicos son exactamente iguales. El CSV histórico cubría solo 6.678; los 65 omitidos están en `Players_AOKI_EXTRA_65.csv`.
 2. **Referencias de plantel:** 166 IDs cambian de `0x0001xxxx` en Aoki a `0x0000xxxx` en DATA; los 1.058 IDs de DATA coinciden con el CSV de planteles.
 3. **Catálogo de equipos:** 286 registros presentan una sustitución idéntica de un campo de dos bytes en `+0x764).
 

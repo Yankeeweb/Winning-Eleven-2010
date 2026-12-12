@@ -208,6 +208,7 @@ Se cruzaron los 65 IDs suplementarios con las 1.058 posiciones de `WE2010_roster
 Los dos archivos nuevos para trabajar con la base completa son:
 
 - [Players_AOKI_FULL_6743.csv](Players_AOKI_FULL_6743.csv): unión de las 6.678 filas originales y las 65 filas suplementarias; **6.743 jugadores**.
+- [IDPlayers_AOKI_FULL.ini](IDPlayers_AOKI_FULL.ini): índice completo de 6.743 IDs únicos, ordenados de menor a mayor.
 - [Players_AOKI_EXTRA_65_ROSTER_MAP.csv](Players_AOKI_EXTRA_65_ROSTER_MAP.csv): cada registro adicional con su equipo, posición y `number_byte_candidate`, cuando existe coincidencia.
 
 La columna `number_byte_candidate` se conserva como dato candidato; este cruce no demuestra por sí solo que sea el dorsal definitivo.

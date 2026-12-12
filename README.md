@@ -53,3 +53,5 @@ Los textos originales se conservan individualmente en el mismo directorio. Los e
 
 - [CSV completo de jugadores Aoki (6.743)](Players_AOKI_FULL_6743.csv): tabla consolidada con los 65 registros que faltaban en el CSV histórico.
 - [Cruce de los 65 registros adicionales con plantillas](Players_AOKI_EXTRA_65_ROSTER_MAP.csv): 63 coincidencias con 24 equipos y dos jugadores aún sin puesto en las 46 plantillas.
+- [Índice completo de IDs Aoki](IDPlayers_AOKI_FULL.ini): 6.743 entradas en orden creciente, derivadas de la tabla física completa.
+- [Documentación de la base Aoki](AOKI_PLAYERS_DATABASE.md): estado actualizado de CSV e índices completos e históricos.

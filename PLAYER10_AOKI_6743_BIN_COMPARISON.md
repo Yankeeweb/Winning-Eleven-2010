@@ -245,3 +245,24 @@ Los dos archivos nuevos para trabajar con la base completa son:
 - [Players_AOKI_EXTRA_65_ROSTER_MAP.csv](Players_AOKI_EXTRA_65_ROSTER_MAP.csv): cada registro adicional con su equipo, posición y `number_byte_candidate`, cuando existe coincidencia.
 
 La columna `number_byte_candidate` se conserva como dato candidato; este cruce no demuestra por sí solo que sea el dorsal definitivo.
+
+
+## 11. Cruce adicional con Fakes.ini: 61 nombres candidatos
+
+Se compararon los 63 jugadores que sí aparecen en las 1.058 posiciones de plantilla con las claves numéricas de cada sección de `Fakes.ini`, usando el equipo y `number_byte_candidate` como clave compuesta.
+
+Resultado:
+
+- **61/63** coincidencias exactas entre equipo + número candidato y una clave de `Fakes.ini`.
+- No se repite ninguna combinación equipo/número entre esas 61 coincidencias.
+- Para Bahrain se utilizó la sección escrita como `[BARHAIN]` en `Fakes.ini`; el nombre del equipo en el CSV de plantillas es Bahrain.
+- Dos casos tienen un número candidato que no existe entre las claves 1–23 de su sección:
+  - Thailand — `KAOZHU`, ID 106327, candidato 30.
+  - Kuwait — `ALEDOM`, ID 106465, candidato 25.
+- Los otros dos registros sin coincidencia en plantillas siguen siendo `KHAMLENKO` (106138) y `RAVSKYI` (106374).
+
+El cruce produce **61 nombres de jugador de Fakes.ini como candidatos de equivalencia** para los alias de esos registros. Es una evidencia fuerte de que `number_byte_candidate` está relacionado con el número/clave de jugador usado por Fakes.ini, pero no se eleva todavía a confirmación universal: los valores 25 y 30 requieren explicación y el campo sigue documentado como candidato.
+
+Archivo de resultados:
+
+- [Players_AOKI_EXTRA_65_FAKESINI_MAP.csv](Players_AOKI_EXTRA_65_FAKESINI_MAP.csv): los 65 registros, su ID y offset, equipo, posición, número candidato y nombre candidato de Fakes.ini cuando existe coincidencia.

@@ -163,22 +163,29 @@ def build_pc_file(ps3, template):
     """
     n = check_ps3(ps3)
     check_pc(template)
-    if len(ps3) + PC_PREFIX != PC_TOTAL:
-        raise BridgeError(
-            "Este BIN mide %d bytes; con el prefijo serían %d y el editor exige %d. "
-            "Variante no soportada por la ruta Option File." % (len(ps3), len(ps3) + PC_PREFIX, PC_TOTAL))
-
+    # El Option File de salida conserva siempre el tamaño fijo de PC. El BIN PS3
+    # puede ser mayor (por ejemplo, la variante Aoki de 5.632.584 B): solo se
+    # extrae la tabla de jugadores delimitada por ID 0.
     pc_index = _pc_id_index(template)
     ps3_ids = _ps3_ids(ps3, n)
     missing = [pid for pid in ps3_ids if pid not in pc_index]
-    if missing:
+
+    # Los IDs PS3 que no existen en la plantilla PC se asignan a ranuras libres
+    # (ID 0). Nunca se desplazan ni se sobrescriben jugadores PC existentes.
+    free_offsets = []
+    for i in range(MAX_PLAYERS):
+        off = _pc_slot_offset(i)
+        if struct.unpack_from("<I", template, off)[0] == 0:
+            free_offsets.append(off)
+    if len(missing) > len(free_offsets):
         raise BridgeError(
-            "La plantilla PC no contiene %d ID(s) del BIN PS3; primeros faltantes: %s."
-            % (len(missing), missing[:20]))
+            "Faltan %d ID(s) PS3 y solo hay %d ranuras libres en la plantilla PC."
+            % (len(missing), len(free_offsets)))
+    allocated = dict(zip(missing, free_offsets))
 
     out = bytearray(template)
     for i, pid in enumerate(ps3_ids):
-        po = pc_index[pid]
+        po = pc_index.get(pid, allocated.get(pid))
         so = _ps3_slot_offset(i)
         out[po:po + REC] = ps3_to_pc_record(ps3[so:so + REC])
     result = fix_pc_crc(bytes(out))

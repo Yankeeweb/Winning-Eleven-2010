@@ -762,3 +762,79 @@ Saudi Arabia, Syria y Uzbekistan no tienen pendientes dentro de este cruce; esto
 - Tampoco se incorporó la cifra anterior de 160/161 para los equipos clásicos. Esa parte necesita una nueva pasada de verificación independiente antes de modificar el inventario clásico.
 
 No se modificó ningún BIN, CSV fuente ni archivo de juego. Este anexo y el CSV son documentación de investigación; las asignaciones no se aplicaron a los registros binarios.
+
+---
+
+## 3.6 Anexo 2026-12-13 — segunda pasada sobre los 61 alias pendientes
+
+Se amplió `CRUCE_IDENTIDADES_ASIA_ALIAS_2010.csv` con **37 filas nuevas**, cruzando cada alias e ID contra el inventario PS3 raíz `WE2010_rosters_con_numero.csv`. El ID se toma de ese inventario; la equivalencia se conserva tal como la publica la fuente. No se usó el byte candidato de dorsal ni el orden del plantel para asignar identidades.
+
+### Resultado actualizado
+
+El CSV pasa de 238 a **275 filas**. La clasificación acumulada queda así:
+
+| Clasificación | Filas | Interpretación |
+|---|---:|---|
+| `alias_exact_2010` | 254 | Alias explícito en una fuente PES 2010 |
+| `direct_real_name` | 6 | Alias PS3 ya escrito como nombre real |
+| `alias_variant_2010` | 5 | Variante ortográfica pequeña; probable, no exacta |
+| `source_uncertain` | 10 | La fuente incluye interrogantes, alternativas o discrepancias |
+| **Total** | **275** | Filas documentadas, no todas confirmaciones |
+
+Los 10 registros `source_uncertain` no deben contarse como identidades confirmadas. Quedan **24 alias sin ninguna fila candidata** y otros 10 con candidato dudoso: **34 casos todavía abiertos** si el criterio es exigir una identidad fiable.
+
+### Distribución por selección
+
+| Selección | Filas en CSV | Alias sin fila |
+|---|---:|---:|
+| Bahrain | 20 | 3 |
+| China | 22 | 1 |
+| Iran | 23 | 0 |
+| Iraq | 20 | 3 |
+| Kuwait | 16 | 7 |
+| North Korea | 21 | 2 |
+| Oman | 19 | 4 |
+| Qatar | 22 | 1 |
+| Saudi Arabia | 23 | 0 |
+| Syria | 23 | 0 |
+| Thailand | 22 | 1 |
+| UAE | 21 | 2 |
+| Uzbekistan | 23 | 0 |
+| **Total** | **275** | **24** |
+
+### Nuevas correspondencias con apoyo explícito de PES 2010
+
+- **Bahrain:** JARAN → Jaffer; HURES RAPA → Hussain Ali Baba; ANIMAN → Adnan; ARBOMALE → Abdullah Omar; FOR AIKE → Fouzi Ayesh; SANMEI → Salmeen; MOHMOD JAI → Mahmood Jalal; HUKONMER → M. Hubail; SALIK IGZA → Salman Isa; A. MASTIQI → Al-Marzooqi; ALDARASIK → Abdullatif; A. RUBAIH → A. Hubail.
+- **China:** DONG WAN → Dong Wang; ZHANG PONG → Zhao Peng; ROI HANG → Rong Hao; JIA KUAN → Yang Hao; JIU NIYI → Du Wen Hui; ZEMA QING → Zheng Chen; MON JOUXIN → Wan Houliang; ZHANG XIRUI → Zhao Xu Ri; HAU JARNAN → Huang Bo Ren; GAM LANG → Gao Lin.
+- **Iran:** KIRICAS → S.M. Rahmati; HENBORI → Kh. Heydari; HARANOFI → Hajsafi; TAYRGER → Talebloo; BOGODANI → Borhani.
+
+La grafía de las fuentes se mantiene deliberadamente abreviada cuando así aparece (por ejemplo, “Jaffer”, “Adnan” o “Salmeen”); no se expande con nombres completos de otra edición.
+
+### Variantes y casos dudosos incorporados con reserva
+
+- **China — YAO ZOU:** PesIdolo escribe “Yao Zho” → Yang Zhi. Se incorporó como `alias_variant_2010`, no como coincidencia literal.
+- **Bahrain — AFITOG:** PesIdolo propone “Ayyad”, mientras una lista posterior marcada “solo PES 2011” asocia Afitog con Abdulla Baba Fatadi. Se conserva como `source_uncertain`.
+- **Bahrain — JONATHANG:** PesIdolo solo escribe “John”; la lista posterior PES 2011 lo amplía como Jaycee John. Se conserva como `source_uncertain`.
+- **Iran — KHLOSNERI:** PesIdolo (PES 2010) propone Kazemi, mientras Evo-Web (PES 2010) propone Khalatbari. Se registran ambas alternativas, sin elegir una.
+- **Iraq — MULAKAZAM:** PesIdolo propone Mutashar con interrogantes.
+- **North Korea:** RI KOUHAN → Ri Kwang Chon; SO CHUNCHOK → So Kwang Chol; YON YU JIN → Jong Chol Min / Jon Kwang Ik; RIN KAN HU → Ri Kwang Hyok; PAL SOK CHU → Pak Song Chol. La fuente acompaña estas propuestas con interrogantes; todas permanecen `source_uncertain`.
+
+### Pendientes sin candidato suficiente
+
+- **Bahrain (3):** ALIKAMALA, MKHAILO FURTO, ALDARABEN.
+- **China (1):** XU JINWEI.
+- **Iraq (3):** AJIN MANDIK, KHAMGHA, DEIT AGMAL.
+- **Kuwait (7):** ANHERGHA, AN KEDOU, AN GEOLI, JESMAHN, SIHOL, KHALMAHDO, ARAHMED.
+- **North Korea (2):** PAK UNDOK, KINU MUIL.
+- **Oman (4):** AHMAN, RASLOW, BAMEN ROBERK, M. ROBERK.
+- **Qatar (1):** KHAYAN IBIOM.
+- **Thailand (1):** SUMINE.
+- **UAE (2):** MAYTERE, AWAYBA.
+
+### Fuentes y control de versiones
+
+- [PesIdolo — Nombres reales de selecciones y equipos sin licencia PES 2010](https://pesidolo.foroactivo.com/t25-nombres-reales-de-selecciones-y-equipos-sin-licencia-pes-2010), especialmente los bloques de Bahréin, China, Irán, Irak, Kuwait y Corea del Norte.
+- [Evo-Web — Editing List PES 2010](https://evoweb.uk/threads/editing-list-pes-2010.54897/), intervención del 25 de octubre de 2009 con las equivalencias iraníes; documenta la discrepancia de KHLOSNERI y la lectura HENBORI → Kh. Heydari.
+- [SoccerGamers — Selecciones PES 2011](https://soccergmaers.blogspot.com/2015/01/), consultada solo para explicar algunas diferencias posteriores de Bahréin. No se mezclaron esas asignaciones de PES 2011 con el conjunto PES 2010 como si fueran la misma versión.
+
+**Criterio conservado:** una correspondencia posterior de PES 2011/2012 puede servir como pista, pero no sustituye una fuente de PES 2010 ni se usa para cerrar automáticamente un caso. No se modificó ningún BIN, plantilla original ni archivo del juego.

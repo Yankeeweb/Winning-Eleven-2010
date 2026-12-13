@@ -69,7 +69,7 @@ Se agregó el workflow `.github/workflows/option-file-bridge.yml` para ejecutar 
 
 **Prueba real — BIN Aoki `BLJM60224EEDIT.BIN`:** GitHub Actions ejecutó `python aoki_pc_bridge.py check --ps3 BLJM60224EEDIT.BIN --template PES2010_EDIT.bin` (run `49178041547`). Resultado: `BIN válido: 6743 jugadores. Conversión de ida y vuelta idéntica byte a byte: sí`. El chequeo arma el Option File temporal en memoria y lo exporta de vuelta sin escribir archivos.
 
-Se agregó ahora una tercera validación para `DATA_166Duplicado.BIN`, que comparte tamaño y tabla de 6.743 jugadores con `BLJM60224EEDIT.BIN`, pero difiere en estructuras intermedias. El resultado de esa prueba queda pendiente del workflow más reciente.
+Se agregó una tercera validación para `DATA_166Duplicado.BIN`, que comparte tamaño y tabla de 6.743 jugadores con `BLJM60224EEDIT.BIN`, pero difiere en estructuras intermedias. GitHub Actions confirmó también: `BIN válido: 6743 jugadores. Conversión de ida y vuelta idéntica byte a byte: sí` (run `49178227798`). Así, las dos variantes Aoki y la vanilla pasan la prueba binaria en memoria.
 
 ## 4. Límites que siguen vigentes
 

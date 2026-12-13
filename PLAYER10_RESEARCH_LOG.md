@@ -280,3 +280,19 @@ Conclusión: el índice principal de HairSlot puede resolverse mediante la misma
 No se asignó significado a los cinco bits inferiores ni se afirmó una equivalencia visual sin prueba en juego. Se conservarán los dos bytes crudos de cada slot.
 
 Informe: [PLAYER10_HAIRSLOT_FACES_INDEX_AUDIT.md](PLAYER10_HAIRSLOT_FACES_INDEX_AUDIT.md).
+
+
+## 2026-12-13 — auditoría de barba y bigote
+
+Se contrastaron el mapa de recursos AFS, la clase Player10 de PES2010 y la documentación comparativa de PES2008.
+
+Hallazgos:
+- En el bloque `dt06.img` de `Map_AFS_PES2010.txt`, el ID 39 está descrito literalmente como `Edit menu-Facial hair previews`; los IDs 36–38 son previsualizaciones de cabello y el ID 96 es una guía facial.
+- La descripción identifica un recurso de previsualización del menú Edit, no una tabla de barba por jugador ni un modelo facial de partido.
+- La revisión de 315 métodos de `PES2010Lib.Player10` no encontró getters/setters Beard, Mustache, Moustache o FacialHair.
+- `PES2008Lib.xml` documenta `BeardClass` con `BeardType`, `RGB` y `NumericRGB`; esto sirve como referencia conceptual de otra edición, no como mapa de offsets transferible.
+- Los bytes 206–211 continúan sin semántica identificada. Su variación estadística y entre EDITs los hace candidatos para una prueba diferencial, pero no permite llamarlos campos de barba.
+
+Informe: [PLAYER10_FACIAL_HAIR_AUDIT.md](PLAYER10_FACIAL_HAIR_AUDIT.md).
+
+Próximo paso decisivo: obtener dos EDIT.BIN de la misma edición generados al cambiar exclusivamente el tipo de vello facial de un jugador (y, si existe, otro par cambiando solo su color). Comparar el registro completo de 220 bytes por ID. Hasta entonces, mantener 206–211 opacos y no añadir campos Beard al decodificador PS3.

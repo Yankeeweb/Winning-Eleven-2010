@@ -19,7 +19,7 @@ def make_ps3_record(pid, name):
 
 def make_ps3(ids, total_size=None):
     # total_size es el tamaño total del BIN PS3; permite simular variantes extendidas.
-    body = bytearray((total_size or bridge.PC_TOTAL) - bridge.PC_PREFIX)
+    body = bytearray(total_size or (bridge.PC_TOTAL - bridge.PC_PREFIX))
     body[:4] = bridge.MAGIC
     records = b"".join(make_ps3_record(pid, "P%d" % pid) for pid in ids)
     start = bridge.PS3_HEADER
@@ -140,7 +140,7 @@ class TestBridgeMatchesById(unittest.TestCase):
 
     def test_extended_aoki_sized_bin_can_be_converted(self):
         extended = make_ps3([72, 80, 135], total_size=5632584)
-        self.assertGreater(len(extended), bridge.PC_TOTAL - bridge.PC_PREFIX)
+        self.assertEqual(len(extended), 5632584)
         converted, count = bridge.build_pc_file(extended, self.template)
         self.assertEqual(count, 3)
         restored, _ = bridge.export_to_ps3(extended, converted)

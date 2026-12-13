@@ -1,0 +1,83 @@
+# Puente Option File PC ↔ EDIT.BIN PS3 — estado técnico
+
+**Rama de trabajo:** `fix/option-file-id-mapping`  
+**Base:** `main`  
+**Alcance:** corrección del emparejamiento de jugadores y pruebas sintéticas del puente `aoki_pc_bridge.py`.
+
+## 1. Corrección aplicada
+
+La implementación anterior recorría PS3 y PC usando el mismo índice de registro. Esa suposición no es válida: el informe `DB_ROUTE_HALLAZGOS.md` registra ID 41 como primer jugador PC y ID 72 como primer jugador PS3. También documenta que los IDs PS3 existen en el archivo PC, pero no que compartan el orden.
+
+El puente ahora construye un índice `ID → offset absoluto` para las ranuras PC y busca cada jugador PS3 por ID:
+
+- PS3: tabla desde `0xFC`, ID big-endian.
+- PC: primer registro vacío en el offset absoluto 416; primera ranura real en 636; ID little-endian.
+- Se inspeccionan hasta 8.159 ranuras PC.
+- Los registros PC sin ID (ID 0) se omiten.
+- Los IDs duplicados en PC producen un error.
+- Si falta en PC un ID del BIN PS3, la conversión se detiene; no se usa una coincidencia posicional como alternativa.
+
+La exportación inversa también crea el índice PC por ID. Si el editor cambia un ID, el ID original deja de estar disponible y la exportación se rechaza con un error de correlación, en lugar de aplicar cambios a otro jugador.
+
+## 2. Conversión conservadora
+
+### PS3 → PC
+
+- Comprueba el EDIT.BIN PS3, el tamaño exacto requerido por el Option File y el CRC de la plantilla.
+- Conserva el orden y las ranuras de la plantilla PC.
+- Reemplaza únicamente la ranura correspondiente a cada ID PS3.
+- Convierte el ID de 32 bits y las palabras de 16 bits de CallName (+112), HairSlot (+164) y FaceSlot (+166) al orden que lee la DLL de PC.
+- Copia los demás bytes del registro sin reinterpretarlos.
+- Recalcula el CRC del cuerpo PC y vuelve a validar el resultado.
+
+Los nombres (+4, +50 y +96) se conservan byte a byte.
+
+### PC → PS3
+
+Solo se exportan:
+
+- Los bytes de nombres `+4..+111`.
+- HairSlot `+164..+165`.
+- FaceSlot `+166..+167`.
+
+Los nombres se copian byte a byte. Cada slot modificado se convierte individualmente a big-endian. Un slot que no cambió permanece intacto desde el registro PS3 original; no se copia accidentalmente su versión little-endian.
+
+Los cambios en otros campos se informan como ignorados y no se escriben en PS3. El CRC PS3 se recalcula solo si hubo cambios exportables.
+
+## 3. Pruebas agregadas
+
+Archivo: `test_aoki_pc_bridge.py`.
+
+Pruebas sintéticas previstas:
+
+1. PS3 ordena IDs 72, 80, 135; PC usa otro orden e incluye un jugador adicional (ID 41).
+2. PS3 → PC ubica los registros por ID y conserva el jugador exclusivo de PC.
+3. Una conversión de ida y vuelta sin ediciones reproduce el BIN PS3 byte a byte.
+4. La exportación de un nombre modificado encuentra el jugador correcto aunque las posiciones difieran.
+5. Modificar solo HairSlot conserva FaceSlot big-endian.
+6. Modificar solo FaceSlot conserva HairSlot big-endian.
+7. Cambiar un ID de jugador en PC provoca rechazo por ID faltante.
+8. Un ID duplicado en PC provoca rechazo.
+9. Una plantilla sin uno de los IDs PS3 provoca rechazo.
+
+Se agregó el workflow `.github/workflows/option-file-bridge.yml` para ejecutar estas pruebas con Python 3.12 y comprobar que el CLI arranca.
+
+**Estado de ejecución:** el código y el workflow están publicados en esta rama, pero todavía no hay un resultado de GitHub Actions confirmado en este informe. No afirmar que las pruebas pasaron hasta consultar la ejecución.
+
+## 4. Límites que siguen vigentes
+
+- La ruta está limitada al BIN PS3 de 5.259.784 bytes que, con el prefijo PC de 384 bytes, alcanza los 5.260.168 bytes exigidos por el editor.
+- La variante `DATA_166Duplicado.BIN` de 5.632.584 bytes sigue fuera de esta ruta.
+- Las estadísticas, altura, peso, edad, nacionalidad, apariencia distinta de HairSlot/FaceSlot y demás bytes no se convierten ni se exportan.
+- No se ha demostrado que el editor abra, interprete y guarde correctamente un archivo generado por este puente.
+- No se ha probado el resultado dentro del juego PS3.
+- Las pruebas sintéticas no sustituyen la prueba con `BLJM60176EEDIT.BIN` y `PES2010_EDIT.bin` reales.
+
+## 5. Próxima validación
+
+1. Confirmar que GitHub Actions ejecuta y pasa las pruebas sintéticas.
+2. Ejecutar `check` con los dos archivos reales de la variante Aoki.
+3. Confirmar que PS3 → PC → PS3 sin ediciones es idéntico byte a byte.
+4. Abrir una copia generada con PRO EVO Editing Studio 2010.
+5. Guardar una copia desde el editor y probar la exportación inversa.
+6. Comparar los cambios del BIN PS3 final, verificando que solo cambien nombres, slots autorizados y CRC.

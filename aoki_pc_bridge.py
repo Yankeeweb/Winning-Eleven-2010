@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Puente EDIT.BIN de Winning Eleven 2010 Aoki Samurai no Chousen (PS3) <-> Option File de PC.
+"""Puente experimental entre EDIT.BIN de Winning Eleven 2010 (PS3) y Option File de PC.\n\nLa validación real documentada se hizo con BLJM60176EEDIT.BIN vanilla; no debe confundirse con la base Aoki.
 
 Permite abrir los jugadores del BIN de PS3 con PRO EVO Editing Studio 2010 (File > Open) sin tocar el
 ejecutable del editor, y devolver al BIN de PS3 solo los cambios que se pueden convertir con seguridad.
@@ -7,8 +7,8 @@ ejecutable del editor, y devolver al BIN de PS3 solo los cambios que se pueden c
 Solo biblioteca estándar de Python 3.8+. No modifica nunca los archivos de entrada.
 
 Uso:
-  python aoki_pc_bridge.py to-pc   --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin --out aoki_para_editor.bin
-  python aoki_pc_bridge.py from-pc --ps3 BLJM60176EEDIT.BIN --pc aoki_editado.bin --out BLJM60176EEDIT_nuevo.BIN
+  python aoki_pc_bridge.py to-pc   --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin --out vanilla_para_editor.bin
+  python aoki_pc_bridge.py from-pc --ps3 BLJM60176EEDIT.BIN --pc vanilla_editado.bin --out BLJM60176EEDIT_nuevo.BIN
   python aoki_pc_bridge.py check   --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin
 
 Qué se convierte (ver DB_ROUTE_HALLAZGOS.md para la evidencia y el estado de cada campo):

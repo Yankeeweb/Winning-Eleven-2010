@@ -146,6 +146,23 @@ class TestBridgeMatchesById(unittest.TestCase):
         restored, _ = bridge.export_to_ps3(extended, converted)
         self.assertEqual(restored, extended)
 
+    def test_full_pc_template_reuses_pc_only_slots(self):
+        # Plantilla completa: solo ID 72 coincide con PS3; 80 y 135 deben
+        # ocupar ranuras de jugadores PC ajenos, sin alterar el ID común.
+        pc_ids = [72] + list(range(200000, 200000 + bridge.MAX_PLAYERS - 1))
+        template = make_pc_template(pc_ids)
+        converted, count = bridge.build_pc_file(self.ps3, template)
+        self.assertEqual(count, 3)
+        index = bridge._pc_id_index(converted)
+        self.assertIn(72, index)
+        self.assertIn(80, index)
+        self.assertIn(135, index)
+        self.assertNotIn(200000 + bridge.MAX_PLAYERS - 2, index)
+        self.assertNotIn(200000 + bridge.MAX_PLAYERS - 3, index)
+        restored, report = bridge.export_to_ps3(self.ps3, converted)
+        self.assertEqual(restored, self.ps3)
+        self.assertEqual(report["changed"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

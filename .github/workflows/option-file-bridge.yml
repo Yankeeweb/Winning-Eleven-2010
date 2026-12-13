@@ -20,5 +20,7 @@ jobs:
         run: python aoki_pc_bridge.py --help
       - name: Validate vanilla PS3 and PC files (no output written)
         run: python aoki_pc_bridge.py check --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin
-      - name: Validate Aoki PS3 and PC files (no output written)
+      - name: Validate Aoki BLJM60224 PS3 and PC files (no output written)
         run: python aoki_pc_bridge.py check --ps3 BLJM60224EEDIT.BIN --template PES2010_EDIT.bin
+      - name: Validate Aoki DATA_166Duplicado and PC files (no output written)
+        run: python aoki_pc_bridge.py check --ps3 DATA_166Duplicado.BIN --template PES2010_EDIT.bin

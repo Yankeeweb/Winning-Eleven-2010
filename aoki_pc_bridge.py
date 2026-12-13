@@ -170,18 +170,24 @@ def build_pc_file(ps3, template):
     ps3_ids = _ps3_ids(ps3, n)
     missing = [pid for pid in ps3_ids if pid not in pc_index]
 
-    # Los IDs PS3 que no existen en la plantilla PC se asignan a ranuras libres
-    # (ID 0). Nunca se desplazan ni se sobrescriben jugadores PC existentes.
+    # Primero se usan ranuras vacías. Si la plantilla está completa, se
+    # reutilizan ranuras de jugadores PC cuyo ID no aparece en el BIN PS3.
+    # Se conservan todos los IDs comunes; nunca se pisa una coincidencia.
+    ps3_set = set(ps3_ids)
     free_offsets = []
     for i in range(MAX_PLAYERS):
         off = _pc_slot_offset(i)
         if struct.unpack_from("<I", template, off)[0] == 0:
             free_offsets.append(off)
-    if len(missing) > len(free_offsets):
+    replaceable_offsets = sorted(
+        (off for pid, off in pc_index.items() if pid not in ps3_set),
+        reverse=True)
+    available_offsets = free_offsets + replaceable_offsets
+    if len(missing) > len(available_offsets):
         raise BridgeError(
-            "Faltan %d ID(s) PS3 y solo hay %d ranuras libres en la plantilla PC."
-            % (len(missing), len(free_offsets)))
-    allocated = dict(zip(missing, free_offsets))
+            "Faltan %d ID(s) PS3, pero solo hay %d ranuras vacías o de jugadores PC "
+            "ajenos al BIN PS3." % (len(missing), len(available_offsets)))
+    allocated = dict(zip(missing, available_offsets))
 
     out = bytearray(template)
     for i, pid in enumerate(ps3_ids):

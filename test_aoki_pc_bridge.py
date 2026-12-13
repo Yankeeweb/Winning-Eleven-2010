@@ -81,6 +81,32 @@ class TestBridgeMatchesById(unittest.TestCase):
         self.assertEqual(restored[rec_off + 50:rec_off + 50 + len(text)], text)
         self.assertEqual(bridge.check_ps3(restored), 3)
 
+    def test_hair_slot_only_preserves_face_slot_big_endian(self):
+        converted, _ = bridge.build_pc_file(self.ps3, self.template)
+        edited = bytearray(converted)
+        off = bridge._pc_id_index(converted)[80]
+        old_face = struct.unpack_from(">H", self.ps3, bridge._ps3_slot_offset(1) + 166)[0]
+        struct.pack_into("<H", edited, off + 164, 0x1234)
+        edited = bridge.fix_pc_crc(bytes(edited))
+        restored, report = bridge.export_to_ps3(self.ps3, edited)
+        so = bridge._ps3_slot_offset(1)
+        self.assertEqual(struct.unpack_from(">H", restored, so + 164)[0], 0x1234)
+        self.assertEqual(struct.unpack_from(">H", restored, so + 166)[0], old_face)
+        self.assertEqual(report["changed"], [80])
+
+    def test_face_slot_only_preserves_hair_slot_big_endian(self):
+        converted, _ = bridge.build_pc_file(self.ps3, self.template)
+        edited = bytearray(converted)
+        off = bridge._pc_id_index(converted)[80]
+        old_hair = struct.unpack_from(">H", self.ps3, bridge._ps3_slot_offset(1) + 164)[0]
+        struct.pack_into("<H", edited, off + 166, 0x2345)
+        edited = bridge.fix_pc_crc(bytes(edited))
+        restored, report = bridge.export_to_ps3(self.ps3, edited)
+        so = bridge._ps3_slot_offset(1)
+        self.assertEqual(struct.unpack_from(">H", restored, so + 166)[0], 0x2345)
+        self.assertEqual(struct.unpack_from(">H", restored, so + 164)[0], old_hair)
+        self.assertEqual(report["changed"], [80])
+
     def test_id_missing_after_editor_change_is_rejected(self):
         converted, _ = bridge.build_pc_file(self.ps3, self.template)
         edited = bytearray(converted)

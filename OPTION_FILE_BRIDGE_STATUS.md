@@ -2,7 +2,7 @@
 
 **Rama de trabajo:** `fix/option-file-id-mapping`  
 **Base:** `main`  
-**Alcance:** corrección del emparejamiento de jugadores y pruebas sintéticas del puente `aoki_pc_bridge.py`. La prueba real registrada aquí utiliza el BIN **vanilla**, no la variante Aoki.
+**Alcance:** puente experimental de la tabla de jugadores PS3 a Option File PC, con emparejamiento por ID. La prueba real histórica registrada abajo utiliza el BIN **vanilla**; se añadió ahora una prueba separada para Aoki.
 
 ## 1. Corrección aplicada
 
@@ -60,16 +60,16 @@ Casos cubiertos por las pruebas sintéticas:
 8. Un ID duplicado en PC provoca rechazo.
 9. Una plantilla sin uno de los IDs PS3 provoca rechazo.
 
-Se agregó el workflow `.github/workflows/option-file-bridge.yml` para ejecutar estas pruebas con Python 3.12 y comprobar que el CLI arranca.
+Se agregó el workflow `.github/workflows/option-file-bridge.yml` para ejecutar estas pruebas con Python 3.12, comprobar que el CLI arranca y validar por separado los BIN reales vanilla y Aoki. Para Aoki, los IDs ausentes en la plantilla PC se asignan a ranuras libres (ID 0); no se sobrescriben jugadores PC existentes. Si no hay ranuras suficientes o existen IDs duplicados, se aborta.
 
-**Pruebas sintéticas:** GitHub Actions ejecutó correctamente las 8 pruebas y el chequeo del CLI en Python 3.12 (run `49175328186`). Resultado: `8 tests`, `OK`.
+**Pruebas sintéticas históricas:** GitHub Actions ejecutó correctamente las 8 pruebas anteriores y el chequeo del CLI en Python 3.12 (run `49175328186`). Se añadieron dos casos nuevos: BIN de origen extendido de 5.632.584 bytes y asignación de un ID ausente a una ranura PC libre. El workflow actualizado debe confirmar estos casos.
 
-**Prueba con archivos reales — BIN vanilla:** GitHub Actions ejecutó `python aoki_pc_bridge.py check --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin` (run `49175389867`, commit `59a6260`). Resultado registrado en el log: `BIN válido: 6678 jugadores. Conversión de ida y vuelta idéntica byte a byte: sí`. El archivo `BLJM60176EEDIT.BIN` probado es de la versión vanilla, no de Aoki. La rutina construyó el Option File temporal en memoria, validó tamaño/CRC y exportó de vuelta sin escribir ningún archivo. Esto confirma la correlación por ID y la conversión no-op únicamente para esta pareja de archivos vanilla; no valida la base Aoki ni confirma todavía que el editor gráfico abra o guarde correctamente el archivo.
+**Prueba real histórica — BIN vanilla:** GitHub Actions ejecutó `python aoki_pc_bridge.py check --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin` (run `49175389867`, commit `59a6260`). Resultado: `BIN válido: 6678 jugadores. Conversión de ida y vuelta idéntica byte a byte: sí`. Esto valida únicamente la pareja vanilla. El workflow nuevo añade una segunda prueba sobre `BLJM60224EEDIT.BIN` (Aoki, 6.743 jugadores); su resultado debe registrarse después de que termine.
 
 ## 4. Límites que siguen vigentes
 
-- La ruta está limitada al BIN PS3 de 5.259.784 bytes que, con el prefijo PC de 384 bytes, alcanza los 5.260.168 bytes exigidos por el editor.
-- La variante `DATA_166Duplicado.BIN` de 5.632.584 bytes sigue fuera de esta ruta.
+- El Option File de salida sigue teniendo el tamaño fijo de 5.260.168 bytes. El BIN PS3 de origen ya no necesita medir 5.259.784 bytes: se lee la tabla de jugadores desde `0xFC` hasta el ID cero y se copia a ranuras PC.
+- La variante Aoki `BLJM60224EEDIT.BIN` y `DATA_166Duplicado.BIN` miden 5.632.584 bytes. La nueva implementación admite ese tamaño extendido en principio; la comprobación real de Aoki queda pendiente del resultado del workflow actualizado.
 - Las estadísticas, altura, peso, edad, nacionalidad, apariencia distinta de HairSlot/FaceSlot y demás bytes no se convierten ni se exportan.
 - No se ha demostrado que el editor abra, interprete y guarde correctamente un archivo generado por este puente.
 - No se ha probado el resultado dentro del juego PS3.
@@ -77,10 +77,10 @@ Se agregó el workflow `.github/workflows/option-file-bridge.yml` para ejecutar 
 
 ## 5. Próxima validación manual
 
-1. Generar una copia local para abrirla en el editor (esta prueba sigue siendo con el BIN vanilla):
-   `python aoki_pc_bridge.py to-pc --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin --out vanilla_para_editor.bin`
-2. Abrir `aoki_para_editor.bin` con PRO EVO Editing Studio 2010 y comprobar que carga los jugadores sin errores. No guardar encima de la plantilla original.
+1. Generar una copia local para abrirla en el editor con Aoki:
+   `python aoki_pc_bridge.py to-pc --ps3 BLJM60224EEDIT.BIN --template PES2010_EDIT.bin --out aoki_para_editor.bin`
+2. Abrir `aoki_para_editor.bin` con PRO EVO Editing Studio 2010 y comprobar que carga los 6.743 jugadores sin errores. No guardar encima de la plantilla original.
 3. Guardar una copia con otro nombre desde el editor.
 4. Probar la exportación inversa:
-   `python aoki_pc_bridge.py from-pc --ps3 BLJM60176EEDIT.BIN --pc vanilla_editado.bin --out BLJM60176EEDIT_nuevo.BIN`
+   `python aoki_pc_bridge.py from-pc --ps3 BLJM60224EEDIT.BIN --pc aoki_editado.bin --out BLJM60224EEDIT_nuevo.BIN`
 5. Inspeccionar el informe de cambios y comprobar que solo se hayan aplicado nombres, HairSlot, FaceSlot y CRC. Después, probar el BIN resultante en PS3 con una copia de seguridad.

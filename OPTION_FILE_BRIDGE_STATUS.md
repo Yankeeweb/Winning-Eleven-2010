@@ -61,13 +61,15 @@ Casos cubiertos por las pruebas sintéticas:
 9. Una plantilla con ranuras libres permite insertar IDs PS3 ausentes.
 10. Una plantilla PC completa permite reutilizar ranuras de jugadores que no existen en el BIN PS3.
 
-Se agregó el workflow `.github/workflows/option-file-bridge.yml` para ejecutar estas pruebas con Python 3.12, comprobar que el CLI arranca y validar por separado los BIN reales vanilla y Aoki. Para Aoki, los IDs ausentes en la plantilla PC se asignan primero a ranuras libres (ID 0). La comprobación real encontró 969 IDs Aoki ausentes y cero ranuras libres; por eso el algoritmo ahora reutiliza ranuras de jugadores exclusivos de PC, preservando todos los IDs que sí coinciden con PS3. Si no hay suficientes ranuras reutilizables o existen IDs duplicados, se aborta. La pérdida de esos registros PC ocurre solo en el Option File temporal, no en el BIN original.
+Se agregó el workflow `.github/workflows/option-file-bridge.yml` para ejecutar estas pruebas con Python 3.12, comprobar que el CLI arranca y validar por separado el BIN vanilla y las dos variantes Aoki (`BLJM60224EEDIT.BIN` y `DATA_166Duplicado.BIN`). Para Aoki, los IDs ausentes en la plantilla PC se asignan primero a ranuras libres (ID 0). La comprobación real encontró 969 IDs Aoki ausentes y cero ranuras libres; por eso el algoritmo ahora reutiliza ranuras de jugadores exclusivos de PC, preservando todos los IDs que sí coinciden con PS3. Si no hay suficientes ranuras reutilizables o existen IDs duplicados, se aborta. La pérdida de esos registros PC ocurre solo en el Option File temporal, no en el BIN original.
 
 **Pruebas sintéticas históricas:** GitHub Actions ejecutó correctamente las 8 pruebas anteriores y el chequeo del CLI en Python 3.12 (run `49175328186`). Se añadieron tres casos nuevos: BIN de origen extendido del tamaño exacto Aoki (5.632.584 bytes), asignación a ranura vacía y reutilización de ranuras PC exclusivas cuando la plantilla está completa. GitHub Actions confirmó los 10 tests en Python 3.12 (run `49178041547`): `Ran 10 tests`, `OK`.
 
 **Prueba real — BIN vanilla:** GitHub Actions ejecutó `python aoki_pc_bridge.py check --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin` (run `49175389867`, commit `59a6260`). Resultado: `BIN válido: 6678 jugadores. Conversión de ida y vuelta idéntica byte a byte: sí`.
 
-**Prueba real — BIN Aoki:** GitHub Actions ejecutó `python aoki_pc_bridge.py check --ps3 BLJM60224EEDIT.BIN --template PES2010_EDIT.bin` (run `49178041547`). Resultado: `BIN válido: 6743 jugadores. Conversión de ida y vuelta idéntica byte a byte: sí`. La misma ejecución pasó los 10 tests sintéticos. El chequeo arma el Option File temporal en memoria y lo exporta de vuelta sin escribir archivos.
+**Prueba real — BIN Aoki `BLJM60224EEDIT.BIN`:** GitHub Actions ejecutó `python aoki_pc_bridge.py check --ps3 BLJM60224EEDIT.BIN --template PES2010_EDIT.bin` (run `49178041547`). Resultado: `BIN válido: 6743 jugadores. Conversión de ida y vuelta idéntica byte a byte: sí`. El chequeo arma el Option File temporal en memoria y lo exporta de vuelta sin escribir archivos.
+
+Se agregó ahora una tercera validación para `DATA_166Duplicado.BIN`, que comparte tamaño y tabla de 6.743 jugadores con `BLJM60224EEDIT.BIN`, pero difiere en estructuras intermedias. El resultado de esa prueba queda pendiente del workflow más reciente.
 
 ## 4. Límites que siguen vigentes
 

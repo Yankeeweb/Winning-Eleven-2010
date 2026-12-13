@@ -50,6 +50,10 @@ Los textos originales se conservan individualmente en el mismo directorio. Los e
 - [Auditoría de selecciones asiáticas y clásicas](research/selecciones/AUDITORIA_SELECCIONES_ASIA_CLASICAS.md): IDs, alias PS3, seis coincidencias asiáticas exactas, discrepancias de dorsales, identificaciones clásicas corroboradas y pendientes.
 
 
+## Puente con PRO EVO Editing Studio 2010
+
+- [Estado técnico del puente Option File PC ↔ EDIT.BIN PS3](OPTION_FILE_BRIDGE_STATUS.md): conversión por ID, campos permitidos, pruebas sintéticas y validaciones pendientes.
+
 ## Auditoría de la tabla completa de jugadores Aoki
 
 - [Comparación de BIN y corrección del recuento a 6.743 jugadores](PLAYER10_AOKI_6743_BIN_COMPARISON.md): confirma los 6.743 registros físicos de 220 bytes en ambos BIN, identifica los 65 registros omitidos por el CSV histórico y documenta la comparación binaria.

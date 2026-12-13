@@ -257,3 +257,26 @@ Frecuencias de control en los 6.743 registros:
 - Byte 145: el conteo de 118 baja de 173 a 172 y el de 150 sube de 148 a 149.
 
 La variante queda clasificada como **comparación aislada de un registro, acción de origen no identificada**. Ver sección 8 del informe vinculado.
+
+
+## 2026-12-13 — Cruce de HairSlot con Faces.txt y Map_AFS_PES2010
+
+Se comprobó el índice principal de HairSlot sobre los 6.743 registros físicos de `Players_AOKI_FULL_6743.csv`, interpretando los dos bytes como big-endian y calculando `slot >> 5`.
+
+Resultados:
+- Los 6.743 índices HairSlot están dentro de las 1.500 líneas de `Faces.txt`; rango observado 1–1.483.
+- Se observaron 1.094 índices HairSlot distintos; 6.276 registros tienen índice mayor que 1.
+- 904 registros tienen una etiqueta de `Faces.txt` que coincide, normalizada, con el nombre latino del jugador. Las mismas 904 filas coinciden también mediante FaceSlot.
+- Hay 5.274 registros donde los índices principales de HairSlot y FaceSlot son distintos.
+- Ejemplos con reutilización de otra entrada: BARMBY (ID 814), HairSlot `0C00` → índice 96 → Ribeiro; DELAP (ID 737), `0BBD` → índice 93 → ANDERSON; PHILLIPS (ID 828), `013E` → índice 9 → GONZALO.
+
+Se cruzaron además las 961 entradas de la sección FACE / HAIR - PLAYER de `Map_AFS_PES2010.txt`:
+- `face_resource_id - 258` y `hair_resource_id - 3832` producen el mismo índice.
+- La diferencia entre ambos IDs es 3574 en los 961 casos.
+- Los 961 nombres coinciden con la línea correspondiente de `Faces.txt`; cero discrepancias.
+
+Conclusión: el índice principal de HairSlot puede resolverse mediante la misma lista 1-based de `Faces.txt` que se usa para FaceSlot. Los ejemplos muestran reutilización de entradas de cabello distintas de la identidad del jugador. La relación con IDs físicos de AFS está validada para las 961 entradas presentes en el mapa, no para todas las 1.500 líneas.
+
+No se asignó significado a los cinco bits inferiores ni se afirmó una equivalencia visual sin prueba en juego. Se conservarán los dos bytes crudos de cada slot.
+
+Informe: [PLAYER10_HAIRSLOT_FACES_INDEX_AUDIT.md](PLAYER10_HAIRSLOT_FACES_INDEX_AUDIT.md).

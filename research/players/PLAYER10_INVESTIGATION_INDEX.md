@@ -1,0 +1,191 @@
+# Índice maestro de investigación Player10 — WE2010 PS3
+
+**Última consolidación:** 2026-12-13  
+**Ámbito:** registros de jugador de 220 bytes, biblioteca PES2010Lib, editor PRO-EVO y datos Aoki de Winning Eleven 2010 PS3.  
+**Regla:** este archivo es el punto de entrada obligatorio antes de iniciar una nueva línea de análisis. Los informes especializados conservan el detalle; este índice registra qué está resuelto, qué documento manda y qué no debe repetirse.
+
+## 1. Identidad de la fuente PES2010Lib.dll
+
+El archivo PES2010Lib.dll adjuntado en la conversación mide 112.128 bytes. Su Git blob SHA-1 calculado localmente es:
+
+    20384736312a64e2c88cfdc4bd614d754549c48f
+
+Coincide exactamente con el blob PES2010Lib.dll ya almacenado en este repositorio. Por tanto, el adjunto no es una versión nueva respecto de la DLL documentada. No hace falta volver a inspeccionar la misma DLL como si fuera una fuente independiente.
+
+Fuentes principales:
+- [PES2010Lib.dll](../../PES2010Lib.dll)
+- [Player10_il.txt](../../Player10_il.txt)
+- [PES2010Lib_b64.txt](../../PES2010Lib_b64.txt)
+- [Auditoría general de accesores](../../PLAYER10_ACCESSORS_AUDIT.md)
+
+## 2. Fuente de verdad y jerarquía de evidencia
+
+Usar esta jerarquía al redactar conclusiones:
+
+1. **IL de la DLL:** demuestra qué hace la biblioteca de PC, no necesariamente qué hace el motor PS3.
+2. **IL del ejecutable editor:** demuestra el flujo del programa editor en las rutas examinadas.
+3. **Comparación binaria y CSV de los BIN PS3:** demuestra valores físicos y diferencias entre archivos.
+4. **Correlación con Faces.txt y Map_AFS_PES2010:** respalda el mapeo de índices de recursos.
+5. **Estadística/distribución:** sirve para formular hipótesis, nunca para asignar por sí sola una semántica.
+6. **Prueba dentro del juego PS3:** necesaria para confirmar el efecto visual o funcional final.
+
+No mezclar el comportamiento de la DLL de PC con el formato que consume el motor PS3. Toda afirmación debe indicar a cuál de esas capas corresponde.
+
+## 3. Resultados consolidados
+
+### 3.1 Registro
+
+- Tamaño de registro: **220 bytes**.
+- Tabla principal de los BIN Aoki: comienza en 0xFC.
+- Los BIN comparados contienen **6.743 registros físicos**.
+- Players_AOKI.csv histórico contiene 6.678 filas; omite los últimos 65 registros. Para conteos completos usar Players_AOKI_FULL_6743.csv.
+
+Referencias:
+- [Formato del registro](../../PLAYER10_RECORD_FORMAT.md)
+- [Comparación de BIN Aoki, 6.743 registros](../../PLAYER10_AOKI_6743_BIN_COMPARISON.md)
+- [Base de jugadores Aoki](../../AOKI_PLAYERS_DATABASE.md)
+
+### 3.2 Campos de apariencia conocidos
+
+| Offset | Campo / propiedad | Estado |
+|---:|---|---|
+| 163 (0xA3) | Activation / entrada de FaceMode | Acceso IL confirmado; interpretación de la DLL reconstruida |
+| 164–165 (0xA4) | HairSlot | Campo de 16 bits confirmado; codificación física PS3 e interfaz DLL discrepan |
+| 166–167 (0xA6) | FaceSlot | Campo de 16 bits confirmado; codificación física PS3 e interfaz DLL discrepan |
+| 201 (0xC9) | SkinTexture | Acceso identificado |
+| 208 (0xD0) | Byte opaco afectado por set_SkinColor | No editar |
+| 212 (0xD4) | SkinColor | Getter lee este byte; setter de DLL escribe en 208 |
+| 215 (0xD7) | ActivationDefault / entrada de FaceMode | Acceso IL confirmado; interpretación de la DLL reconstruida |
+
+### 3.3 FaceMode, flags y Tape — DLL de PC
+
+La lógica de get_FaceMode, set_FaceMode, get_HasLinkedFace, get_HasLinkedHair y Tape ya fue reconstruida a nivel de IL. La reconstrucción del setter fue comparada contra un emulador del IL para 1.048.576 combinaciones (cuatro modos, cuatro combinaciones de flags internos y todos los pares posibles de bytes A/B): cero discrepancias.
+
+Conteos sobre la tabla física completa de 6.743 registros, aplicando las reglas de la DLL:
+- Default: 6.393
+- Special: 22
+- Build: 156
+- Scan: 172
+- HasLinkedFace=true: 22
+- HasLinkedHair=true: 4
+
+**Corrección importante:** una versión anterior de PLAYER10_APPEARANCE_MODE_AUDIT.md indicaba 4.026 casos HasLinkedHair=true. Ese conteo queda descartado. El IL completo muestra que el fallback devuelve false; la corrección está documentada en la sección 16 del informe y el resultado final de 6.743 registros en la sección 17. No volver a usar 4.026.
+
+Referencia canónica: [Reconstrucción de FaceMode y flags](../../PLAYER10_FACEMODE_RECONSTRUCTION.md).  
+Referencia complementaria y correcciones históricas: [Auditoría de modos de apariencia](../../PLAYER10_APPEARANCE_MODE_AUDIT.md).
+
+### 3.4 Slots de cabello y rostro
+
+- La codificación física PS3 se interpreta empíricamente como palabra big-endian, con índice principal raw >> 5.
+- La correlación de HairSlot y FaceSlot con Faces.txt y el mapa AFS respalda el índice principal para los casos comprobados.
+- Los cinco bits inferiores observados son 0–7 y 25–31; su significado sigue sin resolverse.
+- La DLL de PC usa BitConverter.ToUInt16 en Windows/x86 (little-endian), devuelve módulo 2048 y su setter reemplaza ese componente. El ejecutable inspeccionado asigna el arreglo de 220 bytes directamente en las rutas analizadas, sin byte-swap observado.
+- Por lo tanto, no usar los getters/setters de la DLL para escribir directamente índices de recursos PS3. Preservar las dos palabras crudas.
+
+Referencias:
+- [Auditoría de índices HairSlot/Faces.txt](../../PLAYER10_HAIRSLOT_FACES_INDEX_AUDIT.md)
+- [Revisión de endianess de accesores](../../PLAYER10_SLOT_ACCESSOR_ENDIAN_REVIEW.md)
+- [Comparación raw frente a accesores](../../PLAYER10_SLOT_RAW_VS_ACCESSOR_AUDIT.md)
+- [Distribución Aoki de slots](../../PLAYER10_SLOT_DISTRIBUTION_AOKI.md)
+- [Flujo de carga/guardado del editor](../../PLAYER10_EDITOR_RAW_RECORD_FLOW_AUDIT.md)
+
+### 3.5 SkinColor: setter no seguro
+
+- get_SkinColor lee byte 212.
+- set_SkinColor escribe byte 208.
+- Simular set_SkinColor(get_SkinColor()) cambia byte 208 en 4.105 de 6.678 registros del CSV histórico.
+- No se ha demostrado que el ejecutable invoque ese setter al guardar.
+- No usar el setter ni modificar 208/212 en el escritor PS3.
+
+Referencia: [Impacto de set_SkinColor](../../PLAYER10_SKINCOLOR_SETTER_IMPACT_AUDIT.md).
+
+### 3.6 Barba y bigote
+
+No hay getters/setters Beard/Mustache/Moustache/FacialHair en Player10. El mapa AFS contiene una previsualización de vello facial del menú Edit, pero no una tabla de barba por jugador. Los bytes 206–211 siguen sin asignación semántica demostrada.
+
+Referencia: [Auditoría de vello facial](../../PLAYER10_FACIAL_HAIR_AUDIT.md).
+
+## 4. Correcciones y trampas que no deben reabrirse sin evidencia nueva
+
+1. **No volver a inferir FaceMode a partir de nombres de cadenas.** Las reglas exactas están en el informe IL.
+2. **No tratar Activation/ActivationDefault como booleanos ni como simples máscaras independientes.** La DLL compara rangos y aplica transformaciones.
+3. **No usar 4.026 como conteo HasLinkedHair.** El fallback fue corregido a false; el conteo válido sobre 6.743 registros es 4.
+4. **No afirmar que los cinco bits bajos de los slots son flags de enlace.** La correlación no lo respalda.
+5. **No explicar la discrepancia de slots por un byte-swap automático dentro de Player10.** set_PlayerByte solo asigna el arreglo y el flujo OF inspeccionado asigna el registro directamente.
+6. **No usar los setters HairSlot/FaceSlot de la DLL para escribir códigos de recurso PS3.** La codificación física y la API DLL no coinciden.
+7. **No usar set_SkinColor.** Su destino de escritura es byte 208, no 212.
+8. **No convertir ausencia de propiedades Beard en prueba de que el juego no tiene barba.**
+9. **No confundir los 6.678 registros del CSV histórico con los 6.743 registros físicos del BIN.**
+10. **No volver a analizar el DLL adjunto como una versión nueva:** su blob SHA coincide con el DLL ya versionado.
+
+## 5. Estado de investigación y próximos pasos
+
+### Cerrado a nivel estático
+- Formato base de 220 bytes y offsets principales.
+- Inventario general de accesores Player10.
+- Reglas IL de FaceMode, HasLinkedFace, HasLinkedHair y Tape.
+- Inicialización de flags privados y orden de sincronización en las rutas de guardado inspeccionadas.
+- Correlación principal de HairSlot/FaceSlot con Faces.txt y Map_AFS_PES2010.
+- Discrepancia entre codificación física de slots y accesores de la DLL.
+- Flujo de carga/guardado raw del editor en las rutas auditadas.
+- Desajuste del setter SkinColor (212→208).
+- Recuento completo de 6.743 registros Aoki.
+
+### Pendiente real — prioridad
+
+**P1. Validación del efecto en el juego PS3**
+- Diseñar un experimento controlado con un único jugador y una copia del EDIT.BIN.
+- Cambiar una sola variable por prueba.
+- Registrar el hash, ID, offset y bytes antes/después.
+- Comprobar en juego el resultado visual y conservar el original.
+- No hacer escritura masiva mientras no se valide el contrato de cada campo.
+
+**P2. Resolver low5 de HairSlot/FaceSlot**
+- Agrupar por índice principal y comparar low5 dentro del mismo recurso.
+- Buscar pares controlados del mismo jugador con solo low5 distinto.
+- Necesita una fuente diferencial o pruebas visuales; las frecuencias existentes no bastan.
+
+**P3. Bytes 206–211 / vello facial**
+- Obtener dos archivos de la misma edición, uno con un cambio exclusivo de barba/bigote.
+- Comparar los 220 bytes del mismo ID.
+- Hasta entonces mantener esos bytes opacos.
+
+**P4. Verificar el contrato de SkinColor**
+- Identificar si el editor llama a set_SkinColor en el guardado.
+- No corregir el offset por intuición.
+
+**P5. Rutas no auditadas del editor**
+- Solo ampliar el análisis a handlers alternativos si se identifica una ruta que no esté cubierta por Read_data_players_OF, Save_Players_OF y Save_Players_04.
+
+## 6. Protocolo para continuar sin caer en círculos
+
+Antes de cada nueva sesión:
+1. Leer este índice.
+2. Leer la sección **Estado** del informe especializado pertinente.
+3. Leer las últimas entradas de PLAYER10_RESEARCH_LOG.md.
+4. Comprobar si el nuevo archivo/binario tiene hash distinto de las fuentes ya registradas.
+5. Escribir primero qué pregunta nueva se intenta resolver y qué evidencia nueva existe.
+6. Si no hay nueva evidencia, no repetir el análisis: indicar el bloqueo y pasar al siguiente pendiente independiente.
+
+Cada nueva entrada debe incluir:
+- fecha;
+- pregunta concreta;
+- archivos y hashes usados;
+- método;
+- resultado;
+- qué queda demostrado y qué no;
+- archivo de informe actualizado;
+- próximo paso no redundante.
+
+**Política de cambios:** solo documentación y herramientas de análisis. Los BIN originales se mantienen sin modificar. Los experimentos deben operar sobre copias y generar archivos de salida nuevos.
+
+## 7. Historial de documentación relacionada
+
+- [Registro cronológico de investigación](../../PLAYER10_RESEARCH_LOG.md)
+- [Formato del registro](../../PLAYER10_RECORD_FORMAT.md)
+- [Auditoría general de accesores](../../PLAYER10_ACCESSORS_AUDIT.md)
+- [Reconstrucción de FaceMode](../../PLAYER10_FACEMODE_RECONSTRUCTION.md)
+- [Flujo raw del editor](../../PLAYER10_EDITOR_RAW_RECORD_FLOW_AUDIT.md)
+
+---
+Este índice consolida el estado conocido a 2026-12-13. Si una fuente posterior contradice este documento, no borrar el hallazgo anterior: registrar la discrepancia, identificar qué fuente es más fuerte y corregir con un historial explícito.

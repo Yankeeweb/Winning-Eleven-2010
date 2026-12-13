@@ -17,8 +17,9 @@ def make_ps3_record(pid, name):
     return bytes(r)
 
 
-def make_ps3(ids):
-    body = bytearray(bridge.PC_TOTAL - bridge.PC_PREFIX)
+def make_ps3(ids, total_size=None):
+    # total_size es el tamaño total del BIN PS3; permite simular variantes extendidas.
+    body = bytearray((total_size or bridge.PC_TOTAL) - bridge.PC_PREFIX)
     body[:4] = bridge.MAGIC
     records = b"".join(make_ps3_record(pid, "P%d" % pid) for pid in ids)
     start = bridge.PS3_HEADER
@@ -126,10 +127,24 @@ class TestBridgeMatchesById(unittest.TestCase):
         with self.assertRaisesRegex(bridge.BridgeError, "ID duplicado"):
             bridge.export_to_ps3(self.ps3, edited)
 
-    def test_missing_id_in_template_is_rejected(self):
+    def test_missing_id_in_template_uses_free_slot(self):
         template = make_pc_template([135, 41, 72])
-        with self.assertRaisesRegex(bridge.BridgeError, "no contiene"):
-            bridge.build_pc_file(self.ps3, template)
+        converted, count = bridge.build_pc_file(self.ps3, template)
+        self.assertEqual(count, 3)
+        index = bridge._pc_id_index(converted)
+        self.assertIn(80, index)
+        self.assertIn(41, index)  # el jugador exclusivo de PC se conserva
+        restored, report = bridge.export_to_ps3(self.ps3, converted)
+        self.assertEqual(restored, self.ps3)
+        self.assertEqual(report["changed"], [])
+
+    def test_extended_aoki_sized_bin_can_be_converted(self):
+        extended = make_ps3([72, 80, 135], total_size=5632584)
+        self.assertGreater(len(extended), bridge.PC_TOTAL - bridge.PC_PREFIX)
+        converted, count = bridge.build_pc_file(extended, self.template)
+        self.assertEqual(count, 3)
+        restored, _ = bridge.export_to_ps3(extended, converted)
+        self.assertEqual(restored, extended)
 
 
 if __name__ == "__main__":

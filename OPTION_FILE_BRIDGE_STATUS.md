@@ -62,7 +62,7 @@ Pruebas sintéticas previstas:
 
 Se agregó el workflow `.github/workflows/option-file-bridge.yml` para ejecutar estas pruebas con Python 3.12 y comprobar que el CLI arranca.
 
-**Estado de ejecución:** el código y el workflow están publicados en esta rama, pero todavía no hay un resultado de GitHub Actions confirmado en este informe. No afirmar que las pruebas pasaron hasta consultar la ejecución.
+**Estado de ejecución:** GitHub Actions ejecutó correctamente las 8 pruebas sintéticas y el chequeo del CLI en Python 3.12. Run `49175328186`, commit `59e5ef2`. Resultado: `8 tests`, `OK`; CLI `--help` también finalizó correctamente. Esta ejecución no usa los BIN reales.
 
 ## 4. Límites que siguen vigentes
 

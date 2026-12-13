@@ -33,6 +33,10 @@ y se omiten si no existe; nunca escriben sobre él (trabajan sobre copias tempor
 - Lista de modelos de `Faces.txt`: no disponible aquí; `set_hair_index/set_face_index` aceptan un conjunto `allowed` para validarla.
 
 
+## Índice maestro de Player10
+
+- [Índice maestro de investigación Player10](research/players/PLAYER10_INVESTIGATION_INDEX.md): estado consolidado, fuentes canónicas, correcciones que no deben repetirse, pendientes y protocolo anti-círculos.
+
 ## Archivo de continuidad de la investigación
 
 Se incorporó el respaldo íntegro de los 13 documentos de la conversación anterior, junto con un índice técnico que distingue resultados históricos, variantes de BIN y pendientes:

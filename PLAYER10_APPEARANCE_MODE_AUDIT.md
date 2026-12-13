@@ -328,14 +328,18 @@ Los valores `low5` aparecen tanto en jugadores con flag true como false. Por lo 
 
 La amplia superposición descarta una lectura simple del tipo “bit bajo activo = linked”. El valor 7 aparece en HairSlot true, pero no en los grupos false de esta base; con esta muestra no alcanza para asignarle un significado especial.
 
-### 11.2 Conteos de control
+### 11.2 Conteos de control — CORREGIDO
 
-Los conteos derivados reproducen los totales ya calculados:
-- HasLinkedHair: 4.026 true / 2.652 false.
-- HasLinkedFace: 22 true / 6.656 false.
+**No usar el conteo 4.026 true / 2.652 false que figuraba en esta sección.** Ese resultado es inválido porque interpretaba incorrectamente el fallback de get_HasLinkedHair.
+
+La revisión completa del IL estableció que el método retorna un local inicializado a cero cuando ninguna rama coincide. El fallback es false. La corrección detallada está registrada en la sección 16 de este mismo documento.
+
+Conteos válidos para el CSV histórico de 6.678 filas:
+- HasLinkedHair: **4 true / 6.674 false**.
+- HasLinkedFace: **22 true / 6.656 false**.
 - FaceMode: 6.335 Default / 22 Special / 149 Build / 172 Scan.
 
-La correlación se hizo con los valores raw del CSV y con las condiciones exactas reconstruidas de los getters. No se usó el contenido de los slots para calcular los flags.
+Para la tabla física completa de 6.743 registros, consultar la sección 17 y PLAYER10_FACEMODE_RECONSTRUCTION.md. La correlación se hizo con los valores raw; no se usó el contenido de los slots para calcular los flags.
 
 ### 11.3 Interpretación y siguiente hipótesis de trabajo
 
@@ -356,14 +360,14 @@ El cruce de los 6.678 registros produce esta tabla:
 
 | FaceMode | HasLinkedFace=true | HasLinkedFace=false | HasLinkedHair=true | HasLinkedHair=false |
 |---|---:|---:|---:|---:|
-| Default | 0 | 6.335 | 3.873 | 2.462 |
-| Special | 22 | 0 | 4 | 18 |
-| Build | 0 | 149 | 149 | 0 |
-| Scan | 0 | 172 | 0 | 172 |
+| Default | 0 | 6.335 | **No conservar el desglose anterior** | **No conservar el desglose anterior** |
+| Special | 22 | 0 | **No conservar el desglose anterior** | **No conservar el desglose anterior** |
+| Build | 0 | 149 | **No conservar el desglose anterior** | **No conservar el desglose anterior** |
+| Scan | 0 | 172 | **No conservar el desglose anterior** | **No conservar el desglose anterior** |
 
-En esta base, los 22 registros Special tienen HasLinkedFace=true, aunque solo 4 tienen HasLinkedHair=true. Los 172 registros Scan tienen ambos flags false. Los 149 registros Build tienen HasLinkedHair=true y HasLinkedFace=false. Default contiene ambos estados de HasLinkedHair, pero ninguno de HasLinkedFace=true.
+La distribución anterior de HasLinkedHair de esta tabla dependía del fallback incorrecto y queda invalidada por la corrección de la sección 16. No se reemplaza aquí por un desglose por FaceMode porque el informe consolidado disponible solo certifica el total global de 4 true en la muestra de 6.678 y 4 true en la tabla física de 6.743. El desglose por modo requiere un recálculo reproducible desde el CSV completo.
 
-Esto confirma que los dos flags no son equivalentes. También explica las condiciones del setter: en los registros Special existentes, F || H siempre resulta true porque F es true; en los registros Scan existentes, F || !H también resulta true porque ambos flags son false. Son propiedades de los registros actuales, no reglas universales para cualquier transición futura.
+Los 22 registros Special siguen coincidiendo con HasLinkedFace=true. Los dos getters no son equivalentes y sus resultados se calculan desde las reglas IL de bytes 163/215, no desde los slots.
 
 ## 13. Cruce por base_index de los slots
 

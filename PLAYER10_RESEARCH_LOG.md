@@ -312,3 +312,18 @@ Esto no invalida la correlación de los bytes físicos del BIN con Faces.txt/AFS
 Informe: [PLAYER10_SLOT_ACCESSOR_ENDIAN_REVIEW.md](PLAYER10_SLOT_ACCESSOR_ENDIAN_REVIEW.md).
 
 Próximo paso prioritario: seguir el flujo del ejecutable que carga los 220 bytes del EDIT.BIN y asigna `PlayerByte`, y el camino inverso de guardado. Determinar si existe intercambio de bytes o si la DLL expone un selector interno diferente. Hasta resolverlo, no utilizar los setters HairSlot/FaceSlot para escribir registros PS3.
+
+
+## 2026-12-13 — PlayerByte directo y distribución de los bits de slots
+
+Se amplió la revisión de endianess con el método `set_PlayerByte` y un análisis de los 6.743 registros del CSV.
+
+Hallazgos:
+- `set_PlayerByte` únicamente asigna el arreglo recibido a `playerData`; no hace byte-swap ni normalización interna.
+- HairSlot/FaceSlot leen una palabra con `BitConverter.ToUInt16`, devuelven módulo 2048 y sus setters conservan el componente superior de cinco bits de la palabra little-endian.
+- Para ABE (`4A20`), el índice de recurso físico `raw >> 5` es 593 (ABE), mientras que el getter aplicado directamente al par físico devuelve 74 (Rivaldo). La diferencia no se explica con un simple cambio de endianess.
+- En los 6.743 registros, los cinco bits inferiores físicos toman 15 valores: 0–7 y 25–31. HairSlot y FaceSlot coinciden en esos cinco bits en 2.036 registros (30,2%); coinciden en el índice `raw >> 5` en 1.469 (21,8%); las palabras completas son iguales en 1.124 (16,7%). No se atribuye significado a esos bits.
+
+Informe: [PLAYER10_SLOT_RAW_VS_ACCESSOR_AUDIT.md](PLAYER10_SLOT_RAW_VS_ACCESSOR_AUDIT.md).
+
+Conclusión: Player10 no transforma PlayerByte por sí solo. La transformación, si existe, debe estar en el código llamador del editor. El siguiente análisis debe localizar el origen del arreglo que se entrega a `set_PlayerByte` y su camino inverso de guardado.

@@ -838,3 +838,46 @@ La grafía de las fuentes se mantiene deliberadamente abreviada cuando así apar
 - [SoccerGamers — Selecciones PES 2011](https://soccergmaers.blogspot.com/2015/01/), consultada solo para explicar algunas diferencias posteriores de Bahréin. No se mezclaron esas asignaciones de PES 2011 con el conjunto PES 2010 como si fueran la misma versión.
 
 **Criterio conservado:** una correspondencia posterior de PES 2011/2012 puede servir como pista, pero no sustituye una fuente de PES 2010 ni se usa para cerrar automáticamente un caso. No se modificó ningún BIN, plantilla original ni archivo del juego.
+
+---
+
+## 3.7 Anexo 2026-12-13 — tercera pasada y cobertura total del inventario asiático
+
+Una segunda fuente comunitaria extensa de PES 2010 (hilo de EOL, octubre de 2009) permitió añadir otras 24 filas y mejorar una clasificación anterior. Se volvió a comprobar cada alias contra el registro PS3 raíz antes de escribirlo. El CSV queda con **299 filas para los 299 puestos** de las 13 selecciones auditadas.
+
+### Estado acumulado del CSV
+
+| Clasificación | Filas | Estado |
+|---|---:|---|
+| `alias_exact_2010` | 273 | Coincidencia explícita del alias en fuente PES 2010 |
+| `direct_real_name` | 6 | Nombre real ya presente en el alias PS3 |
+| `alias_variant_2010` | 7 | Variante ortográfica pequeña |
+| `source_uncertain` | 13 | Alternativa, discrepancia, nombre incompleto o contexto indirecto |
+| **Total** | **299** | Cobertura de los 299 puestos |
+
+La cobertura es 299/299 en cuanto a filas documentales, pero **no equivale a 299 identidades confirmadas**. Hay 13 filas `source_uncertain`; las 7 variantes tampoco son coincidencias literales. Las 279 filas exactas/directas son el subconjunto de mayor confianza.
+
+### Correspondencias nuevas incorporadas
+
+- **Bahrain:** ALIKAMALA → Ahmed Khamis (exacta en EOL); MKHAILO FURTO queda como candidato conflictivo (Mohamed Bahzad / M. Hussain); ALDARABEN queda como candidato incompleto (Abdulrahman).
+- **China:** XU JINWEI → Shao Jiayi se incorpora solo como candidato dudoso porque la fuente lo lista en la sección PES-Shop 2010, no en la plantilla de la selección.
+- **Iraq:** MULAKAZAM → Mutashar pasa de dudoso a exacto según EOL; AJIN MANDIK → Mahdi Karim Ajeel; KHAMGHA → Muayad Khalid; DEIT AGMAL → Abdul-Wahab Abu Al-Hail.
+- **Kuwait:** AN KEDOU → Bader Al Mutawa; AN GEOLI → Khaled Al Fadhli; JESMAHN → Waleed Ali Al Jumah; SIHOL → Jarah Al Ataiqi; ARAHMED → Ahmad Ajab. KHALMAHDO se incorpora como variante de la grafía fuente KHALIMADHO → Khalaf Ahmed. ANHERGHA queda dudoso: EOL lo relaciona con Muhamad Jarragh, pero eso duplica JIGLLA → Mohamed Jarragh y otra lista posterior lo relaciona con Saleh Al-Hendi.
+- **North Korea:** PAK UNDOK → Pak Nam Chol; KINU MUIL → Kim-Kum Il.
+- **Oman:** AHMAN → Issam Al-Sinani; RASLOW → Hassan Rabia; BAMEN ROBERK → Badar Mubarak; M. ROBERK → Mohamed Mubarek.
+- **Qatar:** KHAYAN IBIOM → Khalfan Ibrahim.
+- **Thailand:** SUMINE se incorpora como variante de SUMNE → Sakda Joemdee.
+- **UAE:** MAYTERE → Abdullah Malallah; AWAYBA → Ali Al-Wehaibi.
+
+### Fuentes adicionales
+
+- [EOL — Option file PES 2010](https://www.elotrolado.net/hilo_option-file-pes-2010-liga-adelante-premier-y-liga-bbva_1312034_s600), especialmente las listas de Bahréin, China, Irán, Irak, Kuwait, Corea del Norte, Omán, Qatar, Tailandia y UAE.
+- [PesIdolo — PES-Shop 2010](https://pesidolo.foroactivo.com/t25-nombres-reales-de-selecciones-y-equipos-sin-licencia-pes-2010), usado para registrar XU JINWEI → Shao Jiayi únicamente como candidato indirecto, no como asignación confirmada de la selección.
+- [Neoseeker — International Players' Clubs](https://forums.neoseeker.com/43345/t1453523-international-players-clubs/), como comprobación adicional para MAYTERE y AWAYBA.
+- Las listas de PES 2011 se usaron solo para explicar discrepancias de edición; no se usaron para cerrar automáticamente una identidad de PES 2010.
+
+### Casos que siguen sin resolución fiable
+
+No quedan alias sin fila documental dentro de los 299 puestos. Eso no elimina las reservas: los 13 casos `source_uncertain` siguen abiertos, y las variantes deben conservar su etiqueta. En particular, no convertir las filas dudosas de Bahréin, China, Irán y Kuwait en nombres confirmados sin una fuente más sólida o una comprobación directa contra la base concreta del juego.
+
+No se modificaron BIN, `Fakes.ini`, plantillas ni archivos del juego; solo el CSV de investigación y esta auditoría.

@@ -358,14 +358,14 @@ No se debe cambiar ni normalizar `low5` al editar slots hasta conocer su funció
 
 El cruce de los 6.678 registros produce esta tabla:
 
-| FaceMode | HasLinkedFace=true | HasLinkedFace=false | HasLinkedHair=true | HasLinkedHair=false |
-|---|---:|---:|---:|---:|
-| Default | 0 | 6.335 | **No conservar el desglose anterior** | **No conservar el desglose anterior** |
-| Special | 22 | 0 | **No conservar el desglose anterior** | **No conservar el desglose anterior** |
-| Build | 0 | 149 | **No conservar el desglose anterior** | **No conservar el desglose anterior** |
-| Scan | 0 | 172 | **No conservar el desglose anterior** | **No conservar el desglose anterior** |
+| FaceMode | HasLinkedFace=true | HasLinkedFace=false |
+|---|---:|---:|
+| Default | 0 | 6.335 |
+| Special | 22 | 0 |
+| Build | 0 | 149 |
+| Scan | 0 | 172 |
 
-La distribución anterior de HasLinkedHair de esta tabla dependía del fallback incorrecto y queda invalidada por la corrección de la sección 16. No se reemplaza aquí por un desglose por FaceMode porque el informe consolidado disponible solo certifica el total global de 4 true en la muestra de 6.678 y 4 true en la tabla física de 6.743. El desglose por modo requiere un recálculo reproducible desde el CSV completo.
+La distribución anterior de HasLinkedHair por FaceMode dependía del fallback incorrecto y queda invalidada por la corrección de la sección 16. No se publica aquí un desglose sustituto: el informe consolidado certifica el total global de 4 true en la muestra de 6.678 y 4 true en la tabla física de 6.743. Un desglose por modo requiere recálculo reproducible desde el CSV completo.
 
 Los 22 registros Special siguen coincidiendo con HasLinkedFace=true. Los dos getters no son equivalentes y sus resultados se calculan desde las reglas IL de bytes 163/215, no desde los slots.
 

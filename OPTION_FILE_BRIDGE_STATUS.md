@@ -15,7 +15,7 @@ El puente ahora construye un índice `ID → offset absoluto` para las ranuras P
 - Se inspeccionan hasta 8.159 ranuras PC.
 - Los registros PC sin ID (ID 0) se omiten.
 - Los IDs duplicados en PC producen un error.
-- Si falta en PC un ID del BIN PS3, la conversión se detiene; no se usa una coincidencia posicional como alternativa.
+- Si falta en PC un ID del BIN PS3, se asigna a una ranura vacía o, si la plantilla está completa, a una ranura cuyo ID no existe en el BIN PS3. Nunca se usa una coincidencia posicional.
 
 La exportación inversa también crea el índice PC por ID. Si el editor cambia un ID, el ID original deja de estar disponible y la exportación se rechaza con un error de correlación, en lugar de aplicar cambios a otro jugador.
 
@@ -24,8 +24,8 @@ La exportación inversa también crea el índice PC por ID. Si el editor cambia 
 ### PS3 → PC
 
 - Comprueba el EDIT.BIN PS3, el tamaño exacto requerido por el Option File y el CRC de la plantilla.
-- Conserva el orden y las ranuras de la plantilla PC.
-- Reemplaza únicamente la ranura correspondiente a cada ID PS3.
+- Conserva la ranura de cada ID que ya existe en la plantilla PC.
+- Asigna los IDs PS3 ausentes a ranuras vacías o reemplaza registros PC exclusivos; los registros comunes no se mueven ni se sobrescriben.
 - Convierte el ID de 32 bits y las palabras de 16 bits de CallName (+112), HairSlot (+164) y FaceSlot (+166) al orden que lee la DLL de PC.
 - Copia los demás bytes del registro sin reinterpretarlos.
 - Recalcula el CRC del cuerpo PC y vuelve a validar el resultado.
@@ -58,22 +58,25 @@ Casos cubiertos por las pruebas sintéticas:
 6. Modificar solo FaceSlot conserva HairSlot big-endian.
 7. Cambiar un ID de jugador en PC provoca rechazo por ID faltante.
 8. Un ID duplicado en PC provoca rechazo.
-9. Una plantilla sin uno de los IDs PS3 provoca rechazo.
+9. Una plantilla con ranuras libres permite insertar IDs PS3 ausentes.
+10. Una plantilla PC completa permite reutilizar ranuras de jugadores que no existen en el BIN PS3.
 
 Se agregó el workflow `.github/workflows/option-file-bridge.yml` para ejecutar estas pruebas con Python 3.12, comprobar que el CLI arranca y validar por separado los BIN reales vanilla y Aoki. Para Aoki, los IDs ausentes en la plantilla PC se asignan primero a ranuras libres (ID 0). La comprobación real encontró 969 IDs Aoki ausentes y cero ranuras libres; por eso el algoritmo ahora reutiliza ranuras de jugadores exclusivos de PC, preservando todos los IDs que sí coinciden con PS3. Si no hay suficientes ranuras reutilizables o existen IDs duplicados, se aborta. La pérdida de esos registros PC ocurre solo en el Option File temporal, no en el BIN original.
 
 **Pruebas sintéticas históricas:** GitHub Actions ejecutó correctamente las 8 pruebas anteriores y el chequeo del CLI en Python 3.12 (run `49175328186`). Se añadieron tres casos nuevos: BIN de origen extendido del tamaño exacto Aoki (5.632.584 bytes), asignación a ranura vacía y reutilización de ranuras PC exclusivas cuando la plantilla está completa. GitHub Actions confirmó los 10 tests en Python 3.12 (run `49178041547`): `Ran 10 tests`, `OK`.
 
-**Prueba real histórica — BIN vanilla:** GitHub Actions ejecutó `python aoki_pc_bridge.py check --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin` (run `49175389867`, commit `59a6260`). Resultado: `BIN válido: 6678 jugadores. Conversión de ida y vuelta idéntica byte a byte: sí`. Esto valida únicamente la pareja vanilla. El workflow nuevo añade una segunda prueba sobre `BLJM60224EEDIT.BIN` (Aoki, 6.743 jugadores); su resultado debe registrarse después de que termine.
+**Prueba real — BIN vanilla:** GitHub Actions ejecutó `python aoki_pc_bridge.py check --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin` (run `49175389867`, commit `59a6260`). Resultado: `BIN válido: 6678 jugadores. Conversión de ida y vuelta idéntica byte a byte: sí`.
+
+**Prueba real — BIN Aoki:** GitHub Actions ejecutó `python aoki_pc_bridge.py check --ps3 BLJM60224EEDIT.BIN --template PES2010_EDIT.bin` (run `49178041547`). Resultado: `BIN válido: 6743 jugadores. Conversión de ida y vuelta idéntica byte a byte: sí`. La misma ejecución pasó los 10 tests sintéticos. El chequeo arma el Option File temporal en memoria y lo exporta de vuelta sin escribir archivos.
 
 ## 4. Límites que siguen vigentes
 
 - El Option File de salida sigue teniendo el tamaño fijo de 5.260.168 bytes. El BIN PS3 de origen ya no necesita medir 5.259.784 bytes: se lee la tabla de jugadores desde `0xFC` hasta el ID cero y se copia a ranuras PC.
-- La variante Aoki `BLJM60224EEDIT.BIN` y `DATA_166Duplicado.BIN` miden 5.632.584 bytes. La implementación admite el tamaño extendido y extrae los registros por la tabla delimitada en `0xFC`. La primera ejecución real confirmó que el BIN pasa la validación estructural, pero falló al construir el Option File: encontró 969 IDs Aoki ausentes y cero ranuras vacías. Se añadió la reutilización controlada de ranuras PC ajenas a Aoki; queda pendiente que el workflow vuelva a validar el recorrido completo.
+- La variante Aoki `BLJM60224EEDIT.BIN` y `DATA_166Duplicado.BIN` miden 5.632.584 bytes. La implementación admite el tamaño extendido y extrae los registros por la tabla delimitada en `0xFC`. La ejecución real inicial encontró 969 IDs Aoki ausentes y cero ranuras vacías. La implementación reutiliza 969 ranuras de jugadores exclusivos de PC para alojarlos; la validación de ida y vuelta ya pasó. Esto no valida aún la apertura y guardado del archivo en la interfaz gráfica.
 - Las estadísticas, altura, peso, edad, nacionalidad, apariencia distinta de HairSlot/FaceSlot y demás bytes no se convierten ni se exportan.
 - No se ha demostrado que el editor abra, interprete y guarde correctamente un archivo generado por este puente.
 - No se ha probado el resultado dentro del juego PS3.
-- Las pruebas sintéticas no sustituyen la prueba con `BLJM60176EEDIT.BIN` y `PES2010_EDIT.bin` reales.
+- La prueba de ida y vuelta es una validación binaria en memoria; no sustituye la apertura/guardado en el editor ni una prueba dentro del juego PS3.
 
 ## 5. Próxima validación manual
 

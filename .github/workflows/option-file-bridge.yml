@@ -1,0 +1,20 @@
+name: Option File bridge tests
+
+on:
+  push:
+    branches: ["main", "fix/option-file-id-mapping"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  bridge-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run synthetic bridge tests
+        run: python -m unittest -v test_aoki_pc_bridge
+      - name: Check CLI
+        run: python aoki_pc_bridge.py --help

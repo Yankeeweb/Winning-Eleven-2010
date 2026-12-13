@@ -2,7 +2,7 @@
 
 **Rama de trabajo:** `fix/option-file-id-mapping`  
 **Base:** `main`  
-**Alcance:** corrección del emparejamiento de jugadores y pruebas sintéticas del puente `aoki_pc_bridge.py`.
+**Alcance:** corrección del emparejamiento de jugadores y pruebas sintéticas del puente `aoki_pc_bridge.py`. La prueba real registrada aquí utiliza el BIN **vanilla**, no la variante Aoki.
 
 ## 1. Corrección aplicada
 
@@ -64,7 +64,7 @@ Se agregó el workflow `.github/workflows/option-file-bridge.yml` para ejecutar 
 
 **Pruebas sintéticas:** GitHub Actions ejecutó correctamente las 8 pruebas y el chequeo del CLI en Python 3.12 (run `49175328186`). Resultado: `8 tests`, `OK`.
 
-**Prueba con archivos reales:** GitHub Actions ejecutó `python aoki_pc_bridge.py check --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin` (run `49175389867`, commit `59a6260`). Resultado registrado en el log: `BIN válido: 6678 jugadores. Conversión de ida y vuelta idéntica byte a byte: sí`. La rutina construyó el Option File temporal en memoria, validó tamaño/CRC y exportó de vuelta sin escribir ningún archivo. Esto confirma la correlación por ID y la conversión no-op para esta pareja de archivos reales; no confirma todavía que el editor gráfico abra o guarde correctamente el archivo.
+**Prueba con archivos reales — BIN vanilla:** GitHub Actions ejecutó `python aoki_pc_bridge.py check --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin` (run `49175389867`, commit `59a6260`). Resultado registrado en el log: `BIN válido: 6678 jugadores. Conversión de ida y vuelta idéntica byte a byte: sí`. El archivo `BLJM60176EEDIT.BIN` probado es de la versión vanilla, no de Aoki. La rutina construyó el Option File temporal en memoria, validó tamaño/CRC y exportó de vuelta sin escribir ningún archivo. Esto confirma la correlación por ID y la conversión no-op únicamente para esta pareja de archivos vanilla; no valida la base Aoki ni confirma todavía que el editor gráfico abra o guarde correctamente el archivo.
 
 ## 4. Límites que siguen vigentes
 
@@ -77,10 +77,10 @@ Se agregó el workflow `.github/workflows/option-file-bridge.yml` para ejecutar 
 
 ## 5. Próxima validación manual
 
-1. Generar una copia local para abrirla en el editor:
-   `python aoki_pc_bridge.py to-pc --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin --out aoki_para_editor.bin`
+1. Generar una copia local para abrirla en el editor (esta prueba sigue siendo con el BIN vanilla):
+   `python aoki_pc_bridge.py to-pc --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin --out vanilla_para_editor.bin`
 2. Abrir `aoki_para_editor.bin` con PRO EVO Editing Studio 2010 y comprobar que carga los jugadores sin errores. No guardar encima de la plantilla original.
 3. Guardar una copia con otro nombre desde el editor.
 4. Probar la exportación inversa:
-   `python aoki_pc_bridge.py from-pc --ps3 BLJM60176EEDIT.BIN --pc aoki_editado.bin --out BLJM60176EEDIT_nuevo.BIN`
+   `python aoki_pc_bridge.py from-pc --ps3 BLJM60176EEDIT.BIN --pc vanilla_editado.bin --out BLJM60176EEDIT_nuevo.BIN`
 5. Inspeccionar el informe de cambios y comprobar que solo se hayan aplicado nombres, HairSlot, FaceSlot y CRC. Después, probar el BIN resultante en PS3 con una copia de seguridad.

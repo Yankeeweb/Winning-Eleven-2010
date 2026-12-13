@@ -327,3 +327,20 @@ Hallazgos:
 Informe: [PLAYER10_SLOT_RAW_VS_ACCESSOR_AUDIT.md](PLAYER10_SLOT_RAW_VS_ACCESSOR_AUDIT.md).
 
 Conclusión: Player10 no transforma PlayerByte por sí solo. La transformación, si existe, debe estar en el código llamador del editor. El siguiente análisis debe localizar el origen del arreglo que se entrega a `set_PlayerByte` y su camino inverso de guardado.
+
+
+## 2026-12-13 — flujo IL del editor: asignación directa de registros de 220 bytes
+
+Se abrió y analizó el IL del ejecutable `PRO EVO Editing Studio 2010.exe` (SHA `0c641b1dedd64f0c7d29fbc8199c9a2b748b2ba5`), en lugar de limitarse a las cadenas y al IL de la DLL.
+
+Hallazgo:
+- En `Read_data_players_OF`, el ejecutable crea arreglos de 220 bytes, copia cada registro desde `arg.2` usando desplazamiento `220 * índice` y ejecuta `stfld playerData` para asignar el arreglo directamente al objeto Player10.
+- En esa ruta no aparece un byte-swap antes de la asignación ni una llamada a `set_PlayerByte`.
+- `Save_Players_OF` y `Save_Players_04` también comienzan copiando el registro de 220 bytes y asignándolo directamente a `playerData`; luego procesan los setters y copian el resultado de vuelta.
+- La secuencia de setters de apariencia en guardado incluye HairSlot, FaceSlot, HasLinkedFace, HasLinkedHair y FaceMode.
+
+Esto confirma que, al menos en la ruta de lectura OF inspeccionada, Player10 recibe los bytes del registro sin normalización previa observable. La diferencia entre el getter little-endian módulo 2048 y la interpretación física big-endian `raw >> 5` respaldada por Faces.txt/AFS es real en esa ruta. No debe explicarse ya como un byte-swap automático dentro de Player10.
+
+Informe: [PLAYER10_EDITOR_RAW_RECORD_FLOW_AUDIT.md](PLAYER10_EDITOR_RAW_RECORD_FLOW_AUDIT.md).
+
+Riesgo: para ABE, pasar el índice 593 al setter sobre el valor little-endian `0x204A` produciría `0x2251` y bytes `51 22`, que no conservan el índice físico 593. No usar los setters de la DLL para escribir índices Faces.txt en el BIN PS3 hasta reconstruir el contrato del campo.

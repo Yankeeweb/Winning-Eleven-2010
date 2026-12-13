@@ -62,7 +62,9 @@ Pruebas sintéticas previstas:
 
 Se agregó el workflow `.github/workflows/option-file-bridge.yml` para ejecutar estas pruebas con Python 3.12 y comprobar que el CLI arranca.
 
-**Estado de ejecución:** GitHub Actions ejecutó correctamente las 8 pruebas sintéticas y el chequeo del CLI en Python 3.12. Run `49175328186`, commit `59e5ef2`. Resultado: `8 tests`, `OK`; CLI `--help` también finalizó correctamente. Esta ejecución no usa los BIN reales.
+**Pruebas sintéticas:** GitHub Actions ejecutó correctamente las 8 pruebas y el chequeo del CLI en Python 3.12 (run `49175328186`). Resultado: `8 tests`, `OK`.
+
+**Prueba con archivos reales:** GitHub Actions ejecutó `python aoki_pc_bridge.py check --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin` (run `49175389867`, commit `59a6260`). Resultado registrado en el log: `BIN válido: 6678 jugadores. Conversión de ida y vuelta idéntica byte a byte: sí`. La rutina construyó el Option File temporal en memoria, validó tamaño/CRC y exportó de vuelta sin escribir ningún archivo. Esto confirma la correlación por ID y la conversión no-op para esta pareja de archivos reales; no confirma todavía que el editor gráfico abra o guarde correctamente el archivo.
 
 ## 4. Límites que siguen vigentes
 

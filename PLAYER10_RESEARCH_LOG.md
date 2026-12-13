@@ -344,3 +344,39 @@ Esto confirma que, al menos en la ruta de lectura OF inspeccionada, Player10 rec
 Informe: [PLAYER10_EDITOR_RAW_RECORD_FLOW_AUDIT.md](PLAYER10_EDITOR_RAW_RECORD_FLOW_AUDIT.md).
 
 Riesgo: para ABE, pasar el índice 593 al setter sobre el valor little-endian `0x204A` produciría `0x2251` y bytes `51 22`, que no conservan el índice físico 593. No usar los setters de la DLL para escribir índices Faces.txt en el BIN PS3 hasta reconstruir el contrato del campo.
+
+
+## 2026-12-13 — consolidación de continuidad y corrección de conteos heredados
+
+Se verificó el archivo PES2010Lib.dll adjuntado en la conversación. Tamaño: 112.128 bytes. El Git blob SHA-1 calculado localmente es 20384736312a64e2c88cfdc4bd614d754549c48f, idéntico al blob de PES2010Lib.dll ya versionado. Por tanto, el adjunto no aporta una versión nueva de la biblioteca.
+
+Se revisaron el IL versionado (Player10_il.txt), PLAYER10_FACEMODE_RECONSTRUCTION.md, PLAYER10_APPEARANCE_MODE_AUDIT.md, PLAYER10_GETTER_SETTER_CONSISTENCY_AUDIT.md, PLAYER10_EDITOR_RAW_RECORD_FLOW_AUDIT.md, PLAYER10_SLOT_RAW_VS_ACCESSOR_AUDIT.md y PLAYER10_SKINCOLOR_SETTER_IMPACT_AUDIT.md.
+
+### Resultado de la consolidación
+
+- La reconstrucción IL de FaceMode, HasLinkedFace, HasLinkedHair, Tape y set_FaceMode ya estaba documentada; no es un hallazgo nuevo de esta sesión.
+- El setter set_FaceMode ya fue contrastado contra un emulador del IL para 1.048.576 combinaciones con cero discrepancias.
+- Los flags privados HasLinkedFace2/HasLinkedHair2 comienzan en false en el constructor y solo se actualizan por sus setters. Las rutas de guardado OF auditadas sincronizan Face, Hair y luego FaceMode.
+- La codificación física de HairSlot/FaceSlot y los accesores little-endian de la DLL siguen siendo incompatibles para escritura directa; preservar las palabras crudas.
+- set_SkinColor sigue siendo inseguro: lee byte 212 y escribe byte 208.
+- El total canónico de la tabla física Aoki es 6.743 registros; 6.678 corresponde únicamente al CSV histórico.
+
+### Corrección de una contradicción documental
+
+PLAYER10_APPEARANCE_MODE_AUDIT.md conservaba un conteo antiguo de HasLinkedHair (4.026 true) en las secciones 11.2 y 12. Ese conteo había sido invalidado por la revisión IL del fallback, pero seguía visible en la tabla histórica. Se corrigió el texto para marcar explícitamente el dato obsoleto y evitar su reutilización. El resultado válido es 4 true / 6.674 false en Players_AOKI.csv (6.678 filas), y 4 true en la tabla física completa de 6.743 registros.
+
+No se recalculó el desglose HasLinkedHair por FaceMode en esta consolidación; queda marcado como pendiente de recálculo reproducible si ese desglose llega a ser necesario. No inventar ni reconstruirlo a partir de las tablas históricas invalidadas.
+
+### Archivos actualizados
+
+- research/players/PLAYER10_INVESTIGATION_INDEX.md — nuevo índice maestro, jerarquía de evidencia, pendientes y protocolo anti-repetición.
+- PLAYER10_APPEARANCE_MODE_AUDIT.md — corrección explícita del conteo heredado inválido.
+
+### Próximo trabajo no redundante
+
+Priorizar evidencia que no está en el repositorio:
+1. Prueba controlada dentro del juego PS3 para distinguir el efecto visual de las codificaciones de FaceMode y slots.
+2. Pares de EDIT.BIN de la misma edición con un solo cambio de apariencia para resolver low5 y/o bytes 206–211.
+3. Inspección de rutas alternativas del editor solo si una ruta concreta no está cubierta por el IL ya auditado.
+
+No se modificaron DLL, ejecutable, BIN, CSV ni datos originales del juego. Esta entrada consolida documentación y corrige una contradicción; no afirma haber realizado una nueva prueba de ejecución del juego.

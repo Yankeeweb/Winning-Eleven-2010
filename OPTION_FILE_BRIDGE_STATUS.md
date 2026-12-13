@@ -48,7 +48,7 @@ Los cambios en otros campos se informan como ignorados y no se escriben en PS3. 
 
 Archivo: `test_aoki_pc_bridge.py`.
 
-Pruebas sintéticas previstas:
+Casos cubiertos por las pruebas sintéticas:
 
 1. PS3 ordena IDs 72, 80, 135; PC usa otro orden e incluye un jugador adicional (ID 41).
 2. PS3 → PC ubica los registros por ID y conserva el jugador exclusivo de PC.
@@ -75,11 +75,12 @@ Se agregó el workflow `.github/workflows/option-file-bridge.yml` para ejecutar 
 - No se ha probado el resultado dentro del juego PS3.
 - Las pruebas sintéticas no sustituyen la prueba con `BLJM60176EEDIT.BIN` y `PES2010_EDIT.bin` reales.
 
-## 5. Próxima validación
+## 5. Próxima validación manual
 
-1. Confirmar que GitHub Actions ejecuta y pasa las pruebas sintéticas.
-2. Ejecutar `check` con los dos archivos reales de la variante Aoki.
-3. Confirmar que PS3 → PC → PS3 sin ediciones es idéntico byte a byte.
-4. Abrir una copia generada con PRO EVO Editing Studio 2010.
-5. Guardar una copia desde el editor y probar la exportación inversa.
-6. Comparar los cambios del BIN PS3 final, verificando que solo cambien nombres, slots autorizados y CRC.
+1. Generar una copia local para abrirla en el editor:
+   `python aoki_pc_bridge.py to-pc --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin --out aoki_para_editor.bin`
+2. Abrir `aoki_para_editor.bin` con PRO EVO Editing Studio 2010 y comprobar que carga los jugadores sin errores. No guardar encima de la plantilla original.
+3. Guardar una copia con otro nombre desde el editor.
+4. Probar la exportación inversa:
+   `python aoki_pc_bridge.py from-pc --ps3 BLJM60176EEDIT.BIN --pc aoki_editado.bin --out BLJM60176EEDIT_nuevo.BIN`
+5. Inspeccionar el informe de cambios y comprobar que solo se hayan aplicado nombres, HairSlot, FaceSlot y CRC. Después, probar el BIN resultante en PS3 con una copia de seguridad.

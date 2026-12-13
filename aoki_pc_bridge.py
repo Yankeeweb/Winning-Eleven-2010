@@ -137,91 +137,129 @@ def _ps3_slot_offset(i):
 
 
 # --- Operaciones -----------------------------------------------------------------------------------
+def _pc_id_index(data):
+    """Devuelve ID -> offset absoluto de cada jugador PC, sin asumir el mismo orden que PS3."""
+    index = {}
+    for i in range(MAX_PLAYERS):
+        off = _pc_slot_offset(i)
+        pid = struct.unpack_from("<I", data, off)[0]
+        if pid == 0:
+            continue
+        if pid in index:
+            raise BridgeError("ID duplicado en el Option File de PC: %d." % pid)
+        index[pid] = off
+    return index
+
+
+def _ps3_ids(data, n):
+    return [struct.unpack_from(">I", data, _ps3_slot_offset(i))[0] for i in range(n)]
+
+
 def build_pc_file(ps3, template):
-    """Devuelve (bytes del Option File de PC, cantidad de jugadores)."""
+    """Devuelve (bytes del Option File de PC, cantidad de jugadores).
+
+    La plantilla PC puede tener los jugadores en un orden distinto al BIN PS3.
+    La correspondencia se hace exclusivamente por ID, nunca por posición.
+    """
     n = check_ps3(ps3)
     check_pc(template)
     if len(ps3) + PC_PREFIX != PC_TOTAL:
         raise BridgeError(
             "Este BIN mide %d bytes; con el prefijo serían %d y el editor exige %d. "
             "Variante no soportada por la ruta Option File." % (len(ps3), len(ps3) + PC_PREFIX, PC_TOTAL))
+
+    pc_index = _pc_id_index(template)
+    ps3_ids = _ps3_ids(ps3, n)
+    missing = [pid for pid in ps3_ids if pid not in pc_index]
+    if missing:
+        raise BridgeError(
+            "La plantilla PC no contiene %d ID(s) del BIN PS3; primeros faltantes: %s."
+            % (len(missing), missing[:20]))
+
     out = bytearray(template)
-    for i in range(n):
-        po = _pc_slot_offset(i)
-        tid = struct.unpack_from("<I", template, po)[0]
-        sid = struct.unpack_from(">I", ps3, _ps3_slot_offset(i))[0]
-        if tid != sid:
-            raise BridgeError("El jugador %d del BIN (ID %d) no coincide con la ranura de la plantilla (ID %d)." % (i, sid, tid))
-        out[po:po + REC] = ps3_to_pc_record(ps3[_ps3_slot_offset(i):_ps3_slot_offset(i) + REC])
-    return fix_pc_crc(bytes(out)), n
+    for i, pid in enumerate(ps3_ids):
+        po = pc_index[pid]
+        so = _ps3_slot_offset(i)
+        out[po:po + REC] = ps3_to_pc_record(ps3[so:so + REC])
+    result = fix_pc_crc(bytes(out))
+    check_pc(result)
+    return result, n
 
 
 def export_to_ps3(ps3, pc_edited):
-    """Aplica al BIN de PS3 los cambios exportables hechos en el editor.
+    """Aplica al BIN PS3 los cambios exportables del Option File, correlacionando por ID.
 
-    Devuelve (bytes nuevos, informe) con la lista de jugadores modificados y de cambios ignorados.
+    Devuelve (bytes nuevos, informe). Si falta un ID o hay IDs duplicados en PC,
+    aborta: no intenta adivinar qué jugador corresponde a cada ranura.
     """
     n = check_ps3(ps3)
     check_pc(pc_edited)
+    pc_index = _pc_id_index(pc_edited)
+    ps3_ids = _ps3_ids(ps3, n)
+    missing = [pid for pid in ps3_ids if pid not in pc_index]
+    if missing:
+        raise BridgeError(
+            "El Option File editado ya no contiene %d ID(s) del BIN PS3; "
+            "no se puede correlacionar con seguridad. Primeros faltantes: %s."
+            % (len(missing), missing[:20]))
+
     out = bytearray(ps3)
-    changed, ignored_fields, id_changes = [], {}, []
-    for i in range(n):
+    changed, ignored_fields = [], {}
+    for i, pid in enumerate(ps3_ids):
         so = _ps3_slot_offset(i)
-        base = ps3_to_pc_record(ps3[so:so + REC])            # lo que se le mostró al editor
-        po = _pc_slot_offset(i)
+        base = ps3_to_pc_record(ps3[so:so + REC])
+        po = pc_index[pid]
         edit = pc_edited[po:po + REC]
         if edit == base:
             continue
-        pid = struct.unpack_from(">I", ps3, so)[0]
-        if edit[0:4] != base[0:4]:
-            id_changes.append(pid)
-            continue                                          # no se toca un registro cuyo ID cambió
+
         new = bytearray(ps3[so:so + REC])
         touched = False
         for start, length in EXPORTABLE:
             if edit[start:start + length] != base[start:start + length]:
-                chunk = bytearray(edit[start:start + length])
-                new[start:start + length] = chunk
+                new[start:start + length] = edit[start:start + length]
                 touched = True
-        # Los campos de 16 bits exportables vuelven a big-endian
-        if edit[164:166] != base[164:166]:
-            new[164:166] = edit[164:166][::-1]
-        if edit[166:168] != base[166:168]:
-            new[166:168] = edit[166:168][::-1]
-        if edit[164:166] == base[164:166]:
-            new[164:166] = ps3[so + 164:so + 166]
-        if edit[166:168] == base[166:168]:
-            new[166:168] = ps3[so + 166:so + 168]
-        # Cambios en campos no exportables: se cuentan y se descartan
+
+        # HairSlot y FaceSlot se guardan big-endian en PS3.
+        for off in (164, 166):
+            if edit[off:off + 2] != base[off:off + 2]:
+                new[off:off + 2] = edit[off:off + 2][::-1]
+                touched = True
+
+        # Cambios en campos no exportables: se cuentan y se descartan.
         for o in range(REC):
-            in_export = any(s <= o < s + l for s, l in EXPORTABLE)
-            if not in_export and edit[o] != base[o]:
+            in_export = any(s <= o < s + length for s, length in EXPORTABLE)
+            if not in_export and o not in (164, 165, 166, 167) and edit[o] != base[o]:
                 ignored_fields.setdefault(o, []).append(pid)
+
         if touched and bytes(new) != ps3[so:so + REC]:
             out[so:so + REC] = new
             changed.append(pid)
+
     result = fix_ps3_crc(bytes(out)) if changed else bytes(ps3)
-    return result, {"players": n, "changed": changed, "ignored": ignored_fields, "id_changed": id_changes}
+    return result, {"players": n, "changed": changed, "ignored": ignored_fields,
+                    "id_changed": []}
 
 
 def verify_export(original, new, changed_ids):
-    """Reabre el resultado y comprueba que solo cambiaron registros exportables y la cabecera/CRC."""
+    """Reabre el resultado y comprueba que solo cambiaron campos exportables y CRC."""
     n = check_ps3(new)
     if len(new) != len(original) or n != check_ps3(original):
         raise BridgeError("Verificación: el tamaño o la cantidad de jugadores cambió.")
-    for i in range(len(original)):
-        pass
-    diffs = [i for i in range(len(original)) if original[i] != new[i]]
+    changed_set = set(changed_ids)
     allowed = set(range(8, 12))
     for i in range(n):
         so = _ps3_slot_offset(i)
         pid = struct.unpack_from(">I", original, so)[0]
-        if pid in set(changed_ids):
-            for s, l in EXPORTABLE:
-                allowed.update(range(so + s, so + s + l))
+        if pid in changed_set:
+            for start, length in EXPORTABLE:
+                allowed.update(range(so + start, so + start + length))
+    diffs = [i for i in range(len(original)) if original[i] != new[i]]
     bad = [d for d in diffs if d not in allowed]
     if bad:
-        raise BridgeError("Verificación: %d bytes cambiaron fuera de los campos permitidos (primero: 0x%X)." % (len(bad), bad[0]))
+        raise BridgeError(
+            "Verificación: %d bytes cambiaron fuera de los campos permitidos (primero: 0x%X)."
+            % (len(bad), bad[0]))
     return len(diffs)
 
 

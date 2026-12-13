@@ -116,3 +116,19 @@ Hasta responder eso, no se debe modificar el ejecutable original ni afirmar que 
 ## Regla anti-repetición
 
 No reabrir la reconstrucción de offsets/220 bytes, el conteo de 6.743 ni la comparación de variantes salvo que aparezca un BIN con hash nuevo o una contradicción reproducible. La siguiente sesión debe comenzar por el IL del método DB y su caller, no por volver a inspeccionar los registros.
+
+
+## Actualización: herramienta para recuperar el IL pendiente
+
+La rama `dev/we2010ps3` contiene los módulos auxiliares `clr.py` y `il.py`, además del volcado `Player10_il.txt`. Este último corresponde a la clase `PES2010Lib.Player10`; **no contiene el cuerpo de los métodos de la clase `PROEVOEditeur2010.Editeur`** que necesitamos para reconstruir el selector DB.
+
+Se añadió un extractor de solo lectura para obtener esa información directamente del ejecutable original:
+
+- [extract_editor_db_route.py](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/dev/we2010ps3/extract_editor_db_route.py)
+- [Instrucciones y alcance](https://github.com/Yankeeweb/Winning-Eleven-2010/blob/dev/we2010ps3/WE2010PS3/docs/EDITOR_DB_ROUTE_IL_EXTRACTION.md)
+
+El script selecciona el EXE local y genera un TXT con los cuerpos IL de `Read_data_players_DB`, `ChargerOF2`, `LireDataPlayer`, las rutas de lectura/guardado conocidas y los métodos que los invocan. No modifica el EXE ni los BIN.
+
+**Estado real:** el extractor ya está versionado; el informe IL del ejecutable todavía no se ha generado en este entorno porque el EXE no está disponible como archivo local ejecutable para esta sesión. Por lo tanto, el comportamiento de `Read_data_players_DB` sigue sin demostrarse. El próximo insumo necesario es `PRO_EVO_DB_ROUTE_IL.txt` generado con el ejecutable cuyo blob SHA es `0c641b1dedd64f0c7d29fbc8199c9a2b748b2ba5`.
+
+La herramienta usa el decodificador IL ligero existente. Los opcodes no reconocidos y los callers indirectos deben revisarse manualmente; no se considera una decompilación completa.

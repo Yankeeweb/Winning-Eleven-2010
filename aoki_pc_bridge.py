@@ -215,12 +215,14 @@ def export_to_ps3(ps3, pc_edited):
 
         new = bytearray(ps3[so:so + REC])
         touched = False
-        for start, length in EXPORTABLE:
-            if edit[start:start + length] != base[start:start + length]:
-                new[start:start + length] = edit[start:start + length]
-                touched = True
+        # Los nombres son UTF-8 idéntico en ambos formatos. Los slots se tratan
+        # aparte porque cada palabra debe volver individualmente a big-endian.
+        if edit[4:112] != base[4:112]:
+            new[4:112] = edit[4:112]
+            touched = True
 
-        # HairSlot y FaceSlot se guardan big-endian en PS3.
+        # HairSlot y FaceSlot se guardan big-endian en PS3. Si uno no cambió,
+        # queda intacto en su orden original; nunca se copia su versión PC cruda.
         for off in (164, 166):
             if edit[off:off + 2] != base[off:off + 2]:
                 new[off:off + 2] = edit[off:off + 2][::-1]

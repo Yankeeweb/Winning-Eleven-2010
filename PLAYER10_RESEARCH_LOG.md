@@ -296,3 +296,19 @@ Hallazgos:
 Informe: [PLAYER10_FACIAL_HAIR_AUDIT.md](PLAYER10_FACIAL_HAIR_AUDIT.md).
 
 Próximo paso decisivo: obtener dos EDIT.BIN de la misma edición generados al cambiar exclusivamente el tipo de vello facial de un jugador (y, si existe, otro par cambiando solo su color). Comparar el registro completo de 220 bytes por ID. Hasta entonces, mantener 206–211 opacos y no añadir campos Beard al decodificador PS3.
+
+
+## 2026-12-13 — discrepancia entre slots PS3 y accesores de la DLL
+
+Al continuar la auditoría de apariencia se inspeccionaron directamente los cuerpos IL de `get_HairSlot`, `set_HairSlot`, `get_FaceSlot` y `set_FaceSlot`.
+
+Hallazgo nuevo:
+- Los getters no devuelven la palabra completa: llaman a `BitConverter.ToUInt16` y retornan el residuo módulo 2048.
+- Los setters reemplazan ese componente de 11 bits, conservan el residuo superior y escriben mediante `BitConverter.GetBytes`.
+- En Windows/x86, BitConverter opera little-endian. Aplicado directamente a los bytes físicos `4A 20` de ABE, produce 0x204A y getter 74; sin embargo, la correlación del BIN físico en big-endian produce índice 593, que coincide con ABE en Faces.txt y con los recursos AFS 851/4425.
+
+Esto no invalida la correlación de los bytes físicos del BIN con Faces.txt/AFS. Sí demuestra que no se puede usar el resultado de los getters de la DLL como índice de Faces.txt sin conocer antes cómo el ejecutable prepara `PlayerByte`.
+
+Informe: [PLAYER10_SLOT_ACCESSOR_ENDIAN_REVIEW.md](PLAYER10_SLOT_ACCESSOR_ENDIAN_REVIEW.md).
+
+Próximo paso prioritario: seguir el flujo del ejecutable que carga los 220 bytes del EDIT.BIN y asigna `PlayerByte`, y el camino inverso de guardado. Determinar si existe intercambio de bytes o si la DLL expone un selector interno diferente. Hasta resolverlo, no utilizar los setters HairSlot/FaceSlot para escribir registros PS3.

@@ -18,3 +18,5 @@ jobs:
         run: python -m unittest -v test_aoki_pc_bridge
       - name: Check CLI
         run: python aoki_pc_bridge.py --help
+      - name: Validate real Aoki PS3 and PC files (no output written)
+        run: python aoki_pc_bridge.py check --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin

@@ -175,3 +175,44 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Inspect-DotNetResour
 ```
 
 El script no modifica el EXE ni los BIN. Fue revisado estáticamente y publicado, pero todavía no se ejecutó en Windows; la validación de runtime queda pendiente. La salida de `NUDAge_candidates.csv` permitirá resolver si el diseñador almacenó límites como recursos y, si es así, decodificar sus valores según el tipo serializado.
+
+
+## 11. Resultado de la lectura de Editeur.resources: límites por defecto confirmados — 2026-12-14
+
+Se completó la lectura estructural del recurso `PROEVOEditeur2010.Editeur.resources` directamente desde el EXE. Se recorrieron los 31.253 nombres de recursos del contenedor y se encontraron exactamente ocho claves que contienen `NUDAge`:
+
+- `>>NUDAge.Name`
+- `>>NUDAge.Type`
+- `>>NUDAge.Parent`
+- `>>NUDAge.ZOrder`
+- `NUDAge.Location`
+- `NUDAge.Size`
+- `NUDAge.TabIndex`
+- `NUDAge.TextAlign`
+
+No existe una clave `NUDAge.Minimum` ni `NUDAge.Maximum` en el recurso del formulario principal. El inventario tampoco contiene otras claves de propiedad para esos límites.
+
+Se volvió a buscar en toda la extracción `WE2010_NUDAGE_IL.txt`: no hay instrucciones/cadenas `set_Minimum` ni `set_Maximum`. En `Editeur.InitializeComponent` tampoco aparecen esas llamadas. Por tanto, para el control principal no hay una configuración explícita de esos límites en el IL ni en sus recursos.
+
+La documentación oficial de Windows Forms indica que un `NumericUpDown` nuevo tiene:
+- `Minimum = 0`
+- `Maximum = 100`
+
+Fuente: [Microsoft Learn — NumericUpDown Control Overview (.NET Framework)](https://learn.microsoft.com/nb-no/dotnet/desktop/winforms/controls/numericupdown-control-overview-windows-forms?view=netframeworkdesktop-4.8) y [Microsoft Learn — NumericUpDown.Maximum (.NET Framework 4.0)](https://learn.microsoft.com/ka-ge/%20dotnet/api/system.windows.forms.numericupdown.maximum?view=netframework-4.0).
+
+**Conclusión para el formulario Editeur:** salvo que exista una modificación dinámica no reflejada en el IL extraído (no se encontró ninguna), el intervalo efectivo es **0–100**, por los valores predeterminados de Windows Forms. El 99 queda definitivamente descartado como límite.
+
+### Efecto sobre los ejemplos Aoki
+
+| Jugador | ID | Byte +218 | Getter PC | Intervalo del control | Resultado |
+|---|---:|---:|---:|---:|---|
+| Messi | 7511 | 56 | 71 | 0–100 | Dentro del intervalo |
+| Abe (アベ) | 72 | 104 | 119 | 0–100 | Fuera del intervalo; explica la excepción |
+
+Esto identifica el motivo inmediato de la excepción de Abe: el getter PC entrega 119 y `NumericUpDown.Value` rechaza cualquier valor mayor que 100. El valor 71 de Messi sí está dentro del intervalo y no explica esta excepción concreta.
+
+La hipótesis de codificación PS3 `(raw >> 3) + 15` sigue siendo una hipótesis fuerte (Abe 104 → 28; Messi 56 → 22), pero **no queda demostrada por haber resuelto el límite del control**. No modificar +218 en el puente ni en los BIN hasta obtener una pareja diferencial o una prueba controlada en el juego.
+
+### Extractor
+
+El análisis directo del contenedor confirmó las ocho claves anteriores. El script `tools/Inspect-DotNetResources.ps1` se ajustó para buscar claves `NUDAge` sin falsos positivos como `ImageAlign`. El script sigue pendiente de ejecución en Windows; su salida debe coincidir con el inventario estructural ya obtenido.

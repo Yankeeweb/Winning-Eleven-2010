@@ -213,3 +213,10 @@ Se inspeccionó un segundo BIN PS3, `BLJM60176EEDIT.BIN` (6.678 registros). Los 
 - Messi ID 7511: raw 56, getter PC 71.
 
 Esto descarta que esos dos valores sean exclusivos de `BLJM60224EEDIT.BIN` o del CSV Aoki, pero no es un par diferencial ni prueba `raw >> 3`: los valores permanecen iguales entre archivos. Ver [auditoría NUDAge, sección 12](docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).
+
+
+## 13. Patrón de +218 repetido en 6.678 registros de segundo BIN — 2026-12-14
+
+En `BLJM60176EEDIT.BIN`, los 6.678 registros tienen el byte +218 divisible por 8 (6.678/6.678). El valor raw va de 8 a 232; la hipótesis `(raw >> 3) + 15` produce edades de 16 a 44, con pico en 23 (852 registros). El patrón coincide con el ya medido en los 6.743 registros Aoki.
+
+La hipótesis gana apoyo estadístico independiente sobre 13.421 registros, pero sigue sin prueba diferencial. No cambiar +218 ni la conducta conservadora del puente. Ver [auditoría NUDAge, sección 13](docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).

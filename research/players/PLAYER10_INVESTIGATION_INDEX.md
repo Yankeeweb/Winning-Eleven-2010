@@ -181,6 +181,7 @@ Cada nueva entrada debe incluir:
 
 ## 7. Historial de documentación relacionada
 
+- [Revisión crítica de codificación Aoki PS3 ↔ Player10 PC](../../docs/AOKI_FIELD_ENCODING_REASSESSMENT.md): correcciones a las hipótesis preliminares de edad, altura, peso, estadísticas y nacionalidad.
 - [Registro cronológico de investigación](../../PLAYER10_RESEARCH_LOG.md)
 - [Formato del registro](../../PLAYER10_RECORD_FORMAT.md)
 - [Auditoría general de accesores](../../PLAYER10_ACCESSORS_AUDIT.md)

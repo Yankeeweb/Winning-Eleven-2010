@@ -89,3 +89,17 @@ Se agregó una tercera validación para `DATA_166Duplicado.BIN`, que comparte ta
 4. Probar la exportación inversa:
    `python aoki_pc_bridge.py from-pc --ps3 BLJM60224EEDIT.BIN --pc aoki_editado.bin --out BLJM60224EEDIT_nuevo.BIN`
 5. Inspeccionar el informe de cambios y comprobar que solo se hayan aplicado nombres, HairSlot, FaceSlot y CRC. Después, probar el BIN resultante en PS3 con una copia de seguridad.
+
+
+## 6. Revalidación CI del estado documentado — 2026-12-13
+
+Después de publicar la auditoría comparativa y actualizar el índice/registro, se consultó GitHub Actions para el commit `39f99c5bb45a54a6d330da7941d3c481b6582cea` de esta rama.
+
+- Workflow: `Option File bridge tests`.
+- Run: `49195343422` (run number 36).
+- Resultado: `completed / success`.
+- Pasos completados correctamente: 10 pruebas sintéticas, CLI `--help`, validación vanilla, validación Aoki `BLJM60224EEDIT.BIN` y validación Aoki `DATA_166Duplicado.BIN`.
+
+Esto confirma que el workflow completo volvió a pasar en el commit de documentación. No agrega una nueva prueba del editor gráfico ni del juego: los tres chequeos de BIN siguen siendo validaciones automatizadas del puente, sin abrir/guardar en PRO EVO Editing Studio y sin ejecutar el BIN en PS3.
+
+El bloqueo real ahora es externo a CI: hace falta una prueba manual en Windows con el editor instalado y los archivos locales. No se debe afirmar que esa etapa está completada hasta recibir el resultado de esa prueba.

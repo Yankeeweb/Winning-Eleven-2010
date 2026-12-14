@@ -505,3 +505,8 @@ La lectura directa de `PROEVOEditeur2010.Editeur.resources` encontró ocho clave
 Esto explica la excepción reproducida con Abe ID 72: byte +218 = 104; el getter PC suma 15 y entrega 119, que supera el máximo 100. Messi ID 7511 produce 71, dentro del intervalo; ese valor no causa esta excepción de rango. El 99 queda descartado como límite.
 
 La hipótesis PS3 `(raw >> 3) + 15` sigue pendiente de validación independiente; resolver el intervalo del control no demuestra la codificación del juego. No se modificó el puente ni los datos originales. Informe: `docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md`.
+
+
+## 2026-12-14 — cruce de +218 con BLJM60176EEDIT.BIN
+
+El segundo BIN PS3 contiene 6.678 registros y conserva los mismos bytes +218 para los jugadores de control: Abe ID 72 = 104 y Messi ID 7511 = 56. Coinciden con los valores del BIN Aoki (cuyo bloque de jugadores es idéntico entre BLJM60224 y DATA_166Duplicado). Este cruce confirma que no son anomalías de una única exportación, pero no aporta un cambio diferencial de edad ni valida `raw >> 3`. Mantener el campo sin transformar. Detalles: `docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md`.

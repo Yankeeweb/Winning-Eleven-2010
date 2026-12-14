@@ -249,3 +249,32 @@ Se calcularon los 6.678 bytes +218 del segundo BIN PS3, sin usar CSV ni getters 
 La distribución derivada también concentra la mayor parte de los jugadores en edades adultas plausibles. Esto reproduce, en un BIN PS3 independiente de 6.678 registros, el patrón de divisibilidad por 8 y el rango 16–44 ya observado en los 6.743 registros Aoki.
 
 **Evaluación:** la hipótesis de que +218 almacena `(edad - 15) << 3` queda reforzada por dos conjuntos independientes (13.421 registros en total), pero no alcanza el nivel de demostración: una distribución estadística no sustituye una edición diferencial donde solo cambie la edad. El puente sigue preservando el byte crudo.
+
+
+## 14. Cierre de la auditoría del control NUDAge y estado del formato PS3 — 2026-12-14
+
+La lectura estructural del recurso embebido `PROEVOEditeur2010.Editeur.resources` y la extracción IL completa permiten cerrar la pregunta sobre el rango del control principal:
+
+- Se recorrieron 31.253 claves del recurso.
+- Las ocho claves relacionadas con `NUDAge` son Name, Type, Parent, ZOrder, Location, Size, TabIndex y TextAlign.
+- No existen claves `NUDAge.Minimum` ni `NUDAge.Maximum`.
+- En el IL de `Editeur.InitializeComponent` tampoco aparecen llamadas `set_Minimum` o `set_Maximum`.
+- Se aplican, por tanto, los valores predeterminados de Windows Forms: **Minimum = 0 y Maximum = 100**.
+
+Esto confirma por qué Abe (アベ), ID 72, provoca la excepción: el byte PS3 +218 es 104 y el getter de Player10 PC devuelve 119. Ese valor excede el máximo 100. Messi, ID 7511, tiene raw 56 y el getter devuelve 71, dentro del intervalo.
+
+### Refuerzo estadístico del candidato de codificación PS3
+
+El segundo BIN, `BLJM60176EEDIT.BIN`, contiene 6.678 registros; los 6.678 bytes +218 son divisibles por 8. En ese conjunto, raw va de 8 a 232 y el candidato `(raw >> 3) + 15` produce valores de 16 a 44, con moda 23 (852 registros).
+
+Sumado a los 6.743 registros Aoki, el patrón se observa en **13.421 registros**. Es un refuerzo estadístico independiente, pero no prueba el contrato del motor PS3. Los valores de Abe y Messi coinciden en ambos BIN; no son una pareja diferencial porque no se cambió únicamente la edad entre los archivos.
+
+### Estado operativo actualizado
+
+- **Rango de NUDAge en el editor PC: resuelto, 0–100.**
+- **Getter de Player10 PC: confirmado, raw + 15.**
+- **Codificación de edad en el BIN PS3: pendiente.** `(raw >> 3) + 15` sigue siendo hipótesis.
+- **Puente Python: sin cambios.** `ps3_to_pc_record()` conserva +218; `export_to_ps3()` no exporta ese byte.
+- **BIN/EXE originales: no modificados.**
+
+No aplicar `raw >> 3` ni introducir una adaptación temporal en el puente todavía. El siguiente paso que puede confirmar la semántica es una pareja diferencial del mismo ID, en la misma edición, con un cambio exclusivo de edad, o una prueba controlada dentro del juego PS3.

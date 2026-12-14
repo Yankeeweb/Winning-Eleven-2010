@@ -1,6 +1,6 @@
 # Índice maestro de investigación Player10 — WE2010 PS3
 
-**Última consolidación:** 2026-12-13  
+**Última consolidación:** 2026-12-14  
 **Ámbito:** registros de jugador de 220 bytes, biblioteca PES2010Lib, editor PRO-EVO y datos Aoki de Winning Eleven 2010 PS3.  
 **Regla:** este archivo es el punto de entrada obligatorio antes de iniciar una nueva línea de análisis. Los informes especializados conservan el detalle; este índice registra qué está resuelto, qué documento manda y qué no debe repetirse.
 
@@ -189,7 +189,7 @@ Cada nueva entrada debe incluir:
 - [Flujo raw del editor](../../PLAYER10_EDITOR_RAW_RECORD_FLOW_AUDIT.md)
 
 ---
-Este índice consolida el estado conocido a 2026-12-13. Si una fuente posterior contradice este documento, no borrar el hallazgo anterior: registrar la discrepancia, identificar qué fuente es más fuerte y corregir con un historial explícito.
+Este índice consolida el estado conocido a 2026-12-14. Si una fuente posterior contradice este documento, no borrar el hallazgo anterior: registrar la discrepancia, identificar qué fuente es más fuerte y corregir con un historial explícito.
 
 
 ## 8. Auditoría comparativa Python ↔ C# (2026-12-13)
@@ -264,3 +264,22 @@ Detalles y evidencias: [auditoría NUDAge](../../docs/PLAYER10_NUDAGE_INITIALIZA
 ## 15. Distribución de +218 en segundo BIN PS3
 
 En `BLJM60176EEDIT.BIN`, 6.678/6.678 bytes +218 son múltiplos de 8. `(raw >> 3) + 15` produce 16–44 años, moda 23. Reproduce el patrón de los 6.743 Aoki (13.421 registros combinados), pero sigue siendo evidencia estadística, no una prueba diferencial. [Detalle y límites](../../docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).
+
+
+## 16. Cierre de la auditoría NUDAge y estado del byte +218 — 2026-12-14
+
+**Rango del control principal del editor PC: resuelto.** El recurso `PROEVOEditeur2010.Editeur.resources` contiene ocho claves NUDAge, sin propiedades Minimum/Maximum; el IL tampoco establece esos límites. Windows Forms aplica los valores predeterminados **0–100**.
+
+- Abe (アベ), ID 72: raw +218 = 104 → getter PC = 119 → supera el máximo y explica la excepción.
+- Messi, ID 7511: raw +218 = 56 → getter PC = 71 → está dentro del rango.
+- La DLL PC calcula `Age = raw + 15`; esto describe la DLL, no el formato PS3.
+
+**Hipótesis PS3:** `(raw >> 3) + 15` produce edades plausibles. En el segundo BIN, 6.678/6.678 valores +218 son múltiplos de 8; junto con los 6.743 registros Aoki, el patrón se repite en 13.421 registros. Sigue siendo evidencia estadística, no demostración: no hay pareja diferencial del mismo jugador con cambio exclusivo de edad ni prueba controlada in-game.
+
+**Puente:** no se implementó conversión de +218. `ps3_to_pc_record()` mantiene el byte crudo y la exportación inversa no permite escribirlo. No agregar aún `ps3_to_pc_editor_record()` ni cambiar tests/código hasta validar la semántica PS3.
+
+Informe de detalle: [PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md](../../docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).
+
+### Próximo paso no redundante
+
+Conseguir dos Option Files de la misma edición con el mismo ID y una modificación exclusiva de edad, comparar el byte +218 y documentar hash/offset/valor antes y después. Si no se consigue esa pareja, diseñar una prueba controlada dentro del juego usando copias. Mantener los originales intactos.

@@ -131,3 +131,47 @@ Las pruebas sintéticas existentes verifican mapeo por ID, round-trip, slots y e
 - Solo se inspeccionaron archivos de texto y extracciones IL.
 - No se modificó `aoki_pc_bridge.py`, `test_aoki_pc_bridge.py`, DLL, EXE, BIN, CSV ni Option File.
 - Este informe registra evidencia, hipótesis y límites; no declara resuelta la codificación de edad.
+
+
+## 10. Recursos .NET del formulario Editeur: localización del contenedor — 2026-12-14
+
+Se recuperó el ejecutable original desde el repositorio mediante la API de contenidos de GitHub en codificación Base64, sin ejecutarlo ni modificarlo.
+
+Identificación del archivo:
+- Ruta: `PRO EVO Editing Studio 2010.exe`.
+- Tamaño: 16.679.424 bytes.
+- Git blob SHA: `0c641b1dedd64f0c7d29fbc8199c9a2b748b2ba5`.
+
+Análisis PE/CLR:
+- El ejecutable es un ensamblado .NET con directorio CLR y directorio de recursos administrados.
+- El directorio CLR apunta a recursos en RVA `0x2050`, tamaño declarado 11.835.063 bytes.
+- La tabla `ManifestResource` contiene 31 entradas.
+- Se localizó el recurso embebido `PROEVOEditeur2010.Editeur.resources` (no es un archivo externo ni un recurso satélite).
+- Su registro apunta al offset 1.313.282 dentro del bloque de recursos CLR. En el archivo PE, el registro comienza en el offset 1.314.386; después de su prefijo de longitud aparece la firma .NET Resources `0xBEEFCACE`.
+- La cabecera del contenedor identifica `System.Resources.ResourceReader, mscorlib, Version=2.0.0.0`, `System.Resources.RuntimeResourceSet`, versión de formato 2, 31.253 entradas y 20 nombres de tipos.
+
+Esto resuelve la incertidumbre anterior sobre dónde buscar: **los recursos del formulario principal están embebidos en el EXE y son accesibles**. Todavía no se ha confirmado qué claves concretas hay para `NUDAge`, ni si `Minimum` o `Maximum` aparecen como entradas de recursos. La cabecera del contenedor no demuestra los límites del control.
+
+### Extractor agregado
+
+Se añadió `tools/Inspect-DotNetResources.ps1`, un extractor de solo lectura para Windows PowerShell/.NET Framework:
+- enumera los recursos del manifiesto;
+- por defecto inspecciona `PROEVOEditeur2010.Editeur.resources`;
+- registra todas las claves del recurso;
+- busca claves que mencionen `NUDAge`, `Age`, `Minimum` o `Maximum`;
+- utiliza `ResourceReader.GetResourceData` para recuperar el tipo y los bytes serializados, sin leer `Enumerator.Value` ni deserializar objetos;
+- genera `manifest_resources.csv`, `Editeur_resource_keys.csv`, `NUDAge_candidates.csv` y `audit_report.txt`.
+
+Ejecución desde la carpeta raíz del repositorio en Windows:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Inspect-DotNetResources.ps1
+```
+
+Para recorrer todos los recursos .resources del ejecutable:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Inspect-DotNetResources.ps1 -AllResources
+```
+
+El script no modifica el EXE ni los BIN. Fue revisado estáticamente y publicado, pero todavía no se ejecutó en Windows; la validación de runtime queda pendiente. La salida de `NUDAge_candidates.csv` permitirá resolver si el diseñador almacenó límites como recursos y, si es así, decodificar sus valores según el tipo serializado.

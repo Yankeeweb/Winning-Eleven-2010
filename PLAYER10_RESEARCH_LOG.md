@@ -431,3 +431,14 @@ Informe: `docs/PYTHON_CSHARP_BRIDGE_COMPARATIVE_AUDIT.md`.
 Decisión: mantener las ramas separadas y sus responsabilidades distintas. Python sigue como puente de contenedores; C# queda como prototipo de transferencia. No se modificó código, no se fusionaron ramas y no se tocaron BIN/DLL/EXE/CSV.
 
 Siguiente paso de mayor valor: probar en el editor una copia Aoki generada por Python y verificar guardado/exportación. Para C#, comenzar por nombre latino y camiseta con un registro real, dejando estadísticas y datos físicos apagados.
+
+
+## 2026-12-13 — revalidación del workflow del puente tras documentación
+
+Se consultó el estado de GitHub Actions para el commit `39f99c5bb45a54a6d330da7941d3c481b6582cea` en `fix/option-file-id-mapping`.
+
+- Workflow `Option File bridge tests`, run `49195343422`, run number 36.
+- Estado `completed`, conclusión `success`.
+- Completaron correctamente: tests sintéticos, CLI `--help`, BIN vanilla, Aoki `BLJM60224EEDIT.BIN` y Aoki `DATA_166Duplicado.BIN`.
+
+Esta es una revalidación CI del puente en el commit actual de documentación, no una nueva validación gráfica ni in-game. La prueba pendiente requiere abrir una copia Aoki en PRO EVO Editing Studio 2010 en Windows, guardar con otro nombre, exportar a un BIN nuevo y revisar el diff antes de cualquier prueba en PS3.

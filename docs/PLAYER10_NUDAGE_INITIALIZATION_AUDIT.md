@@ -1,0 +1,133 @@
+# Auditoría de inicialización de NUDAge y campo Age (+218)
+
+**Fecha:** 2026-12-14  
+**Rama:** `fix/option-file-id-mapping`  
+**Tipo de cambio:** documentación; no se modifica código ni datos binarios.
+
+## 1. Pregunta
+
+Determinar qué puede probarse estáticamente sobre el control de edad del formulario principal `PROEVOEditeur2010.Editeur`, por qué el jugador Abe (ID 72) provoca el valor 119 y si el límite máximo del control ya está identificado.
+
+## 2. Fuentes y alcance
+
+Se revisaron:
+
+- `WE2010_NUDAGE_IL.txt`, extracción IL del ejecutable del editor. Blob SHA: `aa096fd8029a8767b26267a34a7eb8fcacd59fb2`.
+- `Player10_il.txt`, extracción IL de la biblioteca Player10. Blob SHA: `3dedcce6a5aafaef186c8f4ba959974445c8158d`.
+- `aoki_pc_bridge.py`, rama `fix/option-file-id-mapping`. Blob SHA revisado: `23e3e1a8ddaac802e9a3dcaea273536de32ecba8`.
+- `test_aoki_pc_bridge.py`, misma rama. Blob SHA revisado: `f77baf5c822a20179786a3877c1e3c265f2c9644`.
+- `docs/AOKI_FIELD_ENCODING_REASSESSMENT.md`, datos de distribución y ejemplos Aoki.
+- `OPTION_FILE_BRIDGE_STATUS.md`, historial de la excepción GUI y confirmación de Abe ID 72.
+
+La extracción del IL identifica el formulario principal como `PROEVOEditeur2010.Editeur`, `InitializeComponent` RVA `0x00B606B0`, y el segundo formulario como `PROEVOEditeur2010.BAL_Editor`, `InitializeComponent` RVA `0x00CC9D20`.
+
+## 3. Fórmula confirmada en Player10 (biblioteca PC)
+
+El IL de `Player10_il.txt` demuestra:
+
+```text
+=== get_Age
+ldarg.0
+ldfld field:playerData
+ldc.i4 218
+ldelem.u1
+ldc.i4.s 15
+add.ovf
+ret
+
+=== set_Age
+ldarg.0
+ldfld field:playerData
+ldc.i4 218
+ldarg.1
+ldc.i4.s 15
+sub.ovf
+conv.ovf.u1
+stelem.i1
+ret
+```
+
+Contrato de la propiedad de la DLL PC:
+
+- Lectura: `Age = playerData[218] + 15`.
+- Escritura: `playerData[218] = Age - 15`, convertido a byte.
+
+Esto describe la interpretación de la DLL de PC. Por sí solo no demuestra la codificación que utiliza el motor PS3.
+
+## 4. Flujo del formulario principal
+
+En `WE2010_NUDAGE_IL.txt` se observan estas etapas:
+
+1. En `Editeur.InitializeComponent`, el control se crea y se asigna al campo `NUDAge`:
+   - `IL_2829: ldarg.0`
+   - `IL_282e: callvirt set_NUDAge`
+2. En `Editeur.Afficher_Player`, RVA `0x00C11480`, el control `NUDAge` recibe el valor de la columna `Age` del DataTable:
+   - `IL_01a1: callvirt get_NUDAge`
+   - `IL_01b8: ldstr 'Age'`
+   - `IL_01c2: call tok0a00049b`
+   - `IL_01c7: callvirt ref:ObjectProvider`1`
+3. En `Editeur.Save_Players_1`, el valor de `NUDAge` se vuelve a leer para escribir la columna `Age` del DataTable.
+
+La asociación entre el campo de interfaz y la columna `Age` queda demostrada por el IL.
+
+## 5. Minimum y Maximum: resultado negativo, no un valor supuesto
+
+En la extracción del `InitializeComponent` del formulario principal `Editeur` no aparecen llamadas identificadas como `set_Minimum` ni `set_Maximum` para `NUDAge`.
+
+Sí aparecen operaciones de aplicación de recursos asociadas al control, con la cadena `NUDAge`:
+
+- `IL_161a2: get_NUDAge` / `IL_161a7: ldstr 'NUDAge'` / llamada a `tok0a000069`.
+- `IL_161b2: get_NUDAge` / `IL_161b7: ldstr 'NUDAge'` / llamada a `ref:oft.VisualBasic`.
+
+Por eso, la ausencia de setters explícitos en el IL no permite concluir que se use el máximo predeterminado de Windows Forms: los recursos pueden configurar propiedades del control. Los recursos embebidos del EXE no se han extraído ni inspeccionado en esta sesión.
+
+**Conclusión:** los valores efectivos de `NUDAge.Minimum` y `NUDAge.Maximum` siguen desconocidos. No afirmar que el máximo es 99 ni 100.
+
+### Corrección sobre el valor 99
+
+La aparición de `99` que se había considerado como posible límite está dentro del segundo tipo, `PROEVOEditeur2010.BAL_Editor`, cuyo `InitializeComponent` tiene RVA `0x00CC9D20`. No pertenece al `InitializeComponent` del formulario principal `Editeur` (RVA `0x00B606B0`). Por tanto, ese 99 no es evidencia del máximo de `NUDAge` en el formulario que falla al seleccionar jugadores.
+
+## 6. Relación con los registros Aoki
+
+Los casos ya registrados en `OPTION_FILE_BRIDGE_STATUS.md` son:
+
+| Jugador | ID PS3 | Byte físico +218 | Getter PC (+15) | Candidato `(raw >> 3) + 15` |
+|---|---:|---:|---:|---:|
+| Messi | 7511 | 56 | 71 | 22 |
+| Abe (アベ) | 72 | 104 | 119 | 28 |
+
+Abe ID 72 es el jugador que el usuario identificó al reproducir la excepción. El cuadro de Windows Forms confirmó que el editor intenta asignar 119 a `NumericUpDown.Value` y que ese valor queda fuera del intervalo configurado.
+
+En la tabla Aoki de 6.743 registros, los valores observados en +218 son múltiplos de 8. La transformación candidata `(raw >> 3) + 15` produce una distribución entre 16 y 44 años, con concentración alrededor de 23. Los ejemplos de Messi y Abe también producen edades plausibles.
+
+Esto es evidencia estadística y correlacional a favor de la hipótesis, no una prueba del formato PS3. No se dispone todavía de:
+- un par diferencial del mismo jugador donde solo cambie su edad;
+- una prueba controlada dentro del juego PS3 que valide el valor;
+- una inspección de los recursos embebidos que determine el intervalo exacto del control.
+
+**No aplicar todavía `raw >> 3` a los BIN originales.**
+
+## 7. Estado del puente Python
+
+La versión revisada de `aoki_pc_bridge.py` mantiene separadas estas operaciones:
+
+- `ps3_to_pc_record()` intercambia el ID de 32 bits y las palabras de 16 bits listadas en `SWAP16`; no transforma el byte +218.
+- `build_pc_file()` copia el registro convertido a la ranura PC por ID.
+- `export_to_ps3()` solo exporta nombres (+4..+111), HairSlot (+164..+165) y FaceSlot (+166..+167). Los cambios en +218 y otros campos no exportables se descartan.
+- La ida y vuelta binaria conserva los bytes originales de +218.
+
+Las pruebas sintéticas existentes verifican mapeo por ID, round-trip, slots y errores de correlación. No contienen todavía un test específico de conversión de edad. No se modificó el puente ni se agregó la conversión propuesta `ps3_to_pc_editor_record()`.
+
+## 8. Próximos pasos concretos
+
+1. Recuperar los recursos .NET embebidos de `PRO EVO Editing Studio 2010.exe` y localizar las entradas de recursos correspondientes a `NUDAge`, en especial `Minimum` y `Maximum`.
+2. Si el EXE no está disponible como archivo local, pedir al usuario que ejecute un extractor de solo lectura en Windows junto al ejecutable; el extractor IL existente no recupera los recursos.
+3. Obtener una pareja diferencial de registros Aoki del mismo ID, de la misma edición, donde solo cambie la edad, y comparar el byte +218.
+4. Solo después de validar la codificación, diseñar una conversión exclusiva para el archivo temporal que abre el editor, manteniendo intacta la conversión reversible y descartando cambios de edad al exportar a PS3 hasta que exista validación in-game.
+5. Añadir tests sintéticos para los valores 56 y 104 y para la preservación byte a byte del +218 PS3 en el round-trip.
+
+## 9. Seguridad y cambios realizados
+
+- Solo se inspeccionaron archivos de texto y extracciones IL.
+- No se modificó `aoki_pc_bridge.py`, `test_aoki_pc_bridge.py`, DLL, EXE, BIN, CSV ni Option File.
+- Este informe registra evidencia, hipótesis y límites; no declara resuelta la codificación de edad.

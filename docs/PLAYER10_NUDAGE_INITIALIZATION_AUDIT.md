@@ -81,7 +81,7 @@ Sí aparecen operaciones de aplicación de recursos asociadas al control, con la
 
 Por eso, la ausencia de setters explícitos en el IL no permite concluir que se use el máximo predeterminado de Windows Forms: los recursos pueden configurar propiedades del control. Los recursos embebidos del EXE no se han extraído ni inspeccionado en esta sesión.
 
-**Conclusión:** los valores efectivos de `NUDAge.Minimum` y `NUDAge.Maximum` siguen desconocidos. No afirmar que el máximo es 99 ni 100.
+**Conclusión en la etapa IL-only:** los valores efectivos todavía no podían determinarse sin leer los recursos. La inspección posterior del recurso embebido, documentada en las secciones 10 y 11, resolvió el intervalo como 0–100 por ausencia de overrides y valores predeterminados de Windows Forms. El 99 queda descartado.
 
 ### Corrección sobre el valor 99
 
@@ -120,9 +120,9 @@ Las pruebas sintéticas existentes verifican mapeo por ID, round-trip, slots y e
 
 ## 8. Próximos pasos concretos
 
-1. Recuperar los recursos .NET embebidos de `PRO EVO Editing Studio 2010.exe` y localizar las entradas de recursos correspondientes a `NUDAge`, en especial `Minimum` y `Maximum`.
-2. Si el EXE no está disponible como archivo local, pedir al usuario que ejecute un extractor de solo lectura en Windows junto al ejecutable; el extractor IL existente no recupera los recursos.
-3. Obtener una pareja diferencial de registros Aoki del mismo ID, de la misma edición, donde solo cambie la edad, y comparar el byte +218.
+1. Ejecutar en Windows `tools/Inspect-DotNetResources.ps1` para obtener una segunda verificación independiente del inventario de claves ya leído directamente del contenedor.
+2. Obtener una pareja diferencial del mismo jugador, misma edición y mismo ID, donde solo cambie la edad; comparar el byte +218.
+3. Validar la hipótesis `(raw >> 3) + 15` mediante esa pareja diferencial o una prueba controlada dentro del juego PS3.
 4. Solo después de validar la codificación, diseñar una conversión exclusiva para el archivo temporal que abre el editor, manteniendo intacta la conversión reversible y descartando cambios de edad al exportar a PS3 hasta que exista validación in-game.
 5. Añadir tests sintéticos para los valores 56 y 104 y para la preservación byte a byte del +218 PS3 en el round-trip.
 

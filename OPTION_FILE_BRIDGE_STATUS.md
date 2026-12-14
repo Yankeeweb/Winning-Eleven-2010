@@ -176,3 +176,18 @@ Estado del puente:
 - Las pruebas existentes no incluyen todavía un caso de conversión de edad.
 
 Próximo paso: extraer los recursos .NET embebidos del EXE en Windows y buscar los valores de `NUDAge.Minimum/Maximum`; en paralelo, obtener una pareja diferencial del mismo jugador donde solo cambie la edad. No corregir +218 hasta validar el contrato PS3.
+
+
+## 10. Recursos .NET de Editeur localizados — 2026-12-14
+
+Se recuperó el EXE desde GitHub sin ejecutarlo ni modificarlo y se inspeccionó su estructura PE/CLR. Se confirmó que la tabla `ManifestResource` tiene 31 entradas y contiene `PROEVOEditeur2010.Editeur.resources`, embebido dentro del ejecutable. El contenedor usa `System.Resources.ResourceReader` de .NET Framework 2.0 y formato .resources versión 2; su cabecera declara 31.253 entradas y 20 tipos.
+
+Esto confirma que el recurso del formulario principal existe y se puede inspeccionar. **Todavía no confirma que las claves `NUDAge.Minimum` o `NUDAge.Maximum` existan ni cuáles sean sus valores.**
+
+Se agregó [`tools/Inspect-DotNetResources.ps1`](tools/Inspect-DotNetResources.ps1), que enumera las claves y recupera tipo/bytes serializados sin deserializar objetos. Ejecución:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Inspect-DotNetResources.ps1
+```
+
+El informe completo, los offsets PE/CLR y las limitaciones están en [la auditoría NUDAge](docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md). El script está publicado pero no fue ejecutado en Windows; queda pendiente recibir/inspeccionar sus CSV. No se cambió el puente ni se tocaron EXE/BIN originales.

@@ -470,3 +470,20 @@ La evidencia confirma el tipo de fallo de interfaz: el editor intenta asignar 11
 No demuestra que el registro de 220 bytes esté corrupto ni confirma la codificación de edad PS3. La hipótesis `(raw >> 3) + 15` para +218 permanece pendiente. No se modificó código ni BIN y no se recomendó habilitar JIT.
 
 Siguiente paso estático: localizar en el IL/diseñador la inicialización de `NUDAge` y recuperar Minimum/Maximum, además de seguir la asignación de `Player10.Age` hasta `NumericUpDown.Value`.
+
+
+## 2026-12-14 — auditoría de inicialización de NUDAge y corrección del límite supuesto
+
+Se revisaron los métodos pertinentes de `WE2010_NUDAGE_IL.txt`, los accesores de `Player10_il.txt`, el puente Python y sus pruebas. Informe: [Auditoría de inicialización de NUDAge y campo Age](docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).
+
+Resultados:
+- `Player10.get_Age` lee byte +218 y suma 15; `set_Age` resta 15 y escribe el byte.
+- `Editeur.Afficher_Player` carga la columna `Age` del DataTable en `NUDAge`; `Save_Players_1` toma el valor del control para la columna `Age`.
+- El `InitializeComponent` del formulario principal crea y asigna `NUDAge`, pero no contiene setters explícitos identificados para `Minimum` o `Maximum`. Hay aplicación de recursos al control, y los recursos embebidos no fueron inspeccionados.
+- **Corrección de atribución:** el literal 99 analizado anteriormente corresponde al `InitializeComponent` de `BAL_Editor`, no al formulario principal `Editeur`. Se retira como evidencia del máximo de NUDAge en el formulario que presenta la excepción.
+- El máximo y mínimo efectivos siguen sin conocerse; no se sustituyen por los valores predeterminados de WinForms ni por el 99.
+- La fórmula Aoki candidata `(raw >> 3) + 15` sigue siendo hipótesis: Messi ID 7511 raw 56 → 22 y Abe ID 72 raw 104 → 28; la distribución de 6.743 registros es plausible, pero falta par diferencial o prueba en juego.
+
+Se confirmó que el puente de la rama mantiene +218 sin transformar y descarta su exportación. No se modificó `aoki_pc_bridge.py`, `test_aoki_pc_bridge.py`, DLL, EXE, BIN ni CSV. Tampoco se ejecutaron pruebas nuevas del puente en esta sesión.
+
+Siguiente paso no redundante: recuperar los recursos .NET del EXE y resolver `NUDAge.Minimum/Maximum`; después validar la codificación de +218 mediante datos diferenciales o prueba controlada en PS3. Mantener el campo intacto hasta entonces.

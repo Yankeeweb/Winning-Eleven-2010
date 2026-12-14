@@ -103,3 +103,15 @@ Después de publicar la auditoría comparativa y actualizar el índice/registro,
 Esto confirma que el workflow completo volvió a pasar en el commit de documentación. No agrega una nueva prueba del editor gráfico ni del juego: los tres chequeos de BIN siguen siendo validaciones automatizadas del puente, sin abrir/guardar en PRO EVO Editing Studio y sin ejecutar el BIN en PS3.
 
 El bloqueo real ahora es externo a CI: hace falta una prueba manual en Windows con el editor instalado y los archivos locales. No se debe afirmar que esa etapa está completada hasta recibir el resultado de esa prueba.
+
+
+## 7. Incidencia GUI conocida que debe formar parte de la prueba manual
+
+En la prueba previa con `aoki_para_editor.bin`, el editor llegó a abrir la base y mostrar la lista, pero al seleccionar determinados jugadores se registró `.NET ArgumentOutOfRangeException` dentro de `PROEVOEditeur2010.Editeur.Afficher_Player(Int32 SI)`, línea 6351:
+
+- Messi: valor 71.
+- Abe (アベ), ID 72: valor 119.
+
+El IL de `Afficher_Player` vincula `NUDAge` con la columna `Age`; el getter PC `Player10.Age` interpreta el byte +218 como raw+15. Los registros Aoki observados tienen +218 múltiplo de 8 y `(raw >> 3) + 15` produce edades plausibles, pero esa conversión sigue siendo una hipótesis, no un formato PS3 confirmado.
+
+**Consecuencia para el siguiente test:** no considerar la apertura de la lista como prueba suficiente. Registrar por separado si el archivo abre, si la lista se muestra y si al seleccionar jugadores concretos aparece la excepción. No intentar corregir +218 ni guardar datos desde el editor hasta validar la codificación de edad; conservar siempre el BIN original intacto.

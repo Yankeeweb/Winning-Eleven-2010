@@ -234,3 +234,18 @@ Esto demuestra que los bytes 104 y 56 no son una anomalía exclusiva del BIN Aok
 Se intentó reconocer `PES2010_EDIT.bin` con el mismo esquema `0xFC + stride 220`, pero el primer ID en ese offset es cero; no se considera evidencia compatible con este formato y no se usó para el cruce.
 
 Próximo paso para demostrar la codificación: conseguir dos Option Files de la misma edición con el mismo ID, donde una edición controlada cambie exclusivamente la edad, y comparar el byte +218.
+
+
+## 13. Distribución independiente de edad en BLJM60176EEDIT.BIN
+
+Se calcularon los 6.678 bytes +218 del segundo BIN PS3, sin usar CSV ni getters de la DLL:
+
+- Registros examinados: 6.678.
+- Bytes +218 divisibles por 8: **6.678/6.678 (100%)**.
+- Mínimo raw: 8; máximo raw: 232.
+- Aplicando solo como hipótesis `(raw >> 3) + 15`: edades entre 16 y 44.
+- Edad derivada más frecuente: 23 años, con 852 registros.
+
+La distribución derivada también concentra la mayor parte de los jugadores en edades adultas plausibles. Esto reproduce, en un BIN PS3 independiente de 6.678 registros, el patrón de divisibilidad por 8 y el rango 16–44 ya observado en los 6.743 registros Aoki.
+
+**Evaluación:** la hipótesis de que +218 almacena `(edad - 15) << 3` queda reforzada por dos conjuntos independientes (13.421 registros en total), pero no alcanza el nivel de demostración: una distribución estadística no sustituye una edición diferencial donde solo cambie la edad. El puente sigue preservando el byte crudo.

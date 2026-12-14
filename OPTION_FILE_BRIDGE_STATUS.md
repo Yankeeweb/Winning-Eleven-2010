@@ -156,3 +156,23 @@ La evidencia reproducible queda asociada a:
 - Resultado: `ArgumentOutOfRangeException` en `Afficher_Player(Int32 SI)`, línea 6351.
 
 Esto acota el caso para el análisis del registro de Abe, pero todavía no demuestra que 119 sea su edad real ni confirma la codificación del byte +218. La hipótesis `(raw >> 3) + 15` permanece sin validar.
+
+
+## 9. Auditoría estática de NUDAge y campo Age — 2026-12-14
+
+Se incorporó [la auditoría de inicialización de NUDAge y campo Age](docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).
+
+Hallazgos nuevos:
+- El IL de `Player10` confirma que la DLL PC lee `playerData[218] + 15` y escribe `Age - 15` en +218.
+- El `Afficher_Player` del formulario principal `Editeur` carga la columna `Age` del DataTable en `NUDAge`; `Save_Players_1` lee el mismo control al guardar en el DataTable.
+- En `Editeur.InitializeComponent` no aparecen llamadas explícitas a `set_Minimum` ni `set_Maximum` para `NUDAge`. Sí hay llamadas de aplicación de recursos asociadas al control; los recursos embebidos no se han extraído.
+- **Corrección:** el valor 99 que se había considerado posible límite aparece en `BAL_Editor.InitializeComponent`, no en el formulario principal `Editeur`. No es evidencia del máximo de NUDAge que falla.
+- Los límites efectivos `Minimum` y `Maximum` siguen desconocidos. No afirmar 99 ni 100.
+- Messi ID 7511 (raw +218=56) produce 71 con el getter PC; Abe ID 72 (raw=104) produce 119. La hipótesis `(raw >> 3) + 15` produce 22 y 28, y concuerda con la distribución Aoki de 6.743 registros, pero sigue sin validación diferencial o in-game.
+
+Estado del puente:
+- `aoki_pc_bridge.py` no transforma +218; conserva el byte durante PS3→PC y la exportación no permite escribirlo de vuelta.
+- No se añadió `ps3_to_pc_editor_record()`, ni se modificó código o tests.
+- Las pruebas existentes no incluyen todavía un caso de conversión de edad.
+
+Próximo paso: extraer los recursos .NET embebidos del EXE en Windows y buscar los valores de `NUDAge.Minimum/Maximum`; en paralelo, obtener una pareja diferencial del mismo jugador donde solo cambie la edad. No corregir +218 hasta validar el contrato PS3.

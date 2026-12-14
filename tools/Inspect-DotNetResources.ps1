@@ -64,7 +64,7 @@ foreach ($resourceName in $manifestNames) {
         $memory = New-Object IO.MemoryStream
         $stream.CopyTo($memory)
         $memory.Position = 0
-        $reader = New-Object System.Resources.ResourceReader($memory)
+        $reader = New-Object -TypeName System.Resources.ResourceReader -ArgumentList $memory
         $enumerator = $reader.GetEnumerator()
 
         while ($enumerator.MoveNext()) {

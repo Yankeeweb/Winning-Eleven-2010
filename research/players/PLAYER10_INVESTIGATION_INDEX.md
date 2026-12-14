@@ -238,3 +238,10 @@ Estado consolidado:
 - El puente Python conserva +218 sin transformación y no exporta ese byte. No cambiar esta conducta hasta validar la codificación.
 
 Siguiente tarea: extraer recursos .NET embebidos del EXE para resolver `NUDAge.Minimum/Maximum` y obtener un par diferencial de edad del mismo ID. Mantener los BIN originales intactos.
+
+
+## 12. Recursos embebidos de Editeur — 2026-12-14
+
+Se confirmó en la estructura PE/CLR del EXE que existe el recurso administrado `PROEVOEditeur2010.Editeur.resources`. La cabecera del contenedor .resources declara 31.253 entradas y 20 tipos. Esto permite buscar los valores de diseño de `NUDAge` sin depender solo del IL.
+
+Extractor de solo lectura: [`tools/Inspect-DotNetResources.ps1`](../../tools/Inspect-DotNetResources.ps1). Ejecutarlo en Windows desde la raíz del repositorio; genera un inventario de claves y candidatos NUDAge/Age/Minimum/Maximum. Todavía no se ha ejecutado en Windows y no se conocen los valores efectivos del control. Ver el informe [PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md](../../docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).

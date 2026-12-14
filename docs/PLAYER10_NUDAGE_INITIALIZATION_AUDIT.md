@@ -216,3 +216,21 @@ La hipótesis de codificación PS3 `(raw >> 3) + 15` sigue siendo una hipótesis
 ### Extractor
 
 El análisis directo del contenedor confirmó las ocho claves anteriores. El script `tools/Inspect-DotNetResources.ps1` se ajustó para buscar claves `NUDAge` sin falsos positivos como `ImageAlign`. El script sigue pendiente de ejecución en Windows; su salida debe coincidir con el inventario estructural ya obtenido.
+
+
+## 12. Cruce independiente de +218 en otro BIN PS3
+
+Se examinó en solo lectura `BLJM60176EEDIT.BIN` (5.259.784 bytes), cuya tabla desde `0xFC` contiene 6.678 registros de 220 bytes con IDs crecientes. Se buscaron los mismos IDs de los ejemplos Aoki:
+
+| Jugador | ID | Índice en BLJM60176 | Offset del registro | Byte +218 | Getter PC |
+|---|---:|---:|---:|---:|---:|
+| Abe (アベ) | 72 | 1 | `0x1D8` | 104 | 119 |
+| Messi | 7511 | 1312 | `0x4687C` | 56 | 71 |
+
+Los valores +218 coinciden con los observados en `BLJM60224EEDIT.BIN` / `DATA_166Duplicado.BIN` (la región de jugadores de estos dos últimos BIN ya fue demostrada idéntica byte por byte).
+
+Esto demuestra que los bytes 104 y 56 no son una anomalía exclusiva del BIN Aoki ni un efecto de la exportación CSV. **No constituye un par diferencial**: ambos archivos mantienen el mismo valor para esos jugadores y no se modificó solo su edad. Por tanto, no valida `raw >> 3`.
+
+Se intentó reconocer `PES2010_EDIT.bin` con el mismo esquema `0xFC + stride 220`, pero el primer ID en ese offset es cero; no se considera evidencia compatible con este formato y no se usó para el cruce.
+
+Próximo paso para demostrar la codificación: conseguir dos Option Files de la misma edición con el mismo ID, donde una edición controlada cambie exclusivamente la edad, y comparar el byte +218.

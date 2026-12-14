@@ -442,3 +442,15 @@ Se consultó el estado de GitHub Actions para el commit `39f99c5bb45a54a6d330da7
 - Completaron correctamente: tests sintéticos, CLI `--help`, BIN vanilla, Aoki `BLJM60224EEDIT.BIN` y Aoki `DATA_166Duplicado.BIN`.
 
 Esta es una revalidación CI del puente en el commit actual de documentación, no una nueva validación gráfica ni in-game. La prueba pendiente requiere abrir una copia Aoki en PRO EVO Editing Studio 2010 en Windows, guardar con otro nombre, exportar a un BIN nuevo y revisar el diff antes de cualquier prueba en PS3.
+
+
+## 2026-12-13 — registro de incidencia GUI al seleccionar jugadores Aoki
+
+Se incorpora al plan de validación manual el error previamente observado en PRO EVO Editing Studio 2010 al trabajar con `aoki_para_editor.bin`:
+
+- Selección de Messi: `.NET ArgumentOutOfRangeException`, valor 71.
+- Selección de Abe (アベ), ID 72: misma excepción, valor 119.
+- Ubicación: `PROEVOEditeur2010.Editeur.Afficher_Player(Int32 SI)`, línea 6351.
+- El IL de `Afficher_Player` vincula `NUDAge` a `Age`; el getter de Player10 PC devuelve byte +218 +15.
+
+Se mantiene como hipótesis fuerte, no confirmada, que Aoki almacena edad en los bits superiores y que `(raw >> 3) + 15` sería una interpretación plausible. No se autoriza transformar +218 sin una pareja diferencial o prueba in-game. La siguiente prueba debe separar: apertura del archivo, visualización de la lista y selección individual; no guardar ni modificar edad mientras la codificación siga sin confirmar.

@@ -487,3 +487,12 @@ Resultados:
 Se confirmó que el puente de la rama mantiene +218 sin transformar y descarta su exportación. No se modificó `aoki_pc_bridge.py`, `test_aoki_pc_bridge.py`, DLL, EXE, BIN ni CSV. Tampoco se ejecutaron pruebas nuevas del puente en esta sesión.
 
 Siguiente paso no redundante: recuperar los recursos .NET del EXE y resolver `NUDAge.Minimum/Maximum`; después validar la codificación de +218 mediante datos diferenciales o prueba controlada en PS3. Mantener el campo intacto hasta entonces.
+
+
+## 2026-12-14 — recurso Editeur localizado dentro del EXE
+
+Se recuperó el ejecutable original por GitHub en Base64 (16.679.424 bytes; blob SHA `0c641b1dedd64f0c7d29fbc8199c9a2b748b2ba5`) y se inspeccionó su estructura PE/CLR sin ejecutarlo. La tabla de recursos administrados contiene 31 entradas y una de ellas es `PROEVOEditeur2010.Editeur.resources`. El contenedor usa `System.Resources.ResourceReader` de .NET Framework 2.0, formato .resources versión 2, y declara 31.253 entradas y 20 tipos.
+
+Este hallazgo permite continuar directamente sobre el recurso del formulario principal, pero aún no identifica las claves `NUDAge.Minimum/Maximum` ni sus valores. Se agregó `tools/Inspect-DotNetResources.ps1` para enumerar las claves y recuperar bytes/tipos sin deserializar los objetos. El script está publicado, revisado estáticamente y pendiente de ejecución en Windows. No se cambió el EXE, el puente ni los BIN.
+
+Informe: `docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md`.

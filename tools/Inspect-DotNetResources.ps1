@@ -74,7 +74,7 @@ foreach ($resourceName in $manifestNames) {
                 Key = $key
             })
 
-            if ($key -notmatch 'NUDAge|(^|\.)(Minimum|Maximum)$|Age') {
+            if ($key -notmatch '(^|\.)NUDAge(\.|$)') {
                 continue
             }
 

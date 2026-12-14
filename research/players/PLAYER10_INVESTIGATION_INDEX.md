@@ -190,3 +190,22 @@ Cada nueva entrada debe incluir:
 
 ---
 Este índice consolida el estado conocido a 2026-12-13. Si una fuente posterior contradice este documento, no borrar el hallazgo anterior: registrar la discrepancia, identificar qué fuente es más fuerte y corregir con un historial explícito.
+
+
+## 8. Auditoría comparativa Python ↔ C# (2026-12-13)
+
+Se comparó `aoki_pc_bridge.py` de `fix/option-file-id-mapping` con `PlayerTransferMapper.cs`, `PlayerTransferProfile.cs`, `PlayerRecord.cs` y las pruebas de `dev/we2010ps3`.
+
+Conclusión: son componentes con responsabilidades distintas. Python convierte contenedores completos PC ↔ PS3 y exporta solo nombres +4..+111 y HairSlot/FaceSlot +164..+167. C# aplica un perfil neutral a un registro de 220 bytes en memoria; no lee formatos de origen ni genera EDIT.BIN.
+
+Puntos que deben mantenerse visibles:
+- Python convierte CallName +112 para lectura en PC, pero no lo incluye en los campos exportables; cambios de CallName se descartan.
+- C# `ImportName` escribe solo nombre latino +50..+95; nombre japonés +4..+49 se conserva.
+- C# estadísticas/altura/peso usa reglas de la DLL Player10 PC; la equivalencia con la codificación interpretada por PS3 no está validada. Mantener esos bloques desactivados hasta prueba diferencial o in-game.
+- C# nacionalidad y apariencia no están implementadas; sus opciones activas lanzan `NotSupportedException`.
+- No hay adaptadores de origen WE/PES 2008/2009; el perfil neutral es una estructura, no una importación terminada.
+- Las pruebas C# son sintéticas y no se declara compilación/ejecución ni validación con EDIT.BIN real.
+
+Informe completo: [Auditoría comparativa del puente Python y el mapper C#](../../docs/PYTHON_CSHARP_BRIDGE_COMPARATIVE_AUDIT.md).
+
+No se modificó código ni se fusionaron ramas. Próximo paso: validar manualmente la apertura/guardado de una copia Aoki con el puente Python; para C#, empezar con una prueba real limitada a nombre latino y camiseta, sin activar campos físicos.

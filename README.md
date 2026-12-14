@@ -53,6 +53,7 @@ Los textos originales se conservan individualmente en el mismo directorio. Los e
 ## Puente con PRO EVO Editing Studio 2010
 
 - [Estado técnico del puente Option File PC ↔ EDIT.BIN PS3](OPTION_FILE_BRIDGE_STATUS.md): conversión por ID, campos permitidos, pruebas sintéticas y validaciones pendientes.
+- [Revisión crítica de codificación Aoki PS3 ↔ Player10 PC](docs/AOKI_FIELD_ENCODING_REASSESSMENT.md): corrige hipótesis preliminares sobre edad, altura, peso, estadísticas y nacionalidad; distingue DLL PC de formato PS3.
 
 ## Auditoría de la tabla completa de jugadores Aoki
 

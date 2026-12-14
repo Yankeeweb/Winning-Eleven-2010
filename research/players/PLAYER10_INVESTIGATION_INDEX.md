@@ -259,3 +259,8 @@ Detalles y evidencias: [auditoría NUDAge](../../docs/PLAYER10_NUDAGE_INITIALIZA
 ## 14. Confirmación cruzada de +218 en segundo BIN PS3
 
 `BLJM60176EEDIT.BIN` contiene también Abe ID 72 con raw +218 = 104 y Messi ID 7511 con raw +218 = 56. Coincide con los BIN Aoki ya comparados; no es una pareja diferencial. La codificación de edad PS3 continúa pendiente. [Detalle](../../docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).
+
+
+## 15. Distribución de +218 en segundo BIN PS3
+
+En `BLJM60176EEDIT.BIN`, 6.678/6.678 bytes +218 son múltiplos de 8. `(raw >> 3) + 15` produce 16–44 años, moda 23. Reproduce el patrón de los 6.743 Aoki (13.421 registros combinados), pero sigue siendo evidencia estadística, no una prueba diferencial. [Detalle y límites](../../docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).

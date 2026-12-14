@@ -510,3 +510,8 @@ La hipótesis PS3 `(raw >> 3) + 15` sigue pendiente de validación independiente
 ## 2026-12-14 — cruce de +218 con BLJM60176EEDIT.BIN
 
 El segundo BIN PS3 contiene 6.678 registros y conserva los mismos bytes +218 para los jugadores de control: Abe ID 72 = 104 y Messi ID 7511 = 56. Coinciden con los valores del BIN Aoki (cuyo bloque de jugadores es idéntico entre BLJM60224 y DATA_166Duplicado). Este cruce confirma que no son anomalías de una única exportación, pero no aporta un cambio diferencial de edad ni valida `raw >> 3`. Mantener el campo sin transformar. Detalles: `docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md`.
+
+
+## 2026-12-14 — patrón +218 replicado en 6.678 registros de otro BIN
+
+El byte +218 es múltiplo de 8 en los 6.678 registros de `BLJM60176EEDIT.BIN`. Raw 8–232; la fórmula candidata `(raw >> 3) + 15` da 16–44, con moda 23 (852 jugadores). Coincide con la distribución de los 6.743 Aoki: 13.421 registros combinados apoyan el patrón, pero no demuestran la codificación. Falta cambiar solo la edad y comparar el byte. No se modifica el puente. Informe: `docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md`.

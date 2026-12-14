@@ -220,3 +220,18 @@ Esto descarta que esos dos valores sean exclusivos de `BLJM60224EEDIT.BIN` o del
 En `BLJM60176EEDIT.BIN`, los 6.678 registros tienen el byte +218 divisible por 8 (6.678/6.678). El valor raw va de 8 a 232; la hipótesis `(raw >> 3) + 15` produce edades de 16 a 44, con pico en 23 (852 registros). El patrón coincide con el ya medido en los 6.743 registros Aoki.
 
 La hipótesis gana apoyo estadístico independiente sobre 13.421 registros, pero sigue sin prueba diferencial. No cambiar +218 ni la conducta conservadora del puente. Ver [auditoría NUDAge, sección 13](docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).
+
+
+## 14. Rango NUDAge resuelto; codificación PS3 aún pendiente — 2026-12-14
+
+La auditoría de `PROEVOEditeur2010.Editeur.resources` encontró ocho claves `NUDAge` (Name, Type, Parent, ZOrder, Location, Size, TabIndex y TextAlign), pero ninguna propiedad `Minimum` o `Maximum`. La extracción IL de `Editeur.InitializeComponent` tampoco establece esos límites. El control principal usa los valores predeterminados de Windows Forms: **0–100**.
+
+La excepción queda explicada:
+- Abe (アベ), ID 72: raw +218 = 104; getter de Player10 PC = 119; excede Maximum 100.
+- Messi, ID 7511: raw +218 = 56; getter PC = 71; queda dentro del intervalo.
+
+En `BLJM60176EEDIT.BIN`, los 6.678 registros tienen +218 divisible por 8. El candidato `(raw >> 3) + 15` produce 16–44 años, con moda 23. Junto con los 6.743 registros Aoki, el patrón aparece en 13.421 registros. Es evidencia estadística, no confirmación del formato PS3: los valores de Abe y Messi se repiten entre archivos y no forman una pareja diferencial.
+
+**Decisión de implementación:** no modificar `aoki_pc_bridge.py` ni `test_aoki_pc_bridge.py` para convertir edad. El puente sigue preservando +218 en PS3→PC y descartando cambios de ese byte en PC→PS3. No introducir todavía `ps3_to_pc_editor_record()`; la hipótesis necesita validación diferencial o in-game.
+
+La auditoría detallada está en [PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md](docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md). No se modificaron BIN, EXE ni DLL originales.

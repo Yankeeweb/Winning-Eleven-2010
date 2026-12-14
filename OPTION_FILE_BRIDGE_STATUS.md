@@ -143,3 +143,16 @@ Acción segura:
 - No editar +218, no ampliar límites del control mediante parches y no guardar el archivo desde el editor.
 - Próxima investigación estática: recuperar del IL/diseñador del ejecutable la inicialización de `NUDAge` (Minimum, Maximum y asignación de Age) y rastrear el valor de entrada desde `Player10.Age`.
 - Hasta conocer esos límites, la prueba manual queda registrada como: archivo abre/lista visible; selección de al menos un jugador falla al asignar edad 119.
+
+
+### Identificación del registro que dispara 119 — aclaración del usuario, 2026-12-14
+
+El usuario confirmó que el jugador seleccionado cuando aparece el valor 119 es **Abe (アベ), ID 72**. Por tanto, la excepción reproducida corresponde al mismo registro que ya había fallado en la prueba anterior; no es un jugador distinto ni un caso sin identificar.
+
+La evidencia reproducible queda asociada a:
+- Jugador: Abe (アベ).
+- ID PS3: 72.
+- Valor enviado a `NumericUpDown.Value`: 119.
+- Resultado: `ArgumentOutOfRangeException` en `Afficher_Player(Int32 SI)`, línea 6351.
+
+Esto acota el caso para el análisis del registro de Abe, pero todavía no demuestra que 119 sea su edad real ni confirma la codificación del byte +218. La hipótesis `(raw >> 3) + 15` permanece sin validar.

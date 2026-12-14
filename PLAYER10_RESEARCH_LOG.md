@@ -380,3 +380,34 @@ Priorizar evidencia que no está en el repositorio:
 3. Inspección de rutas alternativas del editor solo si una ruta concreta no está cubierta por el IL ya auditado.
 
 No se modificaron DLL, ejecutable, BIN, CSV ni datos originales del juego. Esta entrada consolida documentación y corrige una contradicción; no afirma haber realizado una nueva prueba de ejecución del juego.
+
+
+## 2026-12-13 — revisión crítica de hipótesis Aoki PS3 ↔ Player10 PC
+
+Se contrastó la auditoría preliminar de campos con el índice maestro, la auditoría canónica de accesores, el flujo raw del editor y el prototipo C# de la rama `dev/we2010ps3`.
+
+Correcciones:
+- **Edad +218:** se mantiene `raw >> 3` como hipótesis fuerte porque los 6.743 valores son múltiplos de 8 y los resultados son plausibles; no se confirma sin par diferencial o prueba en juego.
+- **Altura +160:** se retira la hipótesis `>>2`. La DLL PC tiene ramas raw ≤57 → raw+148 y raw >57 → raw+84; el mapper C# conserva la rama destino y rechaza cruces del umbral.
+- **Peso +161:** se retira la hipótesis `>>1`. El bit alto también se usa para `Untucked_shirt`; el mapper C# lo preserva.
+- **Estadísticas +118..143:** se retira la hipótesis de escala ×2. El umbral raw>99 también marca roles/habilidades en el modelo Player10; el mapper conserva ese estado.
+- **Nacionalidad +216..217:** no está demostrado el endianess PS3↔PC. El puente Python actual solo intercambia 112, 164 y 166; no intercambia 216.
+- **Proyecto C#:** se confirma que existe `WE2010PS3/WE2010PS3Lib.csproj` y el prototipo C# bajo `dev/we2010ps3`. Es distinto del puente Python y no se declara compilado ni probado con un EDIT.BIN real.
+
+Fuentes revisadas:
+- `PLAYER10_INVESTIGATION_INDEX.md`
+- `PLAYER10_ACCESSORS_AUDIT.md`
+- `PLAYER10_EDITOR_RAW_RECORD_FLOW_AUDIT.md`
+- `OPTION_FILE_BRIDGE_STATUS.md`
+- `WE2010PS3/WE2010PS3Lib/PlayerTransferMapper.cs`
+- `WE2010PS3/docs/CROSS_VERSION_PLAYER_IMPORT.md`
+- `Players_AOKI_FULL_6743.csv` (6.743 registros)
+
+Documentación:
+- Se creó `docs/AOKI_FIELD_ENCODING_REASSESSMENT.md` con los hallazgos, las correcciones y las pruebas pendientes.
+- Se añadió un aviso de prioridad al inicio de `docs/AOKI_FIELD_ENCODING_AUDIT.md`.
+- Se enlazó la revisión crítica desde `README.md`.
+
+No se modificó el puente Python, el prototipo C#, BIN, DLL, EXE ni CSV. No se fusionaron ramas. No se ejecutó compilación ni prueba en juego.
+
+Próximo trabajo no redundante: diseñar pares diferenciales de registros de la misma edición para edad, altura, peso, estadísticas y nacionalidad; mantener los campos no validados en solo lectura.

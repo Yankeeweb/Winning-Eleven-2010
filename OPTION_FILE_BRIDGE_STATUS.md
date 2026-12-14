@@ -115,3 +115,31 @@ En la prueba previa con `aoki_para_editor.bin`, el editor llegó a abrir la base
 El IL de `Afficher_Player` vincula `NUDAge` con la columna `Age`; el getter PC `Player10.Age` interpreta el byte +218 como raw+15. Los registros Aoki observados tienen +218 múltiplo de 8 y `(raw >> 3) + 15` produce edades plausibles, pero esa conversión sigue siendo una hipótesis, no un formato PS3 confirmado.
 
 **Consecuencia para el siguiente test:** no considerar la apertura de la lista como prueba suficiente. Registrar por separado si el archivo abre, si la lista se muestra y si al seleccionar jugadores concretos aparece la excepción. No intentar corregir +218 ni guardar datos desde el editor hasta validar la codificación de edad; conservar siempre el BIN original intacto.
+
+
+## 8. Confirmación manual adicional de la excepción de edad — 2026-12-14
+
+El usuario volvió a ejecutar la selección en PRO EVO Editing Studio 2010 sobre el archivo temporal generado por el puente y compartió el cuadro completo de excepción .NET.
+
+Datos observados:
+- Excepción: `System.ArgumentOutOfRangeException`.
+- Mensaje: el valor `119` no es válido para la propiedad `Value`; debe estar entre `Minimum` y `Maximum`.
+- Setter implicado: `System.Windows.Forms.NumericUpDown.set_Value(Decimal value)`.
+- Método del editor: `PROEVOEditeur2010.Editeur.Afficher_Player(Int32 SI)`, línea 6351.
+- Evento que conduce a la llamada: `listPlayer_SelectedIndexChanged`, línea 5772.
+- Aplicación: PRO EVO Editing Studio 2010, ensamblado 2.0.0.0.
+- Bibliotecas cargadas: PES2010Lib 1.0.0.0, PES2009Lib 1.5.0.0 y PES2008Lib 2.0.0.6.
+- Runtime visible en el cuadro: CLR/mscorlib 2.0.50727.
+
+Interpretación:
+- Queda confirmado que el editor intenta asignar 119 a un control NumericUpDown y que Windows Forms rechaza el valor por quedar fuera del intervalo configurado.
+- El cuadro no revela los valores concretos de `Minimum` y `Maximum`; no se debe inventar el máximo del control.
+- El stack coincide con la incidencia anterior de valor 119. Como el usuario no identificó en este reporte el jugador seleccionado, no se atribuye esta repetición a un ID concreto.
+- El fallo ocurre al seleccionar un elemento de la lista; no demuestra corrupción del registro ni invalidez de los 220 bytes.
+- La asociación de `NUDAge` con `Age` y la regla del getter PC (+218 + 15) ya estaban identificadas en el análisis IL. La hipótesis Aoki `(raw >> 3) + 15` sigue sin validación.
+
+Acción segura:
+- No habilitar JIT: no es necesario para interpretar este mensaje y no resolvería el rango inválido.
+- No editar +218, no ampliar límites del control mediante parches y no guardar el archivo desde el editor.
+- Próxima investigación estática: recuperar del IL/diseñador del ejecutable la inicialización de `NUDAge` (Minimum, Maximum y asignación de Age) y rastrear el valor de entrada desde `Player10.Age`.
+- Hasta conocer esos límites, la prueba manual queda registrada como: archivo abre/lista visible; selección de al menos un jugador falla al asignar edad 119.

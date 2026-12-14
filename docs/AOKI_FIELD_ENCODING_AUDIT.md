@@ -1,3 +1,5 @@
+> **Aviso de revisión (2026-12-13):** las inferencias preliminares de `>>2` para altura, `>>1` para peso/estadísticas y el byte-swap de nacionalidad fueron retiradas. La edad `>>3` queda como hipótesis fuerte, no confirmada. Leer primero [la revisión crítica](AOKI_FIELD_ENCODING_REASSESSMENT.md), que tiene prioridad sobre las hipótesis de este documento.
+
 # Auditoría de codificación de campos: Aoki PS3 ↔ Player10 PC
 
 **Estado:** investigación estática; no se modifica el puente ni se afirma compatibilidad completa con el editor.  

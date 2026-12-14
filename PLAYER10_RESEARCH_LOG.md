@@ -411,3 +411,23 @@ Documentación:
 No se modificó el puente Python, el prototipo C#, BIN, DLL, EXE ni CSV. No se fusionaron ramas. No se ejecutó compilación ni prueba en juego.
 
 Próximo trabajo no redundante: diseñar pares diferenciales de registros de la misma edición para edad, altura, peso, estadísticas y nacionalidad; mantener los campos no validados en solo lectura.
+
+
+## 2026-12-13 — auditoría comparativa del puente Python y el mapper C#
+
+Se revisaron estáticamente `aoki_pc_bridge.py` en `fix/option-file-id-mapping` y `PlayerTransferMapper.cs`, `PlayerTransferProfile.cs`, `PlayerRecord.cs`, `Program.cs`, los proyectos .NET y `CROSS_VERSION_PLAYER_IMPORT.md` en `dev/we2010ps3`.
+
+Conclusiones:
+- No son dos versiones de la misma herramienta. Python convierte archivos completos Option File PC ↔ EDIT.BIN PS3; C# aplica un perfil neutral a un registro PS3 de 220 bytes en memoria.
+- Python convierte CallName +112 hacia el formato PC, pero no lo incluye en `EXPORTABLE`; cambios en ese campo se descartan al exportar.
+- C# `ImportName` escribe el nombre latino +50..+95, no el japonés +4..+49. La camiseta va en +96..+111.
+- C# estadísticas, altura y peso aplican reglas observadas en Player10 de PC. No está demostrada su equivalencia con la codificación que consume el motor PS3; mantener esas opciones desactivadas hasta validación diferencial o in-game.
+- C# nacionalidad/apariencia no están implementadas; las opciones activas lanzan `NotSupportedException`.
+- No hay lectores/adaptadores WE/PES 2008/2009; `PlayerTransferProfile` es un modelo neutral, no una cadena de importación terminada.
+- Las pruebas C# cubren casos sintéticos de campos y preservación, pero no un EDIT.BIN real, una fuente WE/PES anterior ni una prueba en PS3. La documentación no declara compilación/ejecución confirmada.
+
+Informe: `docs/PYTHON_CSHARP_BRIDGE_COMPARATIVE_AUDIT.md`.
+
+Decisión: mantener las ramas separadas y sus responsabilidades distintas. Python sigue como puente de contenedores; C# queda como prototipo de transferencia. No se modificó código, no se fusionaron ramas y no se tocaron BIN/DLL/EXE/CSV.
+
+Siguiente paso de mayor valor: probar en el editor una copia Aoki generada por Python y verificar guardado/exportación. Para C#, comenzar por nombre latino y camiseta con un registro real, dejando estadísticas y datos físicos apagados.

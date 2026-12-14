@@ -209,3 +209,10 @@ Puntos que deben mantenerse visibles:
 Informe completo: [Auditoría comparativa del puente Python y el mapper C#](../../docs/PYTHON_CSHARP_BRIDGE_COMPARATIVE_AUDIT.md).
 
 No se modificó código ni se fusionaron ramas. Próximo paso: validar manualmente la apertura/guardado de una copia Aoki con el puente Python; para C#, empezar con una prueba real limitada a nombre latino y camiseta, sin activar campos físicos.
+
+
+## 9. Revalidación del workflow y bloqueo manual (2026-12-13)
+
+Se verificó el workflow `Option File bridge tests` después de las últimas actualizaciones documentales: run `49195343422`, commit `39f99c5bb45a54a6d330da7941d3c481b6582cea`, resultado `success`. Los pasos de tests sintéticos, CLI y los tres BIN (vanilla y dos Aoki) terminaron correctamente.
+
+No cambia el límite de evidencia: GitHub Actions valida los binarios en el pipeline automatizado, pero no abre ni guarda el Option File en PRO EVO Editing Studio y no prueba el BIN en PS3. La siguiente validación requiere Windows/editor y archivos locales; no se puede simular desde el repositorio.

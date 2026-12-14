@@ -115,3 +115,28 @@ Por lo tanto, el hallazgo de edad **explica el error al visualizar jugadores**, 
 5. Solo después de esas comprobaciones, implementar conversiones campo por campo y agregar pruebas de ida/vuelta sin pérdida.
 
 **Regla de seguridad:** hasta que esas pruebas terminen, no editar ni guardar estadísticas, altura, peso, edad o nacionalidad desde el editor usando el archivo convertido. Conservar siempre intactos el BIN PS3 original y la plantilla PC.
+
+
+## 8. Estadísticas +118..143: nueva hipótesis de escala ×2
+
+La inspección de `Player10_il.txt` permitió completar el patrón de los getters de las 26 estadísticas principales:
+- Cada propiedad de +118 a +143 lee su byte correspondiente.
+- El getter devuelve el byte sin cambios si es ≤99.
+- Si supera 99, resta 128.
+- Los setters aplican la operación inversa según la representación que ya tenga el byte.
+
+Esto define el formato PC como un valor de 0–99 representado directamente o con 128 sumado. Al comparar ese contrato con los 6.743 registros Aoki, aparece un patrón adicional:
+
+- En cada uno de los 26 offsets, todos los valores están entre 26 y 199 (los mínimos y máximos varían por offset).
+- Al aplicar `raw >> 1`, cada columna queda dentro de 0–99.
+- La cantidad de valores impares varía por atributo; por ejemplo, +118 tiene 793 impares y +120 tiene 1.637. Por eso no es válido afirmar que todos los campos contienen simplemente un entero duplicado sin información adicional.
+
+Ejemplo del primer registro Aoki (Abe, ID 72):
+- +118 Attack: 126 → candidato 63.
+- +119 Defence: 145 → candidato 72 si se descarta el bit inferior.
+- +120 BodyBalance: 153 → candidato 76.
+- +121 Stamina: 161 → candidato 80.
+
+La escala ×2 es una **hipótesis de trabajo plausible**, porque lleva las 26 columnas a los rangos aceptados por la biblioteca PC y explica por qué la copia directa produce valores imposibles. No está demostrada: los bits inferiores pueden codificar fracciones, redondeo, flags u otra información, y no se ha contrastado una muestra contra las estadísticas visibles de los mismos jugadores en el juego o en un editor PS3.
+
+**No implementar todavía `>> 1` en bloque.** La siguiente prueba debe comparar jugadores identificables (incluidos los que ya provocaron errores) con una fuente independiente de estadísticas. También hay que verificar si las 26 propiedades comparten exactamente la misma regla en sus setters, no solo en los getters.

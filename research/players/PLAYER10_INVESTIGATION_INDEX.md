@@ -216,3 +216,10 @@ No se modificó código ni se fusionaron ramas. Próximo paso: validar manualmen
 Se verificó el workflow `Option File bridge tests` después de las últimas actualizaciones documentales: run `49195343422`, commit `39f99c5bb45a54a6d330da7941d3c481b6582cea`, resultado `success`. Los pasos de tests sintéticos, CLI y los tres BIN (vanilla y dos Aoki) terminaron correctamente.
 
 No cambia el límite de evidencia: GitHub Actions valida los binarios en el pipeline automatizado, pero no abre ni guarda el Option File en PRO EVO Editing Studio y no prueba el BIN en PS3. La siguiente validación requiere Windows/editor y archivos locales; no se puede simular desde el repositorio.
+
+
+## 10. Incidencia de selección de jugadores en el editor (2026-12-13)
+
+La validación GUI previa del Option File Aoki registró `.NET ArgumentOutOfRangeException` en `Afficher_Player(Int32 SI)`, línea 6351, al seleccionar Messi (valor 71) y Abe, ID 72 (valor 119). El flujo IL conecta el control `NUDAge` con `Age`; la DLL PC calcula edad como byte +218 +15. La hipótesis Aoki `(raw >> 3) + 15` da edades plausibles, pero no está validada y no debe aplicarse al BIN.
+
+La próxima prueba manual debe distinguir apertura/listado de selección de jugador y documentar qué jugador dispara el error. No corregir +218 por conjetura.

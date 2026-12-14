@@ -454,3 +454,19 @@ Se incorpora al plan de validación manual el error previamente observado en PRO
 - El IL de `Afficher_Player` vincula `NUDAge` a `Age`; el getter de Player10 PC devuelve byte +218 +15.
 
 Se mantiene como hipótesis fuerte, no confirmada, que Aoki almacena edad en los bits superiores y que `(raw >> 3) + 15` sería una interpretación plausible. No se autoriza transformar +218 sin una pareja diferencial o prueba in-game. La siguiente prueba debe separar: apertura del archivo, visualización de la lista y selección individual; no guardar ni modificar edad mientras la codificación siga sin confirmar.
+
+
+## 2026-12-14 — excepción NumericUpDown confirmada al seleccionar jugador Aoki
+
+El usuario compartió el cuadro completo de excepción de PRO EVO Editing Studio 2010 al seleccionar un jugador del archivo temporal Aoki:
+
+- `System.ArgumentOutOfRangeException`: el valor `119` no es válido para `Value`; debe estar entre `Minimum` y `Maximum`.
+- El setter que falla es `System.Windows.Forms.NumericUpDown.set_Value(Decimal value)`.
+- La llamada procede de `PROEVOEditeur2010.Editeur.Afficher_Player(Int32 SI)`, línea 6351, desde `listPlayer_SelectedIndexChanged`, línea 5772.
+- El cuadro identifica PRO EVO Editing Studio 2010 2.0.0.0, PES2010Lib 1.0.0.0, PES2009Lib 1.5.0.0 y PES2008Lib 2.0.0.6; runtime CLR 2.0.50727.
+
+La evidencia confirma el tipo de fallo de interfaz: el editor intenta asignar 119 a un NumericUpDown cuyo intervalo no lo admite. El cuadro no informa los valores concretos de Minimum/Maximum. Como este reporte no identifica al jugador seleccionado, no se adjudica el valor a un ID determinado.
+
+No demuestra que el registro de 220 bytes esté corrupto ni confirma la codificación de edad PS3. La hipótesis `(raw >> 3) + 15` para +218 permanece pendiente. No se modificó código ni BIN y no se recomendó habilitar JIT.
+
+Siguiente paso estático: localizar en el IL/diseñador la inicialización de `NUDAge` y recuperar Minimum/Maximum, además de seguir la asignación de `Player10.Age` hasta `NumericUpDown.Value`.

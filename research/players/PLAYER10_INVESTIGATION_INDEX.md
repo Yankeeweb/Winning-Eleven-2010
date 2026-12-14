@@ -245,3 +245,12 @@ Siguiente tarea: extraer recursos .NET embebidos del EXE para resolver `NUDAge.M
 Se confirmó en la estructura PE/CLR del EXE que existe el recurso administrado `PROEVOEditeur2010.Editeur.resources`. La cabecera del contenedor .resources declara 31.253 entradas y 20 tipos. Esto permite buscar los valores de diseño de `NUDAge` sin depender solo del IL.
 
 Extractor de solo lectura: [`tools/Inspect-DotNetResources.ps1`](../../tools/Inspect-DotNetResources.ps1). Ejecutarlo en Windows desde la raíz del repositorio; genera un inventario de claves y candidatos NUDAge/Age/Minimum/Maximum. Todavía no se ha ejecutado en Windows y no se conocen los valores efectivos del control. Ver el informe [PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md](../../docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).
+
+
+## 13. Límite de edad del editor resuelto; formato PS3 pendiente
+
+El recurso embebido `PROEVOEditeur2010.Editeur.resources` contiene ocho claves `NUDAge`, sin `Minimum` ni `Maximum`. La extracción IL tampoco establece esos límites. El control conserva los valores por defecto WinForms: **0–100**.
+
+Por eso Abe ID 72 (raw +218=104; getter PC=119) dispara `ArgumentOutOfRangeException`. Messi ID 7511 (raw=56; getter=71) queda dentro del intervalo. Esto resuelve la causa inmediata del fallo de interfaz, pero no demuestra la codificación de edad PS3. Mantener +218 sin transformación hasta una prueba diferencial/in-game.
+
+Detalles y evidencias: [auditoría NUDAge](../../docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).

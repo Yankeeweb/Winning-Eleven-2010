@@ -254,3 +254,8 @@ El recurso embebido `PROEVOEditeur2010.Editeur.resources` contiene ocho claves `
 Por eso Abe ID 72 (raw +218=104; getter PC=119) dispara `ArgumentOutOfRangeException`. Messi ID 7511 (raw=56; getter=71) queda dentro del intervalo. Esto resuelve la causa inmediata del fallo de interfaz, pero no demuestra la codificación de edad PS3. Mantener +218 sin transformación hasta una prueba diferencial/in-game.
 
 Detalles y evidencias: [auditoría NUDAge](../../docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).
+
+
+## 14. Confirmación cruzada de +218 en segundo BIN PS3
+
+`BLJM60176EEDIT.BIN` contiene también Abe ID 72 con raw +218 = 104 y Messi ID 7511 con raw +218 = 56. Coincide con los BIN Aoki ya comparados; no es una pareja diferencial. La codificación de edad PS3 continúa pendiente. [Detalle](../../docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).

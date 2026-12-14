@@ -223,3 +223,18 @@ No cambia el límite de evidencia: GitHub Actions valida los binarios en el pipe
 La validación GUI previa del Option File Aoki registró `.NET ArgumentOutOfRangeException` en `Afficher_Player(Int32 SI)`, línea 6351, al seleccionar Messi (valor 71) y Abe, ID 72 (valor 119). El flujo IL conecta el control `NUDAge` con `Age`; la DLL PC calcula edad como byte +218 +15. La hipótesis Aoki `(raw >> 3) + 15` da edades plausibles, pero no está validada y no debe aplicarse al BIN.
 
 La próxima prueba manual debe distinguir apertura/listado de selección de jugador y documentar qué jugador dispara el error. No corregir +218 por conjetura.
+
+
+## 11. Campo Age (+218) y control NUDAge — auditoría 2026-12-14
+
+Informe especializado: [Inicialización de NUDAge y campo Age](../../docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).
+
+Estado consolidado:
+- DLL PC: `get_Age = raw[218] + 15`; `set_Age = Age - 15`.
+- Formulario principal `Editeur`: `Afficher_Player` asigna la columna DataTable `Age` a `NUDAge`; `Save_Players_1` lee el control para guardar `Age`.
+- No hay setters explícitos `Minimum/Maximum` en el IL de `Editeur.InitializeComponent`, pero sí llamadas de aplicación de recursos. Sin inspeccionar los recursos embebidos, los límites reales siguen desconocidos.
+- El valor 99 hallado en la inicialización de `BAL_Editor` no describe el máximo del control del formulario principal. No usar 99 ni 100 como máximo confirmado.
+- La hipótesis `(raw >> 3) + 15` explica de forma plausible los ejemplos Aoki (Messi ID 7511: 56→22; Abe ID 72: 104→28) y la distribución 16–44, pero aún no está demostrada por par diferencial ni prueba in-game.
+- El puente Python conserva +218 sin transformación y no exporta ese byte. No cambiar esta conducta hasta validar la codificación.
+
+Siguiente tarea: extraer recursos .NET embebidos del EXE para resolver `NUDAge.Minimum/Maximum` y obtener un par diferencial de edad del mismo ID. Mantener los BIN originales intactos.

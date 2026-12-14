@@ -66,3 +66,9 @@ Los textos originales se conservan individualmente en el mismo directorio. Los e
 - [Documentación de la base Aoki](AOKI_PLAYERS_DATABASE.md): estado actualizado de CSV e índices completos e históricos.
 - [Cruce de los 65 jugadores adicionales con Fakes.ini](Players_AOKI_EXTRA_65_FAKESINI_MAP.csv): 61 equivalencias candidatas exactas por equipo y número; cuatro casos permanecen sin resolver.
 - [Validación del campo number_byte_candidate contra Fakes.ini](WE2010_FAKESINI_NUMBER_CROSSCHECK.csv): 894/1.058 puestos coinciden con una clave numérica de equipo; 115 son puestos Master League Hide con candidato 0 y 49 usan valores 24+ no presentes como claves.
+
+
+## Auditoría de recursos internos de PRO EVO Editing Studio 2010
+
+- [Auditoría de inicialización de NUDAge y campo Age](docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md): flujo de datos, fórmula de la DLL PC, límites aún desconocidos y localización del recurso .NET del formulario principal.
+- [Extractor de recursos .NET para Windows PowerShell](tools/Inspect-DotNetResources.ps1): inspección de solo lectura del recurso `PROEVOEditeur2010.Editeur.resources`, con inventario de claves y candidatos `NUDAge/Age/Minimum/Maximum`.

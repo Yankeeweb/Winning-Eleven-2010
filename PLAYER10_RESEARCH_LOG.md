@@ -496,3 +496,12 @@ Se recuperó el ejecutable original por GitHub en Base64 (16.679.424 bytes; blob
 Este hallazgo permite continuar directamente sobre el recurso del formulario principal, pero aún no identifica las claves `NUDAge.Minimum/Maximum` ni sus valores. Se agregó `tools/Inspect-DotNetResources.ps1` para enumerar las claves y recuperar bytes/tipos sin deserializar los objetos. El script está publicado, revisado estáticamente y pendiente de ejecución en Windows. No se cambió el EXE, el puente ni los BIN.
 
 Informe: `docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md`.
+
+
+## 2026-12-14 — intervalo NUDAge 0–100 y explicación de la excepción de Abe
+
+La lectura directa de `PROEVOEditeur2010.Editeur.resources` encontró ocho claves de `NUDAge` y ninguna propiedad `Minimum` o `Maximum`. La extracción IL completa no contiene llamadas `set_Minimum` ni `set_Maximum`. El control conserva, por tanto, los valores predeterminados documentados de Windows Forms: `Minimum=0`, `Maximum=100`.
+
+Esto explica la excepción reproducida con Abe ID 72: byte +218 = 104; el getter PC suma 15 y entrega 119, que supera el máximo 100. Messi ID 7511 produce 71, dentro del intervalo; ese valor no causa esta excepción de rango. El 99 queda descartado como límite.
+
+La hipótesis PS3 `(raw >> 3) + 15` sigue pendiente de validación independiente; resolver el intervalo del control no demuestra la codificación del juego. No se modificó el puente ni los datos originales. Informe: `docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md`.

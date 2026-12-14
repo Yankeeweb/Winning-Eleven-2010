@@ -191,3 +191,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Inspect-DotNetResour
 ```
 
 El informe completo, los offsets PE/CLR y las limitaciones están en [la auditoría NUDAge](docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md). El script está publicado pero no fue ejecutado en Windows; queda pendiente recibir/inspeccionar sus CSV. No se cambió el puente ni se tocaron EXE/BIN originales.
+
+
+## 11. Intervalo efectivo de NUDAge determinado — 2026-12-14
+
+La inspección directa de `PROEVOEditeur2010.Editeur.resources` recorrió las 31.253 claves y encontró ocho relacionadas con `NUDAge`: Name, Type, Parent, ZOrder, Location, Size, TabIndex y TextAlign. No hay `NUDAge.Minimum` ni `NUDAge.Maximum`.
+
+La extracción IL completa tampoco contiene `set_Minimum` ni `set_Maximum`; el `InitializeComponent` de `Editeur` no establece esos límites. Con los valores predeterminados documentados de Windows Forms, el intervalo efectivo es **0–100** (`Minimum=0`, `Maximum=100`).
+
+Consecuencia:
+- Abe ID 72: byte +218 = 104 → getter PC = 119 → supera 100 y causa la excepción confirmada.
+- Messi ID 7511: byte +218 = 56 → getter PC = 71 → está dentro del intervalo y no explica esta excepción concreta.
+
+El intervalo de la interfaz queda resuelto; la codificación real de edad en PS3 no. `(raw >> 3) + 15` sigue siendo hipótesis, no se aplica. Informe actualizado: [auditoría NUDAge](docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md). El filtro del extractor PowerShell se corrigió para evitar falsos positivos como `ImageAlign`; aún falta ejecutarlo en Windows. No se modificó el puente ni los BIN.

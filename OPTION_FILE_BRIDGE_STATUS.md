@@ -204,3 +204,12 @@ Consecuencia:
 - Messi ID 7511: byte +218 = 56 → getter PC = 71 → está dentro del intervalo y no explica esta excepción concreta.
 
 El intervalo de la interfaz queda resuelto; la codificación real de edad en PS3 no. `(raw >> 3) + 15` sigue siendo hipótesis, no se aplica. Informe actualizado: [auditoría NUDAge](docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md). El filtro del extractor PowerShell se corrigió para evitar falsos positivos como `ImageAlign`; aún falta ejecutarlo en Windows. No se modificó el puente ni los BIN.
+
+
+## 12. Cruce de edad en BLJM60176EEDIT.BIN — 2026-12-14
+
+Se inspeccionó un segundo BIN PS3, `BLJM60176EEDIT.BIN` (6.678 registros). Los mismos IDs repiten los bytes +218 de los ejemplos Aoki:
+- Abe ID 72: raw 104, getter PC 119.
+- Messi ID 7511: raw 56, getter PC 71.
+
+Esto descarta que esos dos valores sean exclusivos de `BLJM60224EEDIT.BIN` o del CSV Aoki, pero no es un par diferencial ni prueba `raw >> 3`: los valores permanecen iguales entre archivos. Ver [auditoría NUDAge, sección 12](docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md).

@@ -72,3 +72,15 @@ Los textos originales se conservan individualmente en el mismo directorio. Los e
 
 - [Auditoría de inicialización de NUDAge y campo Age](docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md): flujo de datos, fórmula de la DLL PC, límites aún desconocidos y localización del recurso .NET del formulario principal.
 - [Extractor de recursos .NET para Windows PowerShell](tools/Inspect-DotNetResources.ps1): inspección de solo lectura del recurso `PROEVOEditeur2010.Editeur.resources`, con inventario de claves y candidatos `NUDAge/Age/Minimum/Maximum`.
+
+## Auditoría integral y continuidad (2026-12-15)
+
+- [Auditoría integral del proyecto](AUDITORIA_INTEGRAL_2026-12-15.md): consolida formato Player10, Aoki, apariencia, traducción, puente Option File, prototipo C# y Master League; registra contradicciones y límites de evidencia.
+- [Roadmap priorizado](research/ROADMAP_PRIORIDADES_2026-12-15.md): pruebas concretas y criterios de cierre.
+- [Registro de decisiones y correcciones](research/PROJECT_DECISIONS_2026-12-15.md): hipótesis retiradas, reglas vigentes y artefactos obsoletos.
+- [Money Editor multimoneda](tools/WE2010_PS3_Money_Editor.py) y [su informe técnico](research/money_editor/WE2010_PS3_MONEY_EDITOR_RESEARCH.md): copiados desde `main` a esta rama para mantener reunida la línea Master League.
+
+## Advertencia sobre el traductor histórico
+
+`WE2010_Latinizar.py` no debe utilizarse: asumía un número fijo de 6.678 jugadores y una longitud de 46 bytes para el campo de camiseta +96, cuyo tamaño es 16 bytes. Consultar la auditoría integral y utilizar únicamente herramientas que validen variante, CRC y límites de campo.
+

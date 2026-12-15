@@ -515,3 +515,12 @@ El segundo BIN PS3 contiene 6.678 registros y conserva los mismos bytes +218 par
 ## 2026-12-14 — patrón +218 replicado en 6.678 registros de otro BIN
 
 El byte +218 es múltiplo de 8 en los 6.678 registros de `BLJM60176EEDIT.BIN`. Raw 8–232; la fórmula candidata `(raw >> 3) + 15` da 16–44, con moda 23 (852 jugadores). Coincide con la distribución de los 6.743 Aoki: 13.421 registros combinados apoyan el patrón, pero no demuestran la codificación. Falta cambiar solo la edad y comparar el byte. No se modifica el puente. Informe: `docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md`.
+
+## 2026-12-15 — vista de edad y nacionalidad integrada en el puente (solo lectura)
+
+Se añadió `ps3_to_pc_editor_record()`, el subcomando `diagnose` y la opción `--no-view-conversion`. La edad se entrega al editor como `raw >> 3` y la nacionalidad como `u16 >> 3` en little-endian, únicamente en el Option File temporal; la exportación sigue partiendo del registro PS3 original y no escribe esos campos.
+
+Resultado verificado con la base maestra (6.743 registros) y con `PES2010Lib.dll` bajo Mono: `Age` 16–44 y 0 jugadores fuera de 0..100 (sin la vista: 23–247 y 3.353 fuera); Abe 28 y JAPAN; Messi 22 y ARGENTINA. 50 jugadores con nacionalidad 1040 o 1141 sin nombre en `nationality.ini` se conservan y se marcan. 26 pruebas correctas; `from-pc` sin ediciones reproduce el BIN byte a byte.
+
+Sigue pendiente la prueba manual en el editor de Windows. Ver `OPTION_FILE_BRIDGE_STATUS.md`, sección 9.
+

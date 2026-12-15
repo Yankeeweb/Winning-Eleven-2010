@@ -235,3 +235,69 @@ En `BLJM60176EEDIT.BIN`, los 6.678 registros tienen +218 divisible por 8. El can
 **Decisión de implementación:** no modificar `aoki_pc_bridge.py` ni `test_aoki_pc_bridge.py` para convertir edad. El puente sigue preservando +218 en PS3→PC y descartando cambios de ese byte en PC→PS3. No introducir todavía `ps3_to_pc_editor_record()`; la hipótesis necesita validación diferencial o in-game.
 
 La auditoría detallada está en [PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md](docs/PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md). No se modificaron BIN, EXE ni DLL originales.
+
+
+## 9. Capa de visualización de edad y nacionalidad — 2026-12-15
+
+**Decisión del usuario (2026-12-15):** integrar la edad y la nacionalidad como **capa de visualización de solo lectura** en este puente. Sustituye únicamente la decisión anterior de no tocar `aoki_pc_bridge.py` para la edad: la exportación no cambia y estos dos campos nunca se escriben en el BIN.
+
+### 9.1 Qué hace
+
+`ps3_to_pc_editor_record()` aplica lo mismo que `ps3_to_pc_record()` y, además, solo en el Option File temporal:
+
+| Campo | Valor del BIN | Valor entregado al editor |
+|---|---|---|
+| Edad `+218` | byte bruto, múltiplo de 8 | `raw >> 3`; el getter de PC devuelve `(raw >> 3) + 15` |
+| Nacionalidad `+216..217` | `u16` big-endian (valor × 8) | `u16` little-endian con `valor >> 3` |
+
+- El BIN original no se modifica. El valor bruto se conserva en el diagnóstico (`diagnose`, o `to-pc --diagnostic-csv`).
+- Es una **vista**, no una conversión reversible: pierde los 3 bits bajos de ambos campos (en los registros analizados valen 0). Por eso la exportación parte siempre del registro PS3 original y **no hay camino de escritura** de edad ni nacionalidad.
+- Un valor de nacionalidad sin entrada en `nationality.ini` se conserva y se marca `DESCONOCIDO (id N)`; no se le asigna país.
+- `--no-view-conversion` (en `to-pc`, `from-pc` y `check`) reproduce el comportamiento anterior con bytes crudos. Si se exporta con un indicador distinto al usado al generar el archivo, solo aparecen cambios «ignorados» en +216..+218: no se escribe nada.
+
+### 9.2 Pruebas
+
+`test_aoki_pc_bridge.py`: 26 pruebas correctas (10 anteriores, 12 sintéticas nuevas y 4 con los archivos reales). Se repitieron con la base maestra `BLJM60224EEDIT/DATA.BIN` (SHA-256 `272edc39…7301`) con el mismo resultado.
+
+| Prueba | Resultado |
+|---|---|
+| Edad leída del BIN | 16 a 44 años; 0 fuera de 0..100 (sin la vista: 3.353 de 6.743) |
+| Abe (ID 72) | byte 104 → edad 28 (sin la vista: 119) |
+| Messi (ID 7511) | byte 56 → edad 22 (sin la vista: 71) |
+| Abe, nacionalidad | `0x01A0` → 52 = JAPAN; Messi `0x0190` → 50 = ARGENTINA |
+| Nacionalidad sin nombre | 50 jugadores: id 1040 (27) e id 1141 (23); se conservan y se marcan |
+| BIN antes/después | 0 bytes modificados (`from-pc` sin ediciones es idéntico al original; SHA-256 de las entradas iguales) |
+| Exportación | editar +216 o +218 en el temporal no cambia el BIN; editar un nombre conserva la edad y la nacionalidad crudas |
+
+**Lectura con la DLL real** (Mono, `PES2010Lib.Player10`, 6.743 registros de la base maestra extraídos del temporal):
+
+| | Sin vista | Con vista |
+|---|---|---|
+| Getter `Age` | 23 a 247; 3.353 fuera de 0..100 | 16 a 44; 0 fuera |
+| Abe | 119, IRELAND | 28, JAPAN |
+| Messi | 71, IRELAND | 22, ARGENTINA |
+| Nacionalidades con nombre | 944 de 6.743 | 6.693 de 6.743 |
+
+El primer renglón de la columna «sin vista» reproduce la excepción `NUDAge` y la bandera de Irlanda que se vieron en el editor. Esta verificación usa los getters de la DLL; **no sustituye** la apertura del archivo en el editor de Windows.
+
+### 9.3 Evidencia estadística de apoyo (hipótesis, no prueba)
+
+Comparando los mismos IDs entre `PES2010_EDIT.bin` (PC) y `BLJM60176EEDIT.BIN` (PS3), usando las fórmulas de los getters de la DLL:
+
+| Campo | Coincidencia con el desplazamiento | Sin desplazar |
+|---|---|---|
+| Nacionalidad (`>> 3`) | 38,4 % | — |
+| Altura (`>> 2`) | 31,5 % | 0,4 % |
+| Peso (`>> 1`) | 30,6 % | 0,0 % |
+| Estadísticas (`>> 1`, 26 bytes) | 20,0 % | 0,0 % |
+| Edad | diferencia PS3 − PC de −3 años en el caso más frecuente | — |
+
+El bit bajo de los bytes de estadística coincide con la marca «raw > 99» de PC en el 88,7 % de los casos. PC es otra base de datos y la jerarquía de evidencia de este repositorio sigue vigente: es estadística, no demuestra la codificación del motor PS3. Altura, peso y estadísticas **no** se convierten en el puente.
+
+### 9.4 Límites y prueba manual pendiente
+
+- No se ha abierto el archivo en PRO EVO Editing Studio 2010 desde esta integración. La prueba de la excepción es a nivel de getters de la DLL.
+- No se sabe cómo reacciona el editor ante las 50 nacionalidades sin nombre; el diagnóstico las lista.
+- Los 3 bits bajos nulos son una observación sobre los archivos disponibles, no una garantía: `diagnose` informa si alguno no lo es.
+- Prueba manual: generar el temporal desde la base maestra (`to-pc`), abrirlo **sin guardar**, seleccionar a Abe y a Messi, recorrer jugadores de distintas posiciones y registrar por separado: carga, lista, selección sin excepción, bandera correcta y cualquier fallo con los 50 jugadores de nacionalidad desconocida.
+

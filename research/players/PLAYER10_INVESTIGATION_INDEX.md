@@ -283,3 +283,15 @@ Informe de detalle: [PLAYER10_NUDAGE_INITIALIZATION_AUDIT.md](../../docs/PLAYER1
 ### Próximo paso no redundante
 
 Conseguir dos Option Files de la misma edición con el mismo ID y una modificación exclusiva de edad, comparar el byte +218 y documentar hash/offset/valor antes y después. Si no se consigue esa pareja, diseñar una prueba controlada dentro del juego usando copias. Mantener los originales intactos.
+
+## 17. Capa de visualización de edad y nacionalidad en el puente — 2026-12-15
+
+**Decisión del usuario:** integrar `(raw >> 3) + 15` para la edad y la nacionalidad `>> 3` como **vista de solo lectura** en `aoki_pc_bridge.py` (`ps3_to_pc_editor_record()`), para que el editor pueda seleccionar jugadores. Esto actualiza el aviso de la sección 16 ("no agregar aún `ps3_to_pc_editor_record()`") **solo para la vista**: la exportación no escribe edad ni nacionalidad y el BIN original no se modifica.
+
+- La edad sigue siendo hipótesis con evidencia estadística (16–44 años; Abe 28, Messi 22); el próximo paso no redundante de la sección 16 (par diferencial) sigue vigente.
+- Con la DLL real: sin vista, `Age` va de 23 a 247 (3.353 de 6.743 fuera de 0..100); con vista, de 16 a 44.
+- Nacionalidad: valor × 8 en `u16` big-endian (los 6.743 valores tienen los 3 bits bajos en 0); 6.693 de 6.743 tienen nombre en `nationality.ini`; 50 (ids 1040 y 1141) quedan sin nombre y se conservan.
+- Altura, peso y estadísticas siguen sin convertirse. Su comparación PC↔PS3 por ID aparece en `OPTION_FILE_BRIDGE_STATUS.md`, sección 9.3, como hipótesis.
+
+Detalle, pruebas y límites: [OPTION_FILE_BRIDGE_STATUS.md](../../OPTION_FILE_BRIDGE_STATUS.md), sección 9.
+

@@ -295,3 +295,14 @@ Conseguir dos Option Files de la misma edición con el mismo ID y una modificaci
 
 Detalle, pruebas y límites: [OPTION_FILE_BRIDGE_STATUS.md](../../OPTION_FILE_BRIDGE_STATUS.md), sección 9.
 
+## 18. Auditoría integral del proyecto — 2026-12-15
+
+La consolidación transversal de jugadores, puente Option File, prototipo C# y Master League está en [AUDITORIA_INTEGRAL_2026-12-15.md](../../AUDITORIA_INTEGRAL_2026-12-15.md). El orden de pruebas se mantiene en [ROADMAP_PRIORIDADES_2026-12-15.md](../ROADMAP_PRIORIDADES_2026-12-15.md) y las correcciones históricas en [PROJECT_DECISIONS_2026-12-15.md](../PROJECT_DECISIONS_2026-12-15.md).
+
+Puntos que deben prevalecer:
+- El puente actual sí contiene `ps3_to_pc_editor_record()` como vista temporal de edad/nacionalidad de solo lectura (sección 9 de `OPTION_FILE_BRIDGE_STATUS.md`); esto no valida la semántica nativa PS3 ni habilita exportación.
+- El recuento Aoki consolidado es 6.743; el CSV histórico de 6.678 es incompleto. Algunos informes cruzados conservan cifras anteriores y deben revisarse contra hashes antes de reutilizarlos.
+- El campo de camiseta +96 ocupa 16 bytes, no 46.
+- El script histórico `WE2010_Latinizar.py` es obsoleto y no debe ejecutarse.
+- La línea Master League está documentada en `research/money_editor/WE2010_PS3_MONEY_EDITOR_RESEARCH.md`; el editor opera sobre DATA.BIN extraído, no sobre el contenedor PS3 completo.
+

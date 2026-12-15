@@ -24,3 +24,5 @@ jobs:
         run: python aoki_pc_bridge.py check --ps3 BLJM60224EEDIT.BIN --template PES2010_EDIT.bin
       - name: Validate Aoki DATA_166Duplicado and PC files (no output written)
         run: python aoki_pc_bridge.py check --ps3 DATA_166Duplicado.BIN --template PES2010_EDIT.bin
+      - name: Diagnose age and nationality view for Aoki BLJM60224 (read-only, no output written)
+        run: python aoki_pc_bridge.py diagnose --ps3 BLJM60224EEDIT.BIN --nationality-ini nationality.ini --player-id 72 --player-id 7511

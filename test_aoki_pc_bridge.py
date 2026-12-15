@@ -6,9 +6,11 @@ import unittest
 import aoki_pc_bridge as bridge
 
 
-def make_ps3_record(pid, name):
+def make_ps3_record(pid, name, age_raw=0, nat=0):
     r = bytearray(bridge.REC)
     struct.pack_into(">I", r, 0, pid)
+    r[218] = age_raw
+    struct.pack_into(">H", r, 216, nat)
     for off, size, value in ((4, 46, "JP"), (50, 46, name), (96, 16, name[:15])):
         b = value.encode("utf-8")
         r[off:off + size] = b + b"\0" * (size - len(b))
@@ -17,11 +19,12 @@ def make_ps3_record(pid, name):
     return bytes(r)
 
 
-def make_ps3(ids, total_size=None):
+def make_ps3(ids, total_size=None, extra=None):
     # total_size es el tamaño total del BIN PS3; permite simular variantes extendidas.
     body = bytearray(total_size or (bridge.PC_TOTAL - bridge.PC_PREFIX))
     body[:4] = bridge.MAGIC
-    records = b"".join(make_ps3_record(pid, "P%d" % pid) for pid in ids)
+    extra = extra or {}
+    records = b"".join(make_ps3_record(pid, "P%d" % pid, *extra.get(pid, (0, 0))) for pid in ids)
     start = bridge.PS3_HEADER
     body[start:start + len(records)] = records
     # El siguiente registro queda en cero y termina la tabla.
@@ -162,6 +165,164 @@ class TestBridgeMatchesById(unittest.TestCase):
         restored, report = bridge.export_to_ps3(self.ps3, converted)
         self.assertEqual(restored, self.ps3)
         self.assertEqual(report["changed"], [])
+
+
+class TestViewLayer(unittest.TestCase):
+    """Capa de visualización de solo lectura: edad (+218) y nacionalidad (+216)."""
+
+    def setUp(self):
+        # ID 72: edad bruta 104 (28 años), nacionalidad 52 (<< 3). ID 80: edad 56 (22), nacionalidad 1040 (desconocida).
+        self.extra = {72: (104, 52 << 3), 80: (56, 1040 << 3), 135: (8, 5 << 3)}
+        self.ps3 = make_ps3([72, 80, 135], extra=self.extra)
+        self.template = make_pc_template([72, 80, 135, 41])
+        self.pc, _ = bridge.build_pc_file(self.ps3, self.template)
+
+    def _pc_record(self, data, pid):
+        po = bridge._pc_id_index(data)[pid]
+        return data[po:po + bridge.REC]
+
+    def test_age_is_decoded_for_the_editor(self):
+        rec = self._pc_record(self.pc, 72)
+        self.assertEqual(rec[218], 13)                 # 104 >> 3
+        self.assertEqual(rec[218] + bridge.AGE_BASE, 28)   # el getter de PC calcula byte + 15
+
+    def test_abe_age_without_view_would_break_nudage(self):
+        raw = self.ps3[bridge._ps3_slot_offset(0) + 218]
+        self.assertEqual(raw + bridge.AGE_BASE, 119)   # fuera de 0..100: excepción del editor
+        self.assertGreater(raw + bridge.AGE_BASE, bridge.NUD_AGE_MAX)
+        shown = self._pc_record(self.pc, 72)[218] + bridge.AGE_BASE
+        self.assertTrue(bridge.NUD_AGE_MIN <= shown <= bridge.NUD_AGE_MAX)
+
+    def test_nationality_is_decoded(self):
+        rec = self._pc_record(self.pc, 72)
+        self.assertEqual(struct.unpack_from("<H", rec, 216)[0], 52)
+
+    def test_no_view_conversion_keeps_raw_bytes(self):
+        pc, _ = bridge.build_pc_file(self.ps3, self.template, view=False)
+        rec = self._pc_record(pc, 72)
+        self.assertEqual(rec[218], 104)
+        self.assertEqual(rec[216:218], struct.pack(">H", 52 << 3))
+
+    def test_unknown_nationality_is_kept_and_flagged(self):
+        names = {52: "JAPAN", 5: "X"}
+        rows = {r["player_id"]: r for r in bridge.view_diagnostics(self.ps3, names)}
+        self.assertEqual(rows[72]["nationality_name"], "JAPAN")
+        self.assertEqual(rows[80]["nationality_id_shown"], 1040)
+        self.assertTrue(rows[80]["nationality_name"].startswith("DESCONOCIDO"))
+        rec = self._pc_record(self.pc, 80)
+        self.assertEqual(struct.unpack_from("<H", rec, 216)[0], 1040)      # valor conservado, sin país inventado
+        summary = bridge.summarize_diagnostics(list(rows.values()))
+        self.assertEqual(summary["unknown_nationality_ids"], {1040: 1})
+
+    def test_diagnostic_keeps_raw_value(self):
+        rows = {r["player_id"]: r for r in bridge.view_diagnostics(self.ps3)}
+        self.assertEqual(rows[72]["age_raw_byte"], 104)
+        self.assertEqual(rows[72]["age_shown"], 28)
+        self.assertEqual(rows[72]["age_without_view"], 119)
+        self.assertEqual(rows[72]["nationality_raw_u16"], "0x%04X" % (52 << 3))
+
+    def test_low_bits_are_reported_not_hidden(self):
+        ps3 = make_ps3([72], extra={72: (105, (52 << 3) | 1)})
+        row = bridge.view_diagnostics(ps3)[0]
+        self.assertEqual(row["age_low_bits"], 1)
+        self.assertEqual(row["nationality_low_bits"], 1)
+
+    def test_inputs_are_not_modified(self):
+        ps3_before, tpl_before = bytes(self.ps3), bytes(self.template)
+        pc, _ = bridge.build_pc_file(self.ps3, self.template)
+        bridge.export_to_ps3(self.ps3, pc)
+        bridge.view_diagnostics(self.ps3)
+        self.assertEqual(self.ps3, ps3_before)
+        self.assertEqual(self.template, tpl_before)
+
+    def test_roundtrip_without_edits_is_identical(self):
+        back, report = bridge.export_to_ps3(self.ps3, self.pc)
+        self.assertEqual(back, self.ps3)
+        self.assertEqual(report["changed"], [])
+
+    def test_export_never_writes_age_or_nationality(self):
+        po = bridge._pc_id_index(self.pc)[72]
+        edited = bytearray(self.pc)
+        edited[po + 218] = 20
+        struct.pack_into("<H", edited, po + 216, 99)
+        edited = bridge.fix_pc_crc(bytes(edited))
+        back, report = bridge.export_to_ps3(self.ps3, edited)
+        self.assertEqual(back, self.ps3)                       # 0 bytes modificados
+        self.assertEqual(report["changed"], [])
+        self.assertIn(218, report["ignored"])
+        self.assertIn(216, report["ignored"])
+
+    def test_name_export_keeps_original_age_and_nationality(self):
+        po = bridge._pc_id_index(self.pc)[72]
+        edited = bytearray(self.pc)
+        edited[po + 50:po + 53] = b"ABE"
+        edited = bridge.fix_pc_crc(bytes(edited))
+        back, report = bridge.export_to_ps3(self.ps3, edited)
+        so = bridge._ps3_slot_offset(0)
+        self.assertEqual(report["changed"], [72])
+        self.assertEqual(back[so + 218], 104)                  # edad cruda intacta
+        self.assertEqual(back[so + 216:so + 218], self.ps3[so + 216:so + 218])
+        bridge.verify_export(self.ps3, back, report["changed"])
+
+    def test_mismatched_view_flag_is_harmless(self):
+        # Si el archivo se generó con vista y se exporta con --no-view-conversion, no se escribe nada indebido.
+        back, report = bridge.export_to_ps3(self.ps3, self.pc, view=False)
+        self.assertEqual(back, self.ps3)
+        self.assertIn(218, report["ignored"])
+
+
+class TestViewRealFiles(unittest.TestCase):
+    """Con los archivos reales del repositorio (se omiten si faltan)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import hashlib
+        import os
+        here = os.path.dirname(os.path.abspath(__file__))
+        cls.bin_path = os.environ.get("WE2010_AOKI_BIN", os.path.join(here, "BLJM60224EEDIT.BIN"))
+        cls.tpl_path = os.path.join(here, "PES2010_EDIT.bin")
+        cls.ini_path = os.path.join(here, "nationality.ini")
+        if not all(os.path.exists(x) for x in (cls.bin_path, cls.tpl_path, cls.ini_path)):
+            raise unittest.SkipTest("faltan BLJM60224EEDIT.BIN, PES2010_EDIT.bin o nationality.ini")
+        with open(cls.bin_path, "rb") as f:
+            cls.ps3 = f.read()
+        with open(cls.tpl_path, "rb") as f:
+            cls.tpl = f.read()
+        cls.names = bridge.load_nationality_names(cls.ini_path)
+        cls.sha_before = (hashlib.sha256(cls.ps3).hexdigest(), hashlib.sha256(cls.tpl).hexdigest())
+        cls.rows = bridge.view_diagnostics(cls.ps3, cls.names)
+        cls.pc, cls.n = bridge.build_pc_file(cls.ps3, cls.tpl)
+
+    def test_age_range_16_44_and_inside_nudage(self):
+        s = bridge.summarize_diagnostics(self.rows)
+        self.assertEqual((s["age_shown_min"], s["age_shown_max"]), (16, 44))
+        self.assertEqual(s["out_of_range_with_view"], 0)
+        self.assertGreater(s["out_of_range_without_view"], 0)     # sin la vista, el editor fallaría
+        self.assertEqual(s["age_low_bits_nonzero"], 0)
+
+    def test_abe_is_28_and_japan(self):
+        row = {r["player_id"]: r for r in self.rows}[72]
+        self.assertEqual(row["age_shown"], 28)
+        self.assertEqual(row["nationality_name"], "JAPAN")
+        po = bridge._pc_id_index(self.pc)[72]
+        self.assertEqual(self.pc[po + 218] + bridge.AGE_BASE, 28)
+        self.assertEqual(struct.unpack_from("<H", self.pc, po + 216)[0], 52)
+
+    def test_unknown_nationalities_are_identified_and_kept(self):
+        s = bridge.summarize_diagnostics(self.rows)
+        self.assertEqual(s["unknown_nationality_ids"], {1040: 27, 1141: 23})
+        po = bridge._pc_id_index(self.pc)
+        for r in self.rows:
+            if r["nationality_name"].startswith("DESCONOCIDO"):
+                off = po[r["player_id"]]
+                self.assertEqual(struct.unpack_from("<H", self.pc, off + 216)[0], r["nationality_id_shown"])
+
+    def test_zero_bytes_modified_and_inputs_untouched(self):
+        import hashlib
+        back, report = bridge.export_to_ps3(self.ps3, self.pc)
+        self.assertEqual(back, self.ps3)
+        self.assertEqual(report["changed"], [])
+        self.assertEqual((hashlib.sha256(self.ps3).hexdigest(), hashlib.sha256(self.tpl).hexdigest()), self.sha_before)
 
 
 if __name__ == "__main__":

@@ -10,18 +10,31 @@ Uso:
   python aoki_pc_bridge.py to-pc   --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin --out vanilla_para_editor.bin
   python aoki_pc_bridge.py from-pc --ps3 BLJM60176EEDIT.BIN --pc vanilla_editado.bin --out BLJM60176EEDIT_nuevo.BIN
   python aoki_pc_bridge.py check   --ps3 BLJM60176EEDIT.BIN --template PES2010_EDIT.bin
+  python aoki_pc_bridge.py diagnose --ps3 BLJM60224EEDIT.BIN --nationality-ini nationality.ini [--csv-out diag.csv] [--player-id 72]
 
 Qué se convierte (ver DB_ROUTE_HALLAZGOS.md para la evidencia y el estado de cada campo):
   - ID (+0) y HairSlot/FaceSlot (+164, +166), CallName (+112): orden de bytes big-endian <-> little-endian.
   - Nombres (+4 japonés, +50 latino, +96 camiseta): UTF-8 idéntico en ambos formatos.
   - El resto de bytes del registro se copia SIN convertir: PS3 usa otra disposición de bits
-    (estadísticas, altura, peso, edad...), así que el editor los mostrará mal y NO deben editarse.
+    (estadísticas, altura, peso...), así que el editor los mostrará mal y NO deben editarse.
+    La edad y la nacionalidad tienen además la capa de visualización descrita más abajo.
 Al exportar solo se aplican cambios en nombres y HairSlot/FaceSlot; todo lo demás se restaura del BIN original.
+
+Capa de visualización (solo lectura, experimental): para que el editor pueda mostrar a los jugadores, el archivo
+temporal presenta la edad (+218) y la nacionalidad (+216) decodificadas:
+  - Edad:         byte +218 del BIN >> 3 (el getter de PC calcula byte + 15, es decir (raw >> 3) + 15 años).
+  - Nacionalidad: u16 big-endian +216 del BIN >> 3, entregado en little-endian.
+Es una adaptación para el editor basada en evidencia estadística; NO demuestra cómo interpreta esos bytes el motor
+de PS3. El BIN original no se modifica, el valor bruto se conserva en el diagnóstico (`diagnose`) y estos dos
+campos NUNCA se exportan: la exportación parte siempre del registro PS3 original. `--no-view-conversion`
+reproduce el comportamiento anterior (bytes crudos).
 """
 from __future__ import print_function
 
 import argparse
+import csv
 import os
+import re
 import struct
 import sys
 import zlib
@@ -40,6 +53,14 @@ NAME_RANGE = (4, 112)           # japonés, latino y camiseta
 SWAP16 = (112, 164, 166)
 # Campos que se escriben de vuelta en PS3 al exportar (offset inicial, longitud)
 EXPORTABLE = ((4, 108), (164, 4))
+
+
+# --- Capa de visualización (solo lectura) ----------------------------------------------------------
+AGE_OFFSET = 218                # byte de edad; el getter de PC devuelve byte + 15
+AGE_BASE = 15
+NAT_OFFSET = 216                # u16 de nacionalidad
+VIEW_SHIFT = 3                  # el BIN PS3 guarda estos valores desplazados 3 bits (hipótesis con evidencia estadística)
+NUD_AGE_MIN, NUD_AGE_MAX = 0, 100   # límites por defecto de NumericUpDown (auditoría NUDAge)
 
 
 class BridgeError(Exception):
@@ -128,6 +149,21 @@ def ps3_to_pc_record(rec):
 pc_to_ps3_record = ps3_to_pc_record  # los intercambios de orden de bytes son su propia inversa
 
 
+def ps3_to_pc_editor_record(rec):
+    """Registro PS3 -> registro que se entrega al editor: conversión de orden de bytes más la vista de edad y
+    nacionalidad. Es una VISTA: pierde los 3 bits bajos de esos campos, por lo que no es invertible y nunca debe
+    usarse para escribir en el BIN (la exportación parte del registro PS3 original)."""
+    out = bytearray(ps3_to_pc_record(rec))
+    out[AGE_OFFSET] = rec[AGE_OFFSET] >> VIEW_SHIFT
+    nat = struct.unpack_from(">H", rec, NAT_OFFSET)[0]
+    struct.pack_into("<H", out, NAT_OFFSET, nat >> VIEW_SHIFT)
+    return bytes(out)
+
+
+def _record_view(view):
+    return ps3_to_pc_editor_record if view else ps3_to_pc_record
+
+
 def _pc_slot_offset(i):
     return PC_PREFIX + PC_BODY_FIRST_SLOT + REC * (i + 1)
 
@@ -155,12 +191,14 @@ def _ps3_ids(data, n):
     return [struct.unpack_from(">I", data, _ps3_slot_offset(i))[0] for i in range(n)]
 
 
-def build_pc_file(ps3, template):
+def build_pc_file(ps3, template, view=True):
     """Devuelve (bytes del Option File de PC, cantidad de jugadores).
 
     La plantilla PC puede tener los jugadores en un orden distinto al BIN PS3.
     La correspondencia se hace exclusivamente por ID, nunca por posición.
+    view=True aplica la capa de visualización de edad y nacionalidad (solo en el archivo temporal).
     """
+    convert = _record_view(view)
     n = check_ps3(ps3)
     check_pc(template)
     # El Option File de salida conserva siempre el tamaño fijo de PC. El BIN PS3
@@ -193,18 +231,19 @@ def build_pc_file(ps3, template):
     for i, pid in enumerate(ps3_ids):
         po = pc_index.get(pid, allocated.get(pid))
         so = _ps3_slot_offset(i)
-        out[po:po + REC] = ps3_to_pc_record(ps3[so:so + REC])
+        out[po:po + REC] = convert(ps3[so:so + REC])
     result = fix_pc_crc(bytes(out))
     check_pc(result)
     return result, n
 
 
-def export_to_ps3(ps3, pc_edited):
+def export_to_ps3(ps3, pc_edited, view=True):
     """Aplica al BIN PS3 los cambios exportables del Option File, correlacionando por ID.
 
     Devuelve (bytes nuevos, informe). Si falta un ID o hay IDs duplicados en PC,
     aborta: no intenta adivinar qué jugador corresponde a cada ranura.
     """
+    convert = _record_view(view)
     n = check_ps3(ps3)
     check_pc(pc_edited)
     pc_index = _pc_id_index(pc_edited)
@@ -220,7 +259,7 @@ def export_to_ps3(ps3, pc_edited):
     changed, ignored_fields = [], {}
     for i, pid in enumerate(ps3_ids):
         so = _ps3_slot_offset(i)
-        base = ps3_to_pc_record(ps3[so:so + REC])
+        base = convert(ps3[so:so + REC])   # lo que se le mostró al editor
         po = pc_index[pid]
         edit = pc_edited[po:po + REC]
         if edit == base:
@@ -241,7 +280,8 @@ def export_to_ps3(ps3, pc_edited):
                 new[off:off + 2] = edit[off:off + 2][::-1]
                 touched = True
 
-        # Cambios en campos no exportables: se cuentan y se descartan.
+        # Cambios en campos no exportables (incluidas edad +218 y nacionalidad +216..217): se cuentan y se descartan.
+        # `new` parte del registro PS3 original: la vista de edad/nacionalidad nunca llega al BIN.
         for o in range(REC):
             in_export = any(s <= o < s + length for s, length in EXPORTABLE)
             if not in_export and o not in (164, 165, 166, 167) and edit[o] != base[o]:
@@ -278,6 +318,69 @@ def verify_export(original, new, changed_ids):
     return len(diffs)
 
 
+# --- Diagnóstico de la vista (solo lectura) ---------------------------------------------------------
+def load_nationality_names(path):
+    """Lee nationality.ini (líneas `id=NOMBRE`). No inventa nombres: lo que no esté, queda sin nombre."""
+    names = {}
+    with open(path, encoding="utf-8-sig", errors="replace") as f:
+        for line in f:
+            m = re.match(r"(\d+)=(.*)", line.strip())
+            if m:
+                names[int(m.group(1))] = m.group(2).strip()
+    return names
+
+
+def view_diagnostics(ps3, nationality_names=None):
+    """Compara, jugador a jugador, el valor bruto del BIN con lo que se muestra al editor. No modifica nada."""
+    n = check_ps3(ps3)
+    rows = []
+    for i in range(n):
+        so = _ps3_slot_offset(i)
+        rec = ps3[so:so + REC]
+        age_raw = rec[AGE_OFFSET]
+        age_view = (age_raw >> VIEW_SHIFT) + AGE_BASE
+        age_plain = age_raw + AGE_BASE
+        nat_raw = struct.unpack_from(">H", rec, NAT_OFFSET)[0]
+        nat_id = nat_raw >> VIEW_SHIFT
+        if nationality_names is None:
+            nat_name = ""
+        else:
+            nat_name = nationality_names.get(nat_id, "DESCONOCIDO (id %d)" % nat_id)
+        rows.append({
+            "player_id": struct.unpack_from(">I", rec, 0)[0],
+            "name_latin": rec[50:96].split(b"\x00")[0].decode("utf-8", "replace"),
+            "age_raw_byte": age_raw,
+            "age_low_bits": age_raw & ((1 << VIEW_SHIFT) - 1),
+            "age_shown": age_view,
+            "age_without_view": age_plain,
+            "age_shown_in_nud_range": NUD_AGE_MIN <= age_view <= NUD_AGE_MAX,
+            "age_without_view_in_nud_range": NUD_AGE_MIN <= age_plain <= NUD_AGE_MAX,
+            "nationality_raw_u16": "0x%04X" % nat_raw,
+            "nationality_low_bits": nat_raw & ((1 << VIEW_SHIFT) - 1),
+            "nationality_id_shown": nat_id,
+            "nationality_name": nat_name,
+        })
+    return rows
+
+
+def summarize_diagnostics(rows):
+    ages = [r["age_shown"] for r in rows]
+    unknown = {}
+    for r in rows:
+        if r["nationality_name"].startswith("DESCONOCIDO"):
+            unknown[r["nationality_id_shown"]] = unknown.get(r["nationality_id_shown"], 0) + 1
+    return {
+        "players": len(rows),
+        "age_shown_min": min(ages), "age_shown_max": max(ages),
+        "out_of_range_without_view": sum(not r["age_without_view_in_nud_range"] for r in rows),
+        "out_of_range_with_view": sum(not r["age_shown_in_nud_range"] for r in rows),
+        "age_low_bits_nonzero": sum(r["age_low_bits"] != 0 for r in rows),
+        "nationality_low_bits_nonzero": sum(r["nationality_low_bits"] != 0 for r in rows),
+        "unknown_nationality_players": sum(unknown.values()),
+        "unknown_nationality_ids": dict(sorted(unknown.items())),
+    }
+
+
 # --- Línea de comandos -----------------------------------------------------------------------------
 def _read(path):
     with open(path, "rb") as f:
@@ -294,23 +397,50 @@ def _write_new(path, data, originals):
         f.write(data)
 
 
+def _write_diagnostic_csv(path, rows, originals):
+    ap = os.path.abspath(path)
+    if os.path.exists(ap):
+        raise BridgeError("La salida ya existe; no se sobrescribe: " + path)
+    if any(ap == os.path.abspath(o) for o in originals):
+        raise BridgeError("La salida no puede ser uno de los archivos de entrada.")
+    with open(ap, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd")
     p1 = sub.add_parser("to-pc"); p1.add_argument("--ps3", required=True); p1.add_argument("--template", required=True); p1.add_argument("--out", required=True)
+    p1.add_argument("--no-view-conversion", action="store_true", help="no decodificar edad ni nacionalidad (bytes crudos)")
+    p1.add_argument("--diagnostic-csv", help="escribe un CSV nuevo con el valor bruto y el valor mostrado de edad y nacionalidad")
+    p1.add_argument("--nationality-ini", help="nationality.ini para nombrar las nacionalidades en el diagnóstico")
     p2 = sub.add_parser("from-pc"); p2.add_argument("--ps3", required=True); p2.add_argument("--pc", required=True); p2.add_argument("--out", required=True)
+    p2.add_argument("--no-view-conversion", action="store_true", help="el archivo se generó sin la vista de edad/nacionalidad")
     p3 = sub.add_parser("check"); p3.add_argument("--ps3", required=True); p3.add_argument("--template", required=True)
+    p3.add_argument("--no-view-conversion", action="store_true")
+    p4 = sub.add_parser("diagnose", help="solo lectura: valor bruto frente a valor mostrado de edad y nacionalidad")
+    p4.add_argument("--ps3", required=True); p4.add_argument("--nationality-ini"); p4.add_argument("--csv-out")
+    p4.add_argument("--player-id", type=int, action="append", default=[], help="muestra el detalle de un jugador (repetible)")
     a = ap.parse_args(argv)
     try:
         if a.cmd == "to-pc":
             ps3, tpl = _read(a.ps3), _read(a.template)
-            data, n = build_pc_file(ps3, tpl)
+            view = not a.no_view_conversion
+            data, n = build_pc_file(ps3, tpl, view=view)
             _write_new(a.out, data, [a.ps3, a.template])
             print("Jugadores convertidos: %d. Archivo para el editor: %s (%d bytes)" % (n, a.out, len(data)))
-            print("AVISO: estadísticas, altura, peso, edad, nacionalidad y demás campos no listados se muestran SIN convertir; no los edites.")
+            if view:
+                print("Vista de solo lectura: edad (+218) y nacionalidad (+216) decodificadas (>> 3) solo en este archivo temporal; no se exportan.")
+            if a.diagnostic_csv:
+                names = load_nationality_names(a.nationality_ini) if a.nationality_ini else None
+                _write_diagnostic_csv(a.diagnostic_csv, view_diagnostics(ps3, names), [a.ps3, a.template, a.out])
+                print("Diagnóstico escrito en", a.diagnostic_csv)
+            print("AVISO: estadísticas, altura, peso y demás campos no listados se muestran SIN convertir; no los edites.")
         elif a.cmd == "from-pc":
             ps3, pc = _read(a.ps3), _read(a.pc)
-            new, rep = export_to_ps3(ps3, pc)
+            new, rep = export_to_ps3(ps3, pc, view=not a.no_view_conversion)
             n_diff = verify_export(ps3, new, rep["changed"])
             _write_new(a.out, new, [a.ps3, a.pc])
             print("Jugadores en el BIN: %d. Modificados: %d %s" % (rep["players"], len(rep["changed"]), rep["changed"][:20]))
@@ -324,11 +454,37 @@ def main(argv=None):
         elif a.cmd == "check":
             ps3, tpl = _read(a.ps3), _read(a.template)
             n = check_ps3(ps3)
-            data, _ = build_pc_file(ps3, tpl)
-            back, rep = export_to_ps3(ps3, data)
+            view = not a.no_view_conversion
+            data, _ = build_pc_file(ps3, tpl, view=view)
+            back, rep = export_to_ps3(ps3, data, view=view)
             ok = back == ps3
             print("BIN válido: %d jugadores. Conversión de ida y vuelta idéntica byte a byte: %s" % (n, "sí" if ok else "NO"))
+            if view:
+                s = summarize_diagnostics(view_diagnostics(ps3))
+                print("Vista de edad: %d..%d años; fuera de 0..100 sin vista: %d, con vista: %d." % (
+                    s["age_shown_min"], s["age_shown_max"], s["out_of_range_without_view"], s["out_of_range_with_view"]))
             return 0 if ok else 1
+        elif a.cmd == "diagnose":
+            ps3 = _read(a.ps3)
+            names = load_nationality_names(a.nationality_ini) if a.nationality_ini else None
+            rows = view_diagnostics(ps3, names)
+            s = summarize_diagnostics(rows)
+            print("Jugadores: %d" % s["players"])
+            print("Edad mostrada: %d..%d años (getter de PC sobre el byte decodificado)" % (s["age_shown_min"], s["age_shown_max"]))
+            print("Fuera del rango 0..100 del control NUDAge: sin vista %d, con vista %d" % (s["out_of_range_without_view"], s["out_of_range_with_view"]))
+            print("Bits bajos distintos de cero: edad %d, nacionalidad %d" % (s["age_low_bits_nonzero"], s["nationality_low_bits_nonzero"]))
+            if names is not None:
+                print("Nacionalidades sin nombre en el .ini: %d jugador(es), ids %s (se conservan sin asignar país)" % (s["unknown_nationality_players"], s["unknown_nationality_ids"]))
+            by_id = {r["player_id"]: r for r in rows}
+            for pid in a.player_id:
+                r = by_id.get(pid)
+                print("ID %d: %s" % (pid, "no está en el BIN" if r is None else
+                      "%s | byte +218 bruto %d -> edad mostrada %d (sin vista %d) | +216 %s -> id %d %s" % (
+                          r["name_latin"], r["age_raw_byte"], r["age_shown"], r["age_without_view"],
+                          r["nationality_raw_u16"], r["nationality_id_shown"], r["nationality_name"])))
+            if a.csv_out:
+                _write_diagnostic_csv(a.csv_out, rows, [a.ps3])
+                print("CSV escrito en", a.csv_out)
         else:
             ap.print_help()
             return 2

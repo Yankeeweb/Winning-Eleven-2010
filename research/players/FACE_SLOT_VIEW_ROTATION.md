@@ -35,7 +35,7 @@ La transformación es una permutación reversible de los 16 bits: los 11 bits de
 
 1. `ps3_to_pc_editor_record()`: convierte HairSlot y FaceSlot al formato que el getter del editor interpreta correctamente.
 2. `export_to_ps3()`: compara cada slot editado con la vista base. Si cambió, deshace la rotación y lo escribe big-endian. Si no cambió, conserva el valor original del BIN.
-3. `view=False`: mantiene la conversión anterior de orden de bytes, sin rotar los slots. Si se exportan cambios creados en ese modo, también hay que usar `view=False`.
+3. `view=False`: mantiene la conversión anterior de orden de bytes, sin rotar los slots. Al exportar, el puente infiere el modo real comparando los slots con ambas representaciones. El argumento `view` queda como fallback si los votos empatan o no hay ninguno.
 4. No se cambia `ps3_to_pc_record()` ni su contrato genérico de conversión de bytes.
 
 ## Pruebas incorporadas
@@ -67,7 +67,7 @@ También se puede iniciar manualmente el workflow `Option File bridge tests` des
 2. No se ha probado en PS3 si cambiar únicamente el índice de cara/pelo basta para que el juego muestre el recurso.
 3. No activar ni alterar flags por inferencia. Los ensayos deben separar: índice de cara solo, índice de pelo solo e índice + flag Special.
 4. La conversión no identifica la estructura interna de `dtoc.img` ni demuestra la correspondencia completa entre índices y recursos gráficos.
-5. La opción `--no-view-conversion` debe coincidir al generar y exportar el archivo temporal; el formato PC no lleva una marca que permita detectar automáticamente un modo distinto.
+5. El Option File PC no lleva una marca de modo. El exportador infiere la representación por mayoría de slots que coinciden con el original; el argumento `view` solo resuelve empates o ausencia de votos. Si hay muy pocos slots intactos o una edición masiva, la inferencia puede no ser concluyente.
 6. Antes de probar en consola: copia de seguridad, SHA-256, tamaño, CRC, diff binario y plan de restauración.
 
 ## Experimento recomendado en PS3
@@ -133,3 +133,15 @@ Esto descarta que low5 sea una función simple y unívoca de cualquiera de esos 
 La distribución de FaceSlot es muy distinta de HairSlot: la variabilidad se concentra casi por completo en el índice 1, mientras que HairSlot presenta variación low5 en 227 índices. Esto es una pista útil para diseñar comparaciones controladas, pero no autoriza a llamar al índice 1 «cara por defecto», ni a interpretar low5 como flags de enlace, activación, variante o estado. Los cinco bits deben seguir preservándose sin cambios.
 
 **Siguiente comparación útil:** dentro del índice FaceSlot 1, buscar jugadores que compartan el mismo valor de HairSlot (índice y low5) pero difieran en FaceSlot.low5, y comparar sus campos +163/+215 y otros campos de apariencia sin atribuirles semántica de antemano. Para HairSlot, repetir el análisis por pares del mismo índice principal y misma combinación de +163/+215; las 464/843 colisiones muestran que esas dos variables por separado no bastan.
+
+
+## Comparación controlada por HairSlot exacto dentro de FaceSlot índice 1
+
+Se profundizó el grupo FaceSlot índice principal 1 (5.741 jugadores), agrupando por la palabra HairSlot completa (índice + low5):
+
+- Hay 1.466 valores HairSlot exactos distintos dentro de ese grupo.
+- En 799 de esos grupos aparecen dos o más valores FaceSlot.low5.
+- En 334 grupos HairSlot exactos, la variación de FaceSlot.low5 persiste incluso dentro de al menos una misma combinación de Activation (+163) y ActivationDefault (+215).
+
+Esto proporciona pares/grupos más controlados que comparar jugadores arbitrarios: comparten HairSlot completo y el mismo par de bytes de activación, pero difieren en FaceSlot.low5. Aun así, no son pares diferenciales del mismo jugador ni prueban qué representa el campo; otros datos del registro también pueden variar. El resultado descarta que FaceSlot.low5 quede determinado únicamente por HairSlot exacto más esos dos campos, dentro de esta muestra.
+

@@ -1,4 +1,5 @@
 name: Option File bridge tests
+# This workflow validates the isolated face/hair slot view rotation branch too.
 
 on:
   push:

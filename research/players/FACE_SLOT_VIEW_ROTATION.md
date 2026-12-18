@@ -1,7 +1,7 @@
 # Informe técnico — Rotación reversible de HairSlot/FaceSlot
 
 **Fecha:** 2026-12-18  
-**Estado:** implementación propuesta en rama aislada; pendiente ejecución de suite y prueba en consola.
+**Estado:** implementación registrada en rama aislada; pendiente resultado de CI y prueba en consola.
 
 
 **Decisión autorizada:** corregir la presentación de los índices de cara y pelo dentro de la capa de vista del puente, sin modificar setters, flags ni el formato PS3 original. La conversión inversa aislada en exportación queda autorizada para que los slots editados desde la vista puedan volver al BIN sin corrupción.

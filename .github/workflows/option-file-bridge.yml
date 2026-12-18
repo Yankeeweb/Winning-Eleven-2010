@@ -2,7 +2,7 @@ name: Option File bridge tests
 
 on:
   push:
-    branches: ["main", "fix/option-file-id-mapping"]
+    branches: ["main", "fix/option-file-id-mapping", "feature/face-slot-view-rotation"]
   pull_request:
   workflow_dispatch:
 

@@ -375,3 +375,12 @@ La comparación directa por ID entre las tablas principales de `BLJM60176EEDIT.B
 Como control, HairSlot.low5 sí cambia en un caso: DE SUTTER (ID 38838), de 0 a 31. Esto confirma que no debe generalizarse la estabilidad observada en FaceSlot a HairSlot. La comparación no determina la semántica de low5; conservar los bits intactos.
 
 Informe: [resultado exacto de FaceSlot.low5 entre BLJM60176 y BLJM60224](FACE_SLOT_CROSS_EDITION_LOW5_RESULT.md).
+
+
+### Flujo de llamadas a slots y modo facial en ambas rutas de guardado — 2026-12-18
+
+Se reexaminó el IL de `PRO EVO Editing Studio 2010.exe` y se confirmó que `Read_data_players_OF`, `Save_Players_OF` y `Save_Players_04` copian registros de 220 bytes y los asignan directamente a `Player10.playerData`, sin byte-swap observado en esas rutas. Los dos guardados llaman a HairSlot y FaceSlot, luego a HasLinkedFace y HasLinkedHair, y finalmente a FaceMode. Los setters de enlace almacenan booleanos privados que consume `set_FaceMode`; este último es quien transforma Activation (+163) y ActivationDefault (+215).
+
+Esto confirma que el orden de las llamadas importa para reproducir el comportamiento del editor, pero no valida el contrato de escritura little-endian de los slots como formato PS3. Se mantiene el puente con conversión reversible propia y preservación de low5; no usar directamente los setters DLL para escribir los índices PS3.
+
+Informe: [confirmación del flujo de llamadas a slots y apariencia](SLOT_ACCESSOR_CALLER_FLOW_CONFIRMATION.md).

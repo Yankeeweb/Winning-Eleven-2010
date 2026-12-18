@@ -299,7 +299,9 @@ def export_to_ps3(ps3, pc_edited, view=True):
         for off in (164, 166):
             if edit[off:off + 2] != base[off:off + 2]:
                 pc_slot = struct.unpack_from("<H", edit, off)[0]
-                ps3_slot = rotate_pc_slot_to_ps3(pc_slot)
+                # Solo se desrota si el archivo temporal se creó con la vista activa.
+                # En view=False el editor recibió el valor de 16 bits sin rotación.
+                ps3_slot = rotate_pc_slot_to_ps3(pc_slot) if view else pc_slot
                 struct.pack_into(">H", new, off, ps3_slot)
                 touched = True
 

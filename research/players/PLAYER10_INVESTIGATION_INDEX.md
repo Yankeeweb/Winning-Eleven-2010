@@ -358,3 +358,6 @@ Nueva comparación sobre los 6.743 registros de `BLJM60224EEDIT.BIN`:
 Esto aporta una diferencia estructural entre ambos slots, pero no identifica el significado de low5 ni demuestra que el índice FaceSlot 1 sea un recurso «por defecto». Mantener todos los bits intactos.
 
 Informe y método: [Comparación de low5 dentro del mismo índice principal](FACE_SLOT_VIEW_ROTATION.md#comparación-de-low5-dentro-del-mismo-índice-principal).
+
+
+La comparación controlada adicional encontró que, dentro de FaceSlot índice 1, 799 de 1.466 valores HairSlot exactos se asocian con varios FaceSlot.low5; en 334 grupos la variación persiste aun fijando Activation (+163) y ActivationDefault (+215). No asignar significado semántico a low5. Ver el detalle en [FACE_SLOT_VIEW_ROTATION.md](FACE_SLOT_VIEW_ROTATION.md).

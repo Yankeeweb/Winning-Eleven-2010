@@ -344,3 +344,17 @@ Puntos que deben prevalecer:
 4. Esta conversión corrige la vista/roundtrip del puente; no demuestra el formato interno de los recursos de `dtoc.img` ni resuelve la correspondencia completa entre índices y recursos.
 
 Código y pruebas: [`aoki_pc_bridge.py`](../../aoki_pc_bridge.py) y [`test_aoki_pc_bridge.py`](../../test_aoki_pc_bridge.py).
+
+
+## 20. Variación low5 dentro de índices FaceSlot/HairSlot — 2026-12-18
+
+Nueva comparación sobre los 6.743 registros de `BLJM60224EEDIT.BIN`:
+
+- HairSlot: 1.094 índices principales; 227 muestran más de un low5 (5.870 registros en esos grupos; máximo 14 variantes por índice).
+- FaceSlot: 1.003 índices principales; solo el índice 1 muestra más de un low5 (5.741 registros y 15 variantes). Los otros 1.002 índices observados tienen un único low5 cada uno.
+- HairSlot.low5 y FaceSlot.low5 coinciden en 2.036/6.743 jugadores (30,19%).
+- Las combinaciones índice + Activation (+163) todavía presentan varios low5 en 464 grupos HairSlot y 13 FaceSlot; índice + ActivationDefault (+215), en 843 grupos HairSlot y 37 FaceSlot.
+
+Esto aporta una diferencia estructural entre ambos slots, pero no identifica el significado de low5 ni demuestra que el índice FaceSlot 1 sea un recurso «por defecto». Mantener todos los bits intactos.
+
+Informe y método: [Comparación de low5 dentro del mismo índice principal](FACE_SLOT_VIEW_ROTATION.md#comparación-de-low5-dentro-del-mismo-índice-principal).

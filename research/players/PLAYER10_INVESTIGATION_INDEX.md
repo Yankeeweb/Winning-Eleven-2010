@@ -361,3 +361,8 @@ Informe y método: [Comparación de low5 dentro del mismo índice principal](FAC
 
 
 La comparación controlada adicional encontró que, dentro de FaceSlot índice 1, 799 de 1.466 valores HairSlot exactos se asocian con varios FaceSlot.low5; en 334 grupos la variación persiste aun fijando Activation (+163) y ActivationDefault (+215). No asignar significado semántico a low5. Ver el detalle en [FACE_SLOT_VIEW_ROTATION.md](FACE_SLOT_VIEW_ROTATION.md).
+
+
+### Comparación byte a byte de FaceSlot.low5 — 2026-12-18
+
+Dentro de FaceSlot índice principal 1, se encontraron 545 subgrupos con la misma tupla `(HairSlot completo, Activation +163, ActivationDefault +215)` y más de un FaceSlot.low5. Son 334 grupos HairSlot distintos y contienen 1.560 pares cruzados. Ningún par difiere solo en FaceSlot: el par más parecido sigue presentando 46 diferencias adicionales en offsets 112–219 y 29 en offsets 0–111. Por lo tanto, el BIN de una sola edición no permite aislar el significado de low5 por correlación. Ver [el informe de comparación byte a byte](FACE_SLOT_VIEW_ROTATION.md#comparación-byte-a-byte-de-los-grupos-controlados).

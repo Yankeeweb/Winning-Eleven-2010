@@ -1,7 +1,7 @@
 # Informe técnico — Rotación reversible de HairSlot/FaceSlot
 
 **Fecha:** 2026-12-18  
-**Estado:** código registrado en rama aislada; revisión estática realizada; CI y prueba en consola pendientes.
+**Estado:** rama aislada. CI #83 aprobó la corrección de exportación `view=False`; CI #84 aprobó el código de inferencia de modo y validó los BIN reales, pero se ejecutó antes de que se añadieran las dos pruebas nuevas de detección. La suite de la punta actual de la rama y la prueba en consola siguen pendientes.
 
 ## Decisión y alcance
 
@@ -84,3 +84,22 @@ También se puede iniciar manualmente el workflow `Option File bridge tests` des
 - [Puente PC/PS3](../../aoki_pc_bridge.py)
 - [Pruebas del puente](../../test_aoki_pc_bridge.py)
 - [Índice de investigación de jugadores](PLAYER10_INVESTIGATION_INDEX.md)
+
+## Auditoría empírica de los cinco bits bajos (BIN Aoki real)
+
+Se revisaron los 6.743 registros de 220 bytes de `BLJM60224EEDIT.BIN`, sin escribir cambios. Para cada slot se separaron el índice (`word >> 5`) y los cinco bits bajos (`word & 0x1F`).
+
+- En HairSlot y FaceSlot, los 6.743 índices apuntan a una entrada existente de `Faces.txt` (1.500 líneas).
+- HairSlot: los únicos valores bajos observados son 0–7 y 25–31. Recuento: 4.014 y 2.729 registros respectivamente.
+- FaceSlot: los únicos valores bajos observados también son 0–7 y 25–31. Recuento: 4.707 y 2.036 registros respectivamente.
+- Por lo tanto, en esta muestra los bits 4 y 3 de la palabra original siempre tienen el mismo valor. Esto es una regularidad empírica, no una interpretación semántica; no se deben normalizar ni borrar esos bits.
+- Los cinco bits bajos de HairSlot y FaceSlot coinciden entre sí en 2.036 jugadores (30,19%). No hay base para asumir que sean un único flag compartido.
+
+La correlación con Activation (+163) y ActivationDefault (+215) no permite asignar un significado simple a esos cinco bits: aparecen varios valores bajos dentro de distintas categorías de Activation. Mantenerlos intactos sigue siendo la decisión segura.
+
+## Exportación: detección del modo real
+
+El Option File PC no contiene una marca que indique si se generó con `view=True` o `view=False`. El exportador ahora compara los slots del archivo editado con las dos representaciones posibles de los slots originales y decide por mayoría entre los slots intactos. Si no hay votos suficientes (por ejemplo, si todos los slots fueron cambiados), utiliza el argumento `view` como fallback. Dos pruebas nuevas cubren el caso en que el indicador de exportación no coincide con el modo real del archivo temporal y el valor editado coincide con la representación alternativa.
+
+**Límite:** en archivos sintéticos o casos extremos con muy pocos slots intactos, el consenso puede empatar; en ese caso no existe información intrínseca suficiente para deducir el modo y se aplica el fallback explícito.
+

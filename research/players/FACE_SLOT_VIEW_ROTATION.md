@@ -103,3 +103,33 @@ El Option File PC no contiene una marca que indique si se generó con `view=True
 
 **Límite:** en archivos sintéticos o casos extremos con muy pocos slots intactos, el consenso puede empatar; en ese caso no existe información intrínseca suficiente para deducir el modo y se aplica el fallback explícito.
 
+
+
+## Comparación de low5 dentro del mismo índice principal (2026-12-18)
+
+Se volvió a recorrer el BIN Aoki completo, agrupando por el índice principal `word >> 5` y contando los valores de `low5 = word & 0x1F` observados dentro de cada índice. Se cruzaron además los valores brutos de Activation (+163) y ActivationDefault (+215). Fuente: `BLJM60224EEDIT.BIN` (6.743 registros de 220 bytes; tabla desde `0xFC`, terminada por ID 0). Lectura exclusivamente; ningún BIN fue modificado.
+
+### Resultado por slot
+
+- **HairSlot:** 1.094 índices principales distintos. En 227 índices aparecen varios valores low5; esos grupos reúnen 5.870 registros. El índice con más variantes muestra 14 valores low5 diferentes.
+- **FaceSlot:** 1.003 índices principales distintos. Solo el índice principal **1** aparece con más de un low5: concentra 5.741 registros y muestra 15 valores low5 diferentes. Los otros 1.002 índices FaceSlot observados aparecen cada uno con un único low5 en esta muestra.
+- La igualdad HairSlot.low5 == FaceSlot.low5 ocurre en 2.036/6.743 jugadores (30,19%). Separando por FaceSlot: 1.338/5.741 (23,31%) cuando el índice FaceSlot es 1; 698/1.002 (69,66%) cuando es otro índice.
+
+### Cruce con Activation y ActivationDefault
+
+Se midió cuántas combinaciones `(índice principal, valor bruto del campo)` contienen más de un low5:
+
+| Slot | Campo | Combinaciones observadas | Combinaciones con varios low5 |
+|---|---|---:|---:|
+| HairSlot | Activation +163 | 1.861 | 464 |
+| HairSlot | ActivationDefault +215 | 2.633 | 843 |
+| FaceSlot | Activation +163 | 1.017 | 13 |
+| FaceSlot | ActivationDefault +215 | 1.042 | 37 |
+
+Esto descarta que low5 sea una función simple y unívoca de cualquiera de esos campos junto con el índice principal, al menos en los registros observados. No descarta una relación más compleja ni demuestra el significado de ningún bit.
+
+### Lectura prudente
+
+La distribución de FaceSlot es muy distinta de HairSlot: la variabilidad se concentra casi por completo en el índice 1, mientras que HairSlot presenta variación low5 en 227 índices. Esto es una pista útil para diseñar comparaciones controladas, pero no autoriza a llamar al índice 1 «cara por defecto», ni a interpretar low5 como flags de enlace, activación, variante o estado. Los cinco bits deben seguir preservándose sin cambios.
+
+**Siguiente comparación útil:** dentro del índice FaceSlot 1, buscar jugadores que compartan el mismo valor de HairSlot (índice y low5) pero difieran en FaceSlot.low5, y comparar sus campos +163/+215 y otros campos de apariencia sin atribuirles semántica de antemano. Para HairSlot, repetir el análisis por pares del mismo índice principal y misma combinación de +163/+215; las 464/843 colisiones muestran que esas dos variables por separado no bastan.

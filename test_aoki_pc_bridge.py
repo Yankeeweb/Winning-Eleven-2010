@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Pruebas sintéticas del puente PS3 <-> Option File; no requieren BIN privados."""
+# Incluye casos de detección automática del modo real de los slots durante exportación.
 import struct
 import unittest
 

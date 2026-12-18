@@ -1,0 +1,1222 @@
+From 2b6daaf5ed0da0341c404341d383fba99e0f0034 Mon Sep 17 00:00:00 2001
+From: "Claude (asistente)" <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 11:44:43 +0000
+Subject: [PATCH 1/2] Face Linker 2010: modulo de lectura (indice y cinco bits
+ inferiores), vista de Faces.txt y edicion reversible
+
+- split_slot/join_slot (slot >> 5 y slot & 31), to_pc_layout (rotacion de 5 bits).
+- Comandos players, show, faces, stats, edit (plan, diff, --dry-run, registro JSON) y undo.
+- Los flags +163/+215 nunca se modifican; el CRC32 se recalcula; nunca se sobrescribe la entrada.
+- 35 pruebas: casos Lucho, Leo Franco y Abe, edicion hair/face/ambos, bytes intactos, undo con SHA-256.
+---
+ face_linker_2010.py      | 613 +++++++++++++++++++++++++++++++++++++++
+ test_face_linker_2010.py | 404 ++++++++++++++++++++++++++
+ 2 files changed, 1017 insertions(+)
+ create mode 100644 face_linker_2010.py
+ create mode 100644 test_face_linker_2010.py
+
+diff --git a/face_linker_2010.py b/face_linker_2010.py
+new file mode 100644
+index 0000000..30bd1c4
+--- /dev/null
++++ b/face_linker_2010.py
+@@ -0,0 +1,613 @@
++# -*- coding: utf-8 -*-
++"""Face Linker 2010 (WE2010 PS3): lectura y edición conservadora de HairSlot y FaceSlot.
++
++Python 3.8+, solo biblioteca estándar. Trabaja sobre un DATA.BIN de WE2010 PS3 descifrado (edición Aoki o base).
++NUNCA sobrescribe el archivo de entrada ni una salida existente.
++
++Formato (ver docs/FACE_LINKER_2010.md para el estado de la evidencia de cada punto):
++  - cabecera: longitud big-endian en +4 (= tamaño - 32), CRC32 big-endian en +8; tabla de jugadores desde 0xFC,
++    registros de 220 bytes terminados por un ID 0 (la validación la hace aoki_pc_bridge.check_ps3)
++  - ID: u32 big-endian en +0
++  - HairSlot en +164 y FaceSlot en +166: u16 big-endian
++  - índice de modelo = slot >> 5 (11 bits); los 5 bits inferiores (slot & 31) se muestran aparte y se CONSERVAN
++    al editar. Su significado NO está establecido: este módulo no les atribuye ninguno.
++  - bytes +163 y +215 (flags de apariencia): se muestran en hexadecimal y NUNCA se modifican.
++
++Uso:
++  python face_linker_2010.py players --ps3 DATA.BIN [--catalog Faces.txt] [--name TEXTO] [--id N] [--csv-out f.csv]
++  python face_linker_2010.py show    --ps3 DATA.BIN --id 72 [--catalog Faces.txt]
++  python face_linker_2010.py faces   --catalog Faces.txt [--search TEXTO] [--ps3 DATA.BIN]
++  python face_linker_2010.py stats   --ps3 DATA.BIN [--catalog Faces.txt]
++  python face_linker_2010.py edit    --ps3 DATA.BIN --catalog Faces.txt --id 72 [--hair-index N] [--face-index M]
++                                     [--edits-csv f.csv] [--dry-run] [--out NUEVO.BIN --log cambios.json]
++  python face_linker_2010.py undo    --ps3 EDITADO.BIN --log cambios.json --out RESTAURADO.BIN
++"""
++from __future__ import annotations
++
++import argparse
++import csv
++import hashlib
++import json
++import os
++import struct
++import sys
++from dataclasses import dataclass, asdict
++from datetime import datetime
++from typing import Dict, List, Optional, Tuple
++
++import aoki_pc_bridge as bridge
++
++TOOL_VERSION = "0.1-solo-slots"
++
++RECORD_SIZE = bridge.REC          # 220
++TABLE_START = bridge.PS3_HEADER   # 0xFC
++ID_OFFSET = 0
++FLAG_A_OFFSET = 163               # flags de apariencia (solo lectura)
++HAIR_OFFSET = 164
++FACE_OFFSET = 166
++FLAG_B_OFFSET = 215               # flags de apariencia (solo lectura)
++NAME_JP = (4, 50)
++NAME_LATIN = (50, 96)
++NAME_SHIRT = (96, 112)
++INDEX_SHIFT = 5
++LOW_MASK = 0x1F
++INDEX_MAX = 0x7FF                 # 11 bits
++# Los recursos de PC (Faces.txt / Map_AFS_PES2010 / FaceRelink del Editing Studio) usan estos desplazamientos.
++# Son referencia de PC: no se ha verificado que los recursos de PS3 tengan el mismo orden.
++PC_FACE_RESOURCE_BASE = 258
++PC_HAIR_RESOURCE_BASE = 3832
++
++EDITABLE_FIELDS = {"hair": HAIR_OFFSET, "face": FACE_OFFSET}
++
++
++class FaceLinkerError(Exception):
++    pass
++
++
++# --- Slots -----------------------------------------------------------------------------------------
++def split_slot(slot: int) -> Tuple[int, int]:
++    """slot de 16 bits -> (índice, cinco bits inferiores)."""
++    if not 0 <= slot <= 0xFFFF:
++        raise FaceLinkerError("El slot debe caber en 16 bits.")
++    return slot >> INDEX_SHIFT, slot & LOW_MASK
++
++
++def join_slot(index: int, low5: int) -> int:
++    """(índice, cinco bits inferiores) -> slot de 16 bits."""
++    if not 0 <= index <= INDEX_MAX:
++        raise FaceLinkerError("Índice fuera del rango de 11 bits: %d" % index)
++    if not 0 <= low5 <= LOW_MASK:
++        raise FaceLinkerError("Los bits inferiores deben caber en 5 bits: %d" % low5)
++    return (index << INDEX_SHIFT) | low5
++
++
++def to_pc_layout(slot: int) -> int:
++    """Disposición que lee la DLL de PC: ((slot & 31) << 11) | (slot >> 5), es decir una rotación de 5 bits.
++    `PES2010Lib.Player10.get_HairSlot` devuelve `u16 % 2048`: con esta disposición equivale al índice de PS3."""
++    return ((slot & LOW_MASK) << 11) | (slot >> INDEX_SHIFT)
++
++
++def from_pc_layout(value: int) -> int:
++    """Inversa de to_pc_layout."""
++    return ((value & 0x7FF) << INDEX_SHIFT) | (value >> 11)
++
++
++# --- Catálogo Faces.txt ----------------------------------------------------------------------------
++@dataclass
++class FaceEntry:
++    index: int            # 1-based: la línea n de Faces.txt es el índice n
++    label: str
++    placeholder: bool     # línea compuesta solo por asteriscos
++
++    @property
++    def pc_face_resource(self) -> int:
++        return self.index + PC_FACE_RESOURCE_BASE
++
++    @property
++    def pc_hair_resource(self) -> int:
++        return self.index + PC_HAIR_RESOURCE_BASE
++
++
++class FacesCatalog:
++    def __init__(self, entries: List[FaceEntry]):
++        self.entries = entries
++        self._by_index = {e.index: e for e in entries}
++
++    def __len__(self) -> int:
++        return len(self.entries)
++
++    def get(self, index: int) -> Optional[FaceEntry]:
++        return self._by_index.get(index)
++
++    def label(self, index: int) -> str:
++        e = self.get(index)
++        return "(fuera del catálogo)" if e is None else e.label
++
++    def search(self, text: str) -> List[FaceEntry]:
++        t = text.strip().upper()
++        return [e for e in self.entries if t in e.label.upper()]
++
++    def duplicate_labels(self) -> Dict[str, List[int]]:
++        seen: Dict[str, List[int]] = {}
++        for e in self.entries:
++            if not e.placeholder:
++                seen.setdefault(e.label.strip().upper(), []).append(e.index)
++        return {k: v for k, v in seen.items() if len(v) > 1}
++
++    def placeholders(self) -> List[int]:
++        return [e.index for e in self.entries if e.placeholder]
++
++
++def load_faces(path: str) -> FacesCatalog:
++    """Lee Faces.txt (una etiqueta por línea; el número de línea, desde 1, es el índice)."""
++    with open(path, encoding="utf-8-sig", errors="replace") as f:
++        lines = f.read().split("\n")
++    while lines and not lines[-1].strip():
++        lines.pop()
++    if not lines:
++        raise FaceLinkerError("Faces.txt está vacío.")
++    entries = []
++    for i, raw in enumerate(lines, start=1):
++        label = raw.rstrip("\r").strip()
++        entries.append(FaceEntry(i, label, bool(label) and set(label) == {"*"}))
++    return FacesCatalog(entries)
++
++
++# --- Jugadores -------------------------------------------------------------------------------------
++def _text(raw: bytes) -> str:
++    return raw.split(b"\x00")[0].decode("utf-8", "replace")
++
++
++@dataclass
++class PlayerAppearance:
++    record_index: int
++    player_id: int
++    name_jp: str
++    name_latin: str
++    shirt_name: str
++    hair_slot: int
++    face_slot: int
++    hair_index: int
++    hair_low5: int
++    face_index: int
++    face_low5: int
++    flag_a: int
++    flag_b: int
++
++    def flags_hex(self) -> str:
++        return "A(+163)=0x%02X B(+215)=0x%02X" % (self.flag_a, self.flag_b)
++
++
++def open_table(data: bytes) -> int:
++    """Valida cabecera, longitud, CRC y tabla (IDs crecientes, ID 0 final). Devuelve la cantidad de jugadores."""
++    try:
++        return bridge.check_ps3(data)
++    except bridge.BridgeError as e:
++        raise FaceLinkerError("Archivo incompatible o dañado: %s" % e)
++
++
++def record_offset(record_index: int) -> int:
++    return TABLE_START + RECORD_SIZE * record_index
++
++
++def read_players(data: bytes) -> List[PlayerAppearance]:
++    n = open_table(data)
++    players = []
++    for i in range(n):
++        off = record_offset(i)
++        rec = data[off:off + RECORD_SIZE]
++        hair = struct.unpack_from(">H", rec, HAIR_OFFSET)[0]
++        face = struct.unpack_from(">H", rec, FACE_OFFSET)[0]
++        hi, hl = split_slot(hair)
++        fi, fl = split_slot(face)
++        players.append(PlayerAppearance(
++            i, struct.unpack_from(">I", rec, ID_OFFSET)[0],
++            _text(rec[NAME_JP[0]:NAME_JP[1]]), _text(rec[NAME_LATIN[0]:NAME_LATIN[1]]),
++            _text(rec[NAME_SHIRT[0]:NAME_SHIRT[1]]),
++            hair, face, hi, hl, fi, fl, rec[FLAG_A_OFFSET], rec[FLAG_B_OFFSET]))
++    return players
++
++
++def find_player(players: List[PlayerAppearance], player_id: int) -> PlayerAppearance:
++    for p in players:
++        if p.player_id == player_id:
++            return p
++    raise FaceLinkerError("El ID %d no está en la tabla." % player_id)
++
++
++# --- Edición reversible ----------------------------------------------------------------------------
++@dataclass
++class Edit:
++    player_id: int
++    hair_index: Optional[int] = None
++    face_index: Optional[int] = None
++
++
++@dataclass
++class PlanRow:
++    player_id: int
++    record_index: Optional[int]
++    name: str
++    field: str            # "hair" o "face"
++    old_slot: Optional[int]
++    new_slot: Optional[int]
++    old_index: Optional[int]
++    new_index: Optional[int]
++    low5: Optional[int]
++    status: str           # LISTO / SIN CAMBIOS / ERROR
++    detail: str
++
++
++def plan_edits(data: bytes, edits: List[Edit], catalog: Optional[FacesCatalog] = None,
++               allow_placeholder: bool = False) -> List[PlanRow]:
++    """Prepara la edición sin escribir nada. Cada cambio conserva los 5 bits inferiores del slot actual."""
++    players = read_players(data)
++    by_id = {p.player_id: p for p in players}
++    rows: List[PlanRow] = []
++    for e in edits:
++        p = by_id.get(e.player_id)
++        for field, new_index in (("hair", e.hair_index), ("face", e.face_index)):
++            if new_index is None:
++                continue
++            if p is None:
++                rows.append(PlanRow(e.player_id, None, "", field, None, None, None, new_index, None, "ERROR",
++                                    "El ID no está en la tabla"))
++                continue
++            old_slot = p.hair_slot if field == "hair" else p.face_slot
++            old_index, low5 = split_slot(old_slot)
++            name = p.name_latin or p.name_jp
++            if not 1 <= new_index <= INDEX_MAX:
++                rows.append(PlanRow(p.player_id, p.record_index, name, field, old_slot, None, old_index, new_index,
++                                    low5, "ERROR", "Índice fuera de 1..%d" % INDEX_MAX))
++                continue
++            if catalog is not None:
++                entry = catalog.get(new_index)
++                if entry is None:
++                    rows.append(PlanRow(p.player_id, p.record_index, name, field, old_slot, None, old_index, new_index,
++                                        low5, "ERROR", "El índice no existe en el catálogo (%d entradas)" % len(catalog)))
++                    continue
++                if entry.placeholder and not allow_placeholder:
++                    rows.append(PlanRow(p.player_id, p.record_index, name, field, old_slot, None, old_index, new_index,
++                                        low5, "ERROR", "El índice %d es una línea vacía de Faces.txt (%s)" % (new_index, entry.label)))
++                    continue
++            new_slot = join_slot(new_index, low5)
++            if new_slot == old_slot:
++                rows.append(PlanRow(p.player_id, p.record_index, name, field, old_slot, new_slot, old_index, new_index,
++                                    low5, "SIN CAMBIOS", "La asignación ya coincide"))
++            else:
++                rows.append(PlanRow(p.player_id, p.record_index, name, field, old_slot, new_slot, old_index, new_index,
++                                    low5, "LISTO", "índice %d -> %d, bits inferiores 0x%02X conservados" % (old_index, new_index, low5)))
++    return rows
++
++
++def apply_plan(data: bytes, rows: List[PlanRow]) -> bytes:
++    """Devuelve una copia con las filas LISTO aplicadas y el CRC32 recalculado. No toca flags ni otros bytes."""
++    ready = [r for r in rows if r.status == "LISTO"]
++    if not ready:
++        raise FaceLinkerError("No hay cambios que aplicar.")
++    out = bytearray(data)
++    for r in ready:
++        off = record_offset(r.record_index) + EDITABLE_FIELDS[r.field]
++        struct.pack_into(">H", out, off, r.new_slot)
++    return bridge.fix_ps3_crc(bytes(out))
++
++
++def diff_bytes(before: bytes, after: bytes) -> List[Dict[str, object]]:
++    """Lista de diferencias byte a byte con la región a la que pertenece cada una."""
++    if len(before) != len(after):
++        raise FaceLinkerError("Los archivos tienen distinto tamaño.")
++    n = bridge.check_ps3(before)
++    rows = []
++    for off in range(len(before)):
++        if before[off] == after[off]:
++            continue
++        if 8 <= off < 12:
++            region = "cabecera: CRC32"
++        elif TABLE_START <= off < TABLE_START + RECORD_SIZE * n:
++            rec, rel = divmod(off - TABLE_START, RECORD_SIZE)
++            pid = struct.unpack_from(">I", before, record_offset(rec))[0]
++            field = {HAIR_OFFSET: "HairSlot", HAIR_OFFSET + 1: "HairSlot", FACE_OFFSET: "FaceSlot",
++                     FACE_OFFSET + 1: "FaceSlot"}.get(rel, "otro campo")
++            region = "jugador %d, +%d (%s)" % (pid, rel, field)
++        else:
++            region = "fuera de la tabla de jugadores"
++        rows.append({"offset": off, "before": before[off], "after": after[off], "region": region})
++    return rows
++
++
++def verify_edit(before: bytes, after: bytes, rows: List[PlanRow]) -> List[str]:
++    """Comprueba que solo cambiaron los slots aprobados y el CRC, y que las asignaciones se releen bien."""
++    errors: List[str] = []
++    if len(before) != len(after):
++        return ["Cambió el tamaño del archivo"]
++    allowed = set(range(8, 12))
++    for r in rows:
++        if r.status == "LISTO":
++            off = record_offset(r.record_index) + EDITABLE_FIELDS[r.field]
++            allowed.update((off, off + 1))
++    stray = [i for i in range(len(before)) if before[i] != after[i] and i not in allowed]
++    if stray:
++        errors.append("Se modificaron %d bytes fuera de los campos autorizados (primero: 0x%X)" % (len(stray), stray[0]))
++    try:
++        pb, pa = read_players(before), read_players(after)
++    except FaceLinkerError as e:
++        return errors + ["El archivo resultante no es válido: %s" % e]
++    if len(pb) != len(pa):
++        errors.append("Cambió la cantidad de jugadores")
++        return errors
++    for b, a in zip(pb, pa):
++        if (b.player_id, b.flag_a, b.flag_b) != (a.player_id, a.flag_a, a.flag_b):
++            errors.append("ID %d: cambió el ID o un flag de apariencia" % b.player_id)
++    by_id = {p.player_id: p for p in pa}
++    for r in rows:
++        if r.status != "LISTO":
++            continue
++        p = by_id[r.player_id]
++        got = (p.hair_index, p.hair_low5) if r.field == "hair" else (p.face_index, p.face_low5)
++        if got != (r.new_index, r.low5):
++            errors.append("ID %d %s: releído %s, esperado %s" % (r.player_id, r.field, got, (r.new_index, r.low5)))
++    return errors
++
++
++def sha256(data: bytes) -> str:
++    return hashlib.sha256(data).hexdigest()
++
++
++def build_log(original: bytes, edited: bytes, rows: List[PlanRow], source: str = "") -> Dict[str, object]:
++    return {
++        "tool": "face_linker_2010", "version": TOOL_VERSION,
++        "created": datetime.now().isoformat(timespec="seconds"),
++        "input_file": os.path.basename(source), "input_sha256": sha256(original), "output_sha256": sha256(edited),
++        "note": "Solo se modifican HairSlot/FaceSlot (índice << 5, bits inferiores conservados) y el CRC32; "
++                "los flags +163/+215 no se tocan.",
++        "changes": [asdict(r) for r in rows if r.status == "LISTO"],
++    }
++
++
++def undo_from_log(edited: bytes, log: Dict[str, object]) -> bytes:
++    """Restaura el archivo original a partir del archivo editado y su registro. Comprueba hashes antes y después."""
++    if sha256(edited) != log["output_sha256"]:
++        raise FaceLinkerError("El archivo no coincide con el generado por esta edición (SHA-256 distinto); no se restaura.")
++    out = bytearray(edited)
++    for c in log["changes"]:
++        off = record_offset(c["record_index"]) + EDITABLE_FIELDS[c["field"]]
++        current = struct.unpack_from(">H", out, off)[0]
++        if current != c["new_slot"]:
++            raise FaceLinkerError("ID %d: el slot actual no coincide con el registrado." % c["player_id"])
++        struct.pack_into(">H", out, off, c["old_slot"])
++    restored = bridge.fix_ps3_crc(bytes(out))
++    if sha256(restored) != log["input_sha256"]:
++        raise FaceLinkerError("La restauración no reproduce el original (SHA-256 distinto).")
++    return restored
++
++
++# --- Resúmenes -------------------------------------------------------------------------------------
++def usage_counts(players: List[PlayerAppearance]) -> Tuple[Dict[int, int], Dict[int, int]]:
++    hair: Dict[int, int] = {}
++    face: Dict[int, int] = {}
++    for p in players:
++        hair[p.hair_index] = hair.get(p.hair_index, 0) + 1
++        face[p.face_index] = face.get(p.face_index, 0) + 1
++    return hair, face
++
++
++def summarize(players: List[PlayerAppearance], catalog: Optional[FacesCatalog] = None) -> Dict[str, object]:
++    s: Dict[str, object] = {
++        "players": len(players),
++        "hair_low5_values": sorted({p.hair_low5 for p in players}),
++        "face_low5_values": sorted({p.face_low5 for p in players}),
++        "hair_index_min_max": (min(p.hair_index for p in players), max(p.hair_index for p in players)),
++        "face_index_min_max": (min(p.face_index for p in players), max(p.face_index for p in players)),
++        "hair_index_zero": sum(p.hair_index == 0 for p in players),
++        "face_index_zero": sum(p.face_index == 0 for p in players),
++        "hair_equals_face_slot": sum(p.hair_slot == p.face_slot for p in players),
++        "hair_equals_face_index": sum(p.hair_index == p.face_index for p in players),
++        "flag_a_top": sorted(_count(p.flag_a for p in players).items(), key=lambda kv: -kv[1])[:6],
++        "flag_b_top": sorted(_count(p.flag_b for p in players).items(), key=lambda kv: -kv[1])[:6],
++    }
++    if catalog is not None:
++        s["hair_outside_catalog"] = sum(catalog.get(p.hair_index) is None for p in players)
++        s["face_outside_catalog"] = sum(catalog.get(p.face_index) is None for p in players)
++        s["hair_on_placeholder"] = sum(bool(catalog.get(p.hair_index) and catalog.get(p.hair_index).placeholder) for p in players)
++        s["face_on_placeholder"] = sum(bool(catalog.get(p.face_index) and catalog.get(p.face_index).placeholder) for p in players)
++    return s
++
++
++def _count(values) -> Dict[int, int]:
++    d: Dict[int, int] = {}
++    for v in values:
++        d[v] = d.get(v, 0) + 1
++    return d
++
++
++# --- Entrada/salida y CLI --------------------------------------------------------------------------
++def _read(path: str) -> bytes:
++    with open(path, "rb") as f:
++        return f.read()
++
++
++def _write_new(path: str, data: bytes, inputs: List[str]) -> None:
++    ap = os.path.abspath(path)
++    if os.path.exists(ap):
++        raise FaceLinkerError("La salida ya existe; no se sobrescribe: " + path)
++    if ap in [os.path.abspath(i) for i in inputs if i]:
++        raise FaceLinkerError("La salida no puede coincidir con un archivo de entrada.")
++    with open(ap, "wb") as f:
++        f.write(data)
++
++
++def _slot_text(index: int, low5: int, slot: int, catalog: Optional[FacesCatalog]) -> str:
++    label = "" if catalog is None else "  %s" % catalog.label(index)
++    return "0x%04X = índice %d + bits 0x%02X%s" % (slot, index, low5, label)
++
++
++def parse_edits_csv(path: str) -> List[Edit]:
++    edits = []
++    with open(path, encoding="utf-8-sig", newline="") as f:
++        reader = csv.DictReader(f, delimiter=";")
++        need = {"player_id", "hair_index", "face_index"}
++        if not reader.fieldnames or not need <= set(reader.fieldnames):
++            raise FaceLinkerError("El CSV debe tener el encabezado: player_id;hair_index;face_index")
++        for n, row in enumerate(reader, start=2):
++            def val(k):
++                v = (row.get(k) or "").strip()
++                return int(v) if v else None
++            try:
++                edits.append(Edit(int(row["player_id"]), val("hair_index"), val("face_index")))
++            except ValueError:
++                raise FaceLinkerError("Fila %d del CSV con un valor no numérico." % n)
++    return edits
++
++
++def _print_plan(rows: List[PlanRow], catalog: Optional[FacesCatalog]) -> None:
++    for r in rows:
++        extra = ""
++        if catalog is not None and r.new_index is not None:
++            extra = "  [%s -> %s]" % (catalog.label(r.old_index) if r.old_index is not None else "?", catalog.label(r.new_index))
++        print("%-11s ID %-7d %-16s %-4s %s%s" % (r.status, r.player_id, r.name[:16], r.field, r.detail, extra))
++
++
++def run(args: argparse.Namespace) -> int:
++    catalog = load_faces(args.catalog) if getattr(args, "catalog", None) else None
++    if args.cmd == "faces":
++        if catalog is None:
++            raise FaceLinkerError("Indica --catalog Faces.txt")
++        used_h = used_f = {}
++        if args.ps3:
++            used_h, used_f = usage_counts(read_players(_read(args.ps3)))
++        entries = catalog.search(args.search) if args.search else catalog.entries
++        print("Faces.txt: %d entradas, %d líneas vacías (********), %d etiquetas repetidas." % (
++            len(catalog), len(catalog.placeholders()), len(catalog.duplicate_labels())))
++        print("Recursos PC = índice + %d (cara) / + %d (peinado), según Map_AFS y FaceRelink de PC; no verificados en PS3." % (
++            PC_FACE_RESOURCE_BASE, PC_HAIR_RESOURCE_BASE))
++        print("%5s  %-26s %-6s %6s %6s%s" % ("índ.", "etiqueta", "vacía", "cara", "pelo", "   usos(pelo/cara)" if args.ps3 else ""))
++        for e in entries[: args.limit]:
++            tail = "   %d/%d" % (used_h.get(e.index, 0), used_f.get(e.index, 0)) if args.ps3 else ""
++            print("%5d  %-26s %-6s %6d %6d%s" % (e.index, e.label[:26], "sí" if e.placeholder else "", e.pc_face_resource, e.pc_hair_resource, tail))
++        if len(entries) > args.limit:
++            print("... %d entradas más (usa --limit)" % (len(entries) - args.limit))
++        return 0
++    data = _read(args.ps3)
++    before_hash = sha256(data)
++    players = read_players(data)
++    if args.cmd == "players":
++        sel = players
++        if args.id is not None:
++            sel = [p for p in sel if p.player_id == args.id]
++        if args.name:
++            t = args.name.upper()
++            sel = [p for p in sel if t in p.name_latin.upper() or t in p.name_jp.upper() or t in p.shirt_name.upper()]
++        if args.csv_out:
++            rows = []
++            for p in sel:
++                d = asdict(p)
++                d["hair_slot"] = "0x%04X" % p.hair_slot
++                d["face_slot"] = "0x%04X" % p.face_slot
++                d["flag_a"] = "0x%02X" % p.flag_a
++                d["flag_b"] = "0x%02X" % p.flag_b
++                d["hair_label"] = catalog.label(p.hair_index) if catalog else ""
++                d["face_label"] = catalog.label(p.face_index) if catalog else ""
++                rows.append(d)
++            ap = os.path.abspath(args.csv_out)
++            if os.path.exists(ap):
++                raise FaceLinkerError("La salida ya existe; no se sobrescribe: " + args.csv_out)
++            with open(ap, "w", encoding="utf-8", newline="") as f:
++                w = csv.DictWriter(f, fieldnames=list(rows[0].keys()), delimiter=";")
++                w.writeheader(); w.writerows(rows)
++            print("CSV escrito en", args.csv_out)
++        print("%6s %-6s %-20s %-6s %5s %-4s %-6s %5s %-4s %s" % ("ID", "reg.", "nombre", "Hair", "índ.", "bits", "Face", "índ.", "bits", "flags"))
++        for p in sel[: args.limit]:
++            print("%6d %-6d %-20s 0x%04X %5d 0x%02X 0x%04X %5d 0x%02X %s" % (
++                p.player_id, p.record_index, (p.name_latin or p.name_jp)[:20], p.hair_slot, p.hair_index, p.hair_low5,
++                p.face_slot, p.face_index, p.face_low5, p.flags_hex()))
++        if len(sel) > args.limit:
++            print("... %d jugadores más (usa --limit)" % (len(sel) - args.limit))
++    elif args.cmd == "show":
++        p = find_player(players, args.id)
++        print("ID %d  registro %d  %s / %s / camiseta %s" % (p.player_id, p.record_index, p.name_latin, p.name_jp, p.shirt_name))
++        print("HairSlot  +%d: %s" % (HAIR_OFFSET, _slot_text(p.hair_index, p.hair_low5, p.hair_slot, catalog)))
++        print("FaceSlot  +%d: %s" % (FACE_OFFSET, _slot_text(p.face_index, p.face_low5, p.face_slot, catalog)))
++        print("Disposición de PC (rotación de 5 bits): hair 0x%04X, face 0x%04X" % (to_pc_layout(p.hair_slot), to_pc_layout(p.face_slot)))
++        print("Flags de apariencia (solo lectura): %s" % p.flags_hex())
++    elif args.cmd == "stats":
++        for k, v in summarize(players, catalog).items():
++            print("%-24s %s" % (k, v))
++    elif args.cmd == "edit":
++        edits = parse_edits_csv(args.edits_csv) if args.edits_csv else []
++        if args.id is not None:
++            edits.append(Edit(args.id, args.hair_index, args.face_index))
++        if not edits:
++            raise FaceLinkerError("Indica --id con --hair-index/--face-index, o --edits-csv.")
++        rows = plan_edits(data, edits, catalog, allow_placeholder=args.allow_placeholder)
++        _print_plan(rows, catalog)
++        ready = [r for r in rows if r.status == "LISTO"]
++        if any(r.status == "ERROR" for r in rows):
++            print("Hay errores en el plan: no se genera ningún archivo.")
++            return 1
++        if not ready:
++            print("No hay cambios que aplicar.")
++            return 0
++        edited = apply_plan(data, rows)
++        problems = verify_edit(data, edited, rows)
++        if problems:
++            raise FaceLinkerError("Verificación fallida: " + "; ".join(problems))
++        diffs = diff_bytes(data, edited)
++        print("Diff: %d bytes distintos (%d de CRC)." % (len(diffs), sum(d["region"] == "cabecera: CRC32" for d in diffs)))
++        for d in diffs:
++            print("  0x%06X  %02X -> %02X  %s" % (d["offset"], d["before"], d["after"], d["region"]))
++        if args.dry_run or not args.out:
++            print("Vista previa: no se escribió ningún archivo (usa --out y --log para generarlo).")
++            return 0
++        if not args.log:
++            raise FaceLinkerError("Para escribir el archivo hay que indicar también --log.")
++        log = build_log(data, edited, rows, args.ps3)
++        _write_new(args.out, edited, [args.ps3, args.edits_csv or ""])
++        lp = os.path.abspath(args.log)
++        if os.path.exists(lp):
++            raise FaceLinkerError("El registro ya existe; no se sobrescribe: " + args.log)
++        with open(lp, "w", encoding="utf-8") as f:
++            json.dump(log, f, ensure_ascii=False, indent=2)
++        print("Archivo nuevo: %s (SHA-256 %s)\nRegistro: %s" % (args.out, log["output_sha256"][:16], args.log))
++        print("Verificado: solo cambiaron los slots aprobados y el CRC; los flags no se tocaron.")
++    elif args.cmd == "undo":
++        with open(args.log, encoding="utf-8") as f:
++            log = json.load(f)
++        restored = undo_from_log(data, log)
++        _write_new(args.out, restored, [args.ps3])
++        print("Restaurado en %s: SHA-256 %s (coincide con el original)" % (args.out, sha256(restored)[:16]))
++    if sha256(_read(args.ps3)) != before_hash:
++        raise FaceLinkerError("El archivo de entrada cambió durante la ejecución (no debería ocurrir).")
++    return 0
++
++
++def build_parser() -> argparse.ArgumentParser:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    sub = ap.add_subparsers(dest="cmd")
++    p = sub.add_parser("players"); p.add_argument("--ps3", required=True); p.add_argument("--catalog")
++    p.add_argument("--id", type=int); p.add_argument("--name"); p.add_argument("--csv-out"); p.add_argument("--limit", type=int, default=40)
++    s = sub.add_parser("show"); s.add_argument("--ps3", required=True); s.add_argument("--catalog"); s.add_argument("--id", type=int, required=True)
++    f = sub.add_parser("faces"); f.add_argument("--catalog", required=True); f.add_argument("--search"); f.add_argument("--ps3"); f.add_argument("--limit", type=int, default=60)
++    t = sub.add_parser("stats"); t.add_argument("--ps3", required=True); t.add_argument("--catalog")
++    e = sub.add_parser("edit"); e.add_argument("--ps3", required=True); e.add_argument("--catalog")
++    e.add_argument("--id", type=int); e.add_argument("--hair-index", type=int); e.add_argument("--face-index", type=int)
++    e.add_argument("--edits-csv"); e.add_argument("--dry-run", action="store_true"); e.add_argument("--out"); e.add_argument("--log")
++    e.add_argument("--allow-placeholder", action="store_true", help="permite índices cuya línea de Faces.txt es ********")
++    u = sub.add_parser("undo"); u.add_argument("--ps3", required=True); u.add_argument("--log", required=True); u.add_argument("--out", required=True)
++    return ap
++
++
++def main(argv=None) -> int:
++    ap = build_parser()
++    args = ap.parse_args(argv)
++    if not args.cmd:
++        ap.print_help()
++        return 2
++    try:
++        return run(args)
++    except FaceLinkerError as e:
++        print("ERROR:", e, file=sys.stderr)
++        return 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/test_face_linker_2010.py b/test_face_linker_2010.py
+new file mode 100644
+index 0000000..fec7c79
+--- /dev/null
++++ b/test_face_linker_2010.py
+@@ -0,0 +1,404 @@
++# -*- coding: utf-8 -*-
++"""Pruebas de face_linker_2010.py.
++
++Sintéticas (sin archivos del juego) y con archivos reales del repositorio, que se omiten si faltan:
++  BLJM60224EEDIT.BIN (o la ruta de WE2010_AOKI_BIN, p. ej. la base maestra del 14-12) y Faces.txt.
++
++  python -m unittest -v test_face_linker_2010
++"""
++import contextlib
++import io
++import json
++import os
++import struct
++import tempfile
++import unittest
++
++import aoki_pc_bridge as bridge
++import face_linker_2010 as fl
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++BIN_PATH = os.environ.get("WE2010_AOKI_BIN", os.path.join(HERE, "BLJM60224EEDIT.BIN"))
++FACES_PATH = os.path.join(HERE, "Faces.txt")
++
++
++# --- Constructor de BIN sintético ------------------------------------------------------------------
++def build_bin(players, trailing=2000):
++    """players: lista de dicts con id, name, hair, face y opcionalmente a, b. IDs crecientes; termina con ID 0."""
++    size = fl.TABLE_START + fl.RECORD_SIZE * (len(players) + 1) + trailing
++    d = bytearray(size)
++    d[:4] = bridge.MAGIC
++    struct.pack_into(">I", d, 4, size - 32)
++    for i, p in enumerate(players):
++        o = fl.record_offset(i)
++        struct.pack_into(">I", d, o, p["id"])
++        d[o + 4:o + 4 + len(p["name"])] = p["name"].encode()
++        d[o + 50:o + 50 + len(p["name"])] = p["name"].encode()
++        d[o + 96:o + 96 + len(p["name"])] = p["name"].encode()
++        struct.pack_into(">H", d, o + fl.HAIR_OFFSET, p["hair"])
++        struct.pack_into(">H", d, o + fl.FACE_OFFSET, p["face"])
++        d[o + fl.FLAG_A_OFFSET] = p.get("a", 0x80)
++        d[o + fl.FLAG_B_OFFSET] = p.get("b", 0x06)
++        for k in (118, 150, 201, 218):          # bytes que no deben cambiar nunca
++            d[o + k] = (p["id"] + k) & 0xFF
++    tail = fl.TABLE_START + fl.RECORD_SIZE * (len(players) + 1)
++    d[tail:] = bytes((i * 7 + 3) & 0xFF for i in range(len(d) - tail))   # bloques posteriores, no son jugadores
++    return bridge.fix_ps3_crc(bytes(d))
++
++
++def sample_players():
++    return [
++        {"id": 100, "name": "ALFA", "hair": (36 << 5) | 0, "face": (36 << 5) | 1},
++        {"id": 200, "name": "BETA", "hair": (37 << 5) | 3, "face": (37 << 5) | 0},
++        {"id": 300, "name": "GAMMA", "hair": (593 << 5) | 0, "face": (593 << 5) | 29},
++        {"id": 400, "name": "DELTA", "hair": (1 << 5) | 0, "face": (1 << 5) | 25},
++    ]
++
++
++def sample_catalog():
++    lines = ["CARA%d" % i for i in range(1, 1501)]
++    lines[35] = "LUCHO"
++    lines[36] = "LEO FRANCO"
++    lines[592] = "ABE"
++    for i in (1000, 1001):
++        lines[i] = "********"
++    path = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8")
++    path.write("\r\n".join(lines) + "\r\n")
++    path.close()
++    return path.name
++
++
++# --- Slots -----------------------------------------------------------------------------------------
++class TestSlots(unittest.TestCase):
++    def test_split_and_join_are_inverse_for_every_16_bit_value(self):
++        for slot in range(0x10000):
++            idx, low = fl.split_slot(slot)
++            self.assertEqual(fl.join_slot(idx, low), slot)
++
++    def test_index_is_slot_shift_5_and_low_bits_are_separate(self):
++        self.assertEqual(fl.split_slot(0x4A20), (593, 0))
++        self.assertEqual(fl.split_slot(0x0481), (36, 1))
++        self.assertEqual(fl.split_slot(0x04A3), (37, 3))
++        self.assertEqual(fl.split_slot(0x04BF), (37, 31))
++
++    def test_pc_layout_is_a_five_bit_rotation_and_dll_modulus_equals_index(self):
++        for slot in range(0x10000):
++            self.assertEqual(fl.from_pc_layout(fl.to_pc_layout(slot)), slot)
++            self.assertEqual(fl.to_pc_layout(slot) % 2048, slot >> 5)     # lo que calcula get_HairSlot de la DLL
++        self.assertEqual(fl.to_pc_layout(0x4A20), 593)
++
++    def test_out_of_range_values_are_rejected(self):
++        with self.assertRaises(fl.FaceLinkerError): fl.join_slot(2048, 0)
++        with self.assertRaises(fl.FaceLinkerError): fl.join_slot(1, 32)
++        with self.assertRaises(fl.FaceLinkerError): fl.split_slot(0x10000)
++
++
++# --- Lectura sintética -----------------------------------------------------------------------------
++class TestReadSynthetic(unittest.TestCase):
++    def setUp(self):
++        self.data = build_bin(sample_players())
++
++    def test_reads_big_endian_slots_and_indexes(self):
++        ps = {p.player_id: p for p in fl.read_players(self.data)}
++        self.assertEqual(len(ps), 4)
++        a = ps[100]
++        self.assertEqual((a.hair_slot, a.face_slot), (0x0480, 0x0481))
++        self.assertEqual((a.hair_index, a.hair_low5, a.face_index, a.face_low5), (36, 0, 36, 1))
++        self.assertEqual((ps[200].hair_index, ps[200].hair_low5, ps[200].face_index, ps[200].face_low5), (37, 3, 37, 0))
++        self.assertEqual((ps[300].face_index, ps[300].face_low5), (593, 29))
++        self.assertEqual(ps[400].flags_hex(), "A(+163)=0x80 B(+215)=0x06")
++
++    def test_reading_does_not_change_the_bytes(self):
++        before = bytes(self.data)
++        fl.read_players(self.data)
++        self.assertEqual(self.data, before)
++
++    def test_incompatible_files_are_rejected(self):
++        bad_crc = bytearray(self.data); bad_crc[500] ^= 1
++        bad_magic = bytearray(self.data); bad_magic[0] = 0
++        bad_size = self.data + b"\0"
++        for blob in (bytes(bad_crc), bytes(bad_magic), bad_size, b"", b"\0" * 100, os.urandom(5000), self.data[:300]):
++            with self.assertRaises(fl.FaceLinkerError):
++                fl.read_players(blob)
++
++    def test_pc_option_file_is_not_accepted(self):
++        pc = bytearray(bridge.PC_TOTAL)
++        with self.assertRaises(fl.FaceLinkerError):
++            fl.read_players(bytes(pc))
++
++    def test_non_increasing_ids_are_rejected(self):
++        players = sample_players(); players[1]["id"] = 50
++        with self.assertRaises(fl.FaceLinkerError):
++            fl.read_players(build_bin(players))
++
++
++# --- Faces.txt -------------------------------------------------------------------------------------
++class TestCatalogSynthetic(unittest.TestCase):
++    def setUp(self):
++        self.path = sample_catalog()
++        self.cat = fl.load_faces(self.path)
++
++    def tearDown(self):
++        os.unlink(self.path)
++
++    def test_line_number_is_the_index(self):
++        self.assertEqual(len(self.cat), 1500)
++        self.assertEqual(self.cat.label(36), "LUCHO")
++        self.assertEqual(self.cat.label(37), "LEO FRANCO")
++        self.assertEqual(self.cat.label(593), "ABE")
++        self.assertEqual(self.cat.get(36).pc_face_resource, 36 + 258)
++        self.assertEqual(self.cat.get(36).pc_hair_resource, 36 + 3832)
++
++    def test_placeholders_and_search(self):
++        self.assertEqual(self.cat.placeholders(), [1001, 1002])
++        self.assertEqual([e.index for e in self.cat.search("leo fra")], [37])
++        self.assertEqual(self.cat.label(5000), "(fuera del catálogo)")
++
++
++# --- Edición sintética -----------------------------------------------------------------------------
++class TestEditSynthetic(unittest.TestCase):
++    def setUp(self):
++        self.data = build_bin(sample_players())
++        self.cat_path = sample_catalog()
++        self.cat = fl.load_faces(self.cat_path)
++
++    def tearDown(self):
++        os.unlink(self.cat_path)
++
++    def _edit(self, *edits, **kw):
++        rows = fl.plan_edits(self.data, list(edits), self.cat, **kw)
++        return rows, fl.apply_plan(self.data, rows)
++
++    def _changed_bytes(self, after):
++        return [i for i in range(len(self.data)) if self.data[i] != after[i]]
++
++    def test_change_only_hair(self):
++        rows, after = self._edit(fl.Edit(100, hair_index=593))
++        a = {p.player_id: p for p in fl.read_players(after)}[100]
++        self.assertEqual((a.hair_index, a.hair_low5), (593, 0))
++        self.assertEqual((a.face_slot), 0x0481)                                 # la cara no cambió
++        self.assertEqual(fl.verify_edit(self.data, after, rows), [])
++        off = fl.record_offset(0)
++        allowed = set(range(8, 12)) | {off + 164, off + 165}
++        self.assertTrue(set(self._changed_bytes(after)) <= allowed)
++
++    def test_change_only_face(self):
++        rows, after = self._edit(fl.Edit(100, face_index=37))
++        a = {p.player_id: p for p in fl.read_players(after)}[100]
++        self.assertEqual((a.face_index, a.face_low5), (37, 1))                  # bits inferiores conservados
++        self.assertEqual(a.hair_slot, 0x0480)
++        self.assertEqual(fl.verify_edit(self.data, after, rows), [])
++        off = fl.record_offset(0)
++        self.assertTrue(set(self._changed_bytes(after)) <= set(range(8, 12)) | {off + 166, off + 167})
++
++    def test_change_both_and_low_bits_are_preserved(self):
++        rows, after = self._edit(fl.Edit(300, hair_index=36, face_index=37))
++        a = {p.player_id: p for p in fl.read_players(after)}[300]
++        self.assertEqual((a.hair_index, a.hair_low5, a.face_index, a.face_low5), (36, 0, 37, 29))
++        self.assertEqual(fl.verify_edit(self.data, after, rows), [])
++
++    def test_everything_else_is_intact_and_flags_never_change(self):
++        rows, after = self._edit(fl.Edit(100, hair_index=593, face_index=593), fl.Edit(400, face_index=36))
++        before_p, after_p = fl.read_players(self.data), fl.read_players(after)
++        for b, a in zip(before_p, after_p):
++            self.assertEqual((b.player_id, b.flag_a, b.flag_b, b.name_latin), (a.player_id, a.flag_a, a.flag_b, a.name_latin))
++        # bytes de otros jugadores, de los campos no editados y los bloques posteriores
++        tail = fl.TABLE_START + fl.RECORD_SIZE * 5
++        self.assertEqual(self.data[tail:], after[tail:])
++        for k in (118, 150, 201, 218):
++            for i in range(4):
++                o = fl.record_offset(i) + k
++                self.assertEqual(self.data[o], after[o])
++        self.assertEqual(fl.verify_edit(self.data, after, rows), [])
++        bridge.check_ps3(after)                                                 # cabecera, longitud y CRC válidos
++
++    def test_reopening_shows_the_new_assignment(self):
++        _, after = self._edit(fl.Edit(200, face_index=593))
++        self.assertEqual({p.player_id: p.face_index for p in fl.read_players(after)}[200], 593)
++
++    def test_no_change_rows_and_errors(self):
++        rows = fl.plan_edits(self.data, [fl.Edit(100, hair_index=36), fl.Edit(999, face_index=5),
++                                         fl.Edit(100, face_index=0), fl.Edit(100, face_index=2048),
++                                         fl.Edit(100, face_index=1600), fl.Edit(100, face_index=1001)], self.cat)
++        self.assertEqual([r.status for r in rows], ["SIN CAMBIOS", "ERROR", "ERROR", "ERROR", "ERROR", "ERROR"])
++        with self.assertRaises(fl.FaceLinkerError):
++            fl.apply_plan(self.data, [rows[0]])                                   # nada que aplicar
++
++    def test_placeholder_needs_explicit_permission(self):
++        rows = fl.plan_edits(self.data, [fl.Edit(100, face_index=1001)], self.cat, allow_placeholder=True)
++        self.assertEqual(rows[0].status, "LISTO")
++
++    def test_verify_detects_stray_changes_and_flag_changes(self):
++        rows, after = self._edit(fl.Edit(100, face_index=593))
++        tampered = bytearray(after); tampered[fl.record_offset(1) + 118] ^= 1
++        self.assertTrue(fl.verify_edit(self.data, bytes(tampered), rows))
++        flagged = bytearray(after); flagged[fl.record_offset(0) + fl.FLAG_A_OFFSET] ^= 1
++        errors = fl.verify_edit(self.data, bridge.fix_ps3_crc(bytes(flagged)), rows)
++        self.assertTrue(errors)
++
++    def test_diff_lists_only_slot_and_crc_bytes(self):
++        rows, after = self._edit(fl.Edit(100, hair_index=593))
++        regions = {d["region"] for d in fl.diff_bytes(self.data, after)}
++        self.assertTrue(regions <= {"cabecera: CRC32", "jugador 100, +164 (HairSlot)", "jugador 100, +165 (HairSlot)"}, regions)
++
++    def test_undo_restores_the_original_byte_for_byte(self):
++        rows, after = self._edit(fl.Edit(100, hair_index=593, face_index=37), fl.Edit(300, face_index=36))
++        log = fl.build_log(self.data, after, rows, "x.bin")
++        restored = fl.undo_from_log(after, log)
++        self.assertEqual(restored, self.data)
++        self.assertEqual(fl.sha256(restored), log["input_sha256"])
++
++    def test_undo_refuses_a_modified_file(self):
++        rows, after = self._edit(fl.Edit(100, face_index=593))
++        log = fl.build_log(self.data, after, rows)
++        other = bytearray(after); other[fl.record_offset(2) + 118] ^= 1
++        with self.assertRaises(fl.FaceLinkerError):
++            fl.undo_from_log(bridge.fix_ps3_crc(bytes(other)), log)
++
++
++# --- CLI sobre archivos temporales -----------------------------------------------------------------
++class TestCli(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.dir = self.tmp.name
++        self.src = os.path.join(self.dir, "DATA.BIN")
++        with open(self.src, "wb") as f:
++            f.write(build_bin(sample_players()))
++        self.cat = sample_catalog()
++
++    def tearDown(self):
++        os.unlink(self.cat)
++        self.tmp.cleanup()
++
++    def _run(self, *argv):
++        out, err = io.StringIO(), io.StringIO()
++        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
++            code = fl.main(list(argv))
++        return code, out.getvalue(), err.getvalue()
++
++    def test_dry_run_writes_nothing(self):
++        code, out, _ = self._run("edit", "--ps3", self.src, "--catalog", self.cat, "--id", "100", "--face-index", "593", "--dry-run")
++        self.assertEqual(code, 0)
++        self.assertIn("LISTO", out)
++        self.assertEqual(sorted(os.listdir(self.dir)), ["DATA.BIN"])
++
++    def test_edit_then_undo_and_never_overwrites(self):
++        sha_in = fl.sha256(open(self.src, "rb").read())
++        out_bin, log = os.path.join(self.dir, "NEW.BIN"), os.path.join(self.dir, "log.json")
++        code, _, err = self._run("edit", "--ps3", self.src, "--catalog", self.cat, "--id", "100", "--face-index", "593",
++                                 "--out", out_bin, "--log", log)
++        self.assertEqual(code, 0, err)
++        self.assertEqual(fl.sha256(open(self.src, "rb").read()), sha_in)         # entrada intacta
++        self.assertEqual(json.load(open(log, encoding="utf-8"))["input_sha256"], sha_in)
++        code, _, err = self._run("edit", "--ps3", self.src, "--catalog", self.cat, "--id", "100", "--face-index", "593",
++                                 "--out", out_bin, "--log", os.path.join(self.dir, "log2.json"))
++        self.assertEqual(code, 1)                                                # la salida ya existe
++        self.assertIn("no se sobrescribe", err)
++        code, _, err = self._run("edit", "--ps3", self.src, "--catalog", self.cat, "--id", "100", "--face-index", "593",
++                                 "--out", self.src, "--log", os.path.join(self.dir, "log3.json"))
++        self.assertEqual(code, 1)
++        restored = os.path.join(self.dir, "RESTORED.BIN")
++        code, _, err = self._run("undo", "--ps3", out_bin, "--log", log, "--out", restored)
++        self.assertEqual(code, 0, err)
++        self.assertEqual(open(restored, "rb").read(), open(self.src, "rb").read())
++
++    def test_errors_in_the_plan_produce_no_file(self):
++        out_bin = os.path.join(self.dir, "NEW.BIN")
++        code, out, _ = self._run("edit", "--ps3", self.src, "--catalog", self.cat, "--id", "100", "--face-index", "1001",
++                                 "--out", out_bin, "--log", os.path.join(self.dir, "l.json"))
++        self.assertEqual(code, 1)
++        self.assertFalse(os.path.exists(out_bin))
++
++    def test_read_commands_run(self):
++        for argv in (("players", "--ps3", self.src, "--catalog", self.cat), ("show", "--ps3", self.src, "--id", "100"),
++                     ("stats", "--ps3", self.src, "--catalog", self.cat), ("faces", "--catalog", self.cat, "--ps3", self.src)):
++            code, out, err = self._run(*argv)
++            self.assertEqual(code, 0, err)
++        code, _, err = self._run("show", "--ps3", self.src, "--id", "12345")
++        self.assertEqual(code, 1)
++
++
++# --- Archivos reales -------------------------------------------------------------------------------
++class TestRealFiles(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        if not (os.path.exists(BIN_PATH) and os.path.exists(FACES_PATH)):
++            raise unittest.SkipTest("faltan el BIN Aoki o Faces.txt")
++        with open(BIN_PATH, "rb") as f:
++            cls.data = f.read()
++        cls.sha = fl.sha256(cls.data)
++        cls.players = fl.read_players(cls.data)
++        cls.cat = fl.load_faces(FACES_PATH)
++
++    def _find(self, name, hair, face):
++        found = [p for p in self.players if p.name_latin.upper() == name and (p.hair_slot, p.face_slot) == (hair, face)]
++        self.assertTrue(found, "no se encontró %s con %04X/%04X" % (name, hair, face))
++        return found[0]
++
++    def test_reads_every_record_without_modifying(self):
++        self.assertEqual(len(self.players), 6743)
++        self.assertEqual(fl.sha256(self.data), self.sha)
++        ids = [p.player_id for p in self.players]
++        self.assertEqual(ids, sorted(set(ids)))
++
++    def test_known_case_lucho(self):
++        p = self._find("LUCHO", 0x0480, 0x0481)
++        self.assertEqual((p.hair_index, p.hair_low5, p.face_index, p.face_low5), (36, 0, 36, 1))
++        self.assertEqual(self.cat.label(36).upper(), "LUCHO")
++
++    def test_known_case_leo_franco(self):
++        p = self._find("LEO FRANCO", 0x04A3, 0x04A0)
++        self.assertEqual((p.hair_index, p.hair_low5, p.face_index, p.face_low5), (37, 3, 37, 0))
++        self.assertEqual(self.cat.label(37).upper(), "LEO FRANCO")
++
++    def test_known_case_abe(self):
++        p = self._find("ABE", 0x4A20, 0x4A20)
++        self.assertEqual((p.hair_index, p.hair_low5, p.face_index, p.face_low5), (593, 0, 593, 0))
++        self.assertEqual(self.cat.label(593).upper(), "ABE")
++        self.assertEqual(fl.to_pc_layout(p.hair_slot), 593)
++
++    def test_rotation_matches_the_dll_getter_for_all_records(self):
++        for p in self.players:
++            self.assertEqual(fl.to_pc_layout(p.hair_slot) % 2048, p.hair_index)
++            self.assertEqual(fl.to_pc_layout(p.face_slot) % 2048, p.face_index)
++
++    def test_low_bits_are_only_the_observed_values_and_are_not_interpreted(self):
++        allowed = set(range(0, 8)) | set(range(25, 32))
++        self.assertTrue({p.hair_low5 for p in self.players} <= allowed)
++        self.assertTrue({p.face_low5 for p in self.players} <= allowed)
++
++    def test_catalog_view(self):
++        self.assertEqual(len(self.cat), 1500)
++        self.assertEqual(len(self.cat.placeholders()), 149)
++        self.assertEqual(len(self.cat.duplicate_labels()), 19)
++        self.assertEqual(max(p.face_index for p in self.players), 1483)
++        self.assertEqual(sum(self.cat.get(p.face_index) is None for p in self.players), 0)
++
++    def test_real_edit_cycle_hair_face_both_and_undo(self):
++        abe = next(p for p in self.players if p.player_id == 72)
++        lucho = self._find("LUCHO", 0x0480, 0x0481)
++        edits = [fl.Edit(72, hair_index=36), fl.Edit(lucho.player_id, face_index=37), fl.Edit(4998, hair_index=593, face_index=593)]
++        rows = fl.plan_edits(self.data, edits, self.cat)
++        self.assertEqual([r.status for r in rows], ["LISTO"] * 4)
++        after = fl.apply_plan(self.data, rows)
++        self.assertEqual(fl.verify_edit(self.data, after, rows), [])
++        by_id = {p.player_id: p for p in fl.read_players(after)}
++        self.assertEqual((by_id[72].hair_index, by_id[72].hair_low5, by_id[72].face_slot), (36, abe.hair_low5, abe.face_slot))
++        self.assertEqual((by_id[lucho.player_id].face_index, by_id[lucho.player_id].face_low5), (37, 1))   # bits conservados
++        self.assertEqual((by_id[4998].hair_index, by_id[4998].hair_low5), (593, 3))
++        for b, a in zip(self.players, fl.read_players(after)):
++            self.assertEqual((b.flag_a, b.flag_b, b.name_latin), (a.flag_a, a.flag_b, a.name_latin))
++        diffs = fl.diff_bytes(self.data, after)
++        self.assertTrue(all(d["region"] == "cabecera: CRC32" or "Slot" in d["region"] for d in diffs))
++        log = fl.build_log(self.data, after, rows)
++        self.assertEqual(fl.undo_from_log(after, log), self.data)
++        self.assertEqual(fl.sha256(self.data), self.sha)                         # el original no cambió
++
++    def test_placeholder_entries_are_refused_by_default(self):
++        idx = self.cat.placeholders()[0]
++        rows = fl.plan_edits(self.data, [fl.Edit(72, face_index=idx)], self.cat)
++        self.assertEqual(rows[0].status, "ERROR")
++
++
++if __name__ == "__main__":
++    unittest.main()
+-- 
+2.43.0
+
+
+From cffd6a91fdaa02204d23006c0eaef781e8bed5b2 Mon Sep 17 00:00:00 2001
+From: "Claude (asistente)" <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 11:44:43 +0000
+Subject: [PATCH 2/2] docs: Face Linker 2010 (auditoria del Relinker de WE2009,
+ estructuras, evidencia y plan de pruebas en PS3)
+
+---
+ docs/FACE_LINKER_2010.md                      | 139 ++++++++++++++++++
+ .../players/PLAYER10_INVESTIGATION_INDEX.md   |   4 +
+ 2 files changed, 143 insertions(+)
+ create mode 100644 docs/FACE_LINKER_2010.md
+
+diff --git a/docs/FACE_LINKER_2010.md b/docs/FACE_LINKER_2010.md
+new file mode 100644
+index 0000000..0b8d955
+--- /dev/null
++++ b/docs/FACE_LINKER_2010.md
+@@ -0,0 +1,139 @@
++# Face Linker 2010 (Winning Eleven 2010 PS3)
++
++Rama de trabajo: `feature/face-linker-2010` (base: `fix/option-file-id-mapping`, tip `d15f0e4`). Sin commits sobre `main`.
++
++## 1. Estado por fase
++
++| Fase | Estado |
++|---|---|
++| 1. Auditoría del Face Linker de WE2009 | Hecha (sección 2). Se auditó `WE2009 Face Relinker PS3 v0.1` y, como referencia de PC, el `FaceRelink` del Editing Studio |
++| 2. Estructuras de apariencia de WE2010 | Slots y bits inferiores contrastados con la base maestra y la DLL (sección 4). `FaceMode`/`Activation` ya reconstruidos en `PLAYER10_FACEMODE_RECONSTRUCTION.md`; no se repiten |
++| 3. Catálogo y recursos | Vista de solo lectura de `Faces.txt` hecha. La relación índice → recurso físico de PS3 **no** se ha podido probar (falta el archivo del juego con los modelos) |
++| 4. Arquitectura | `face_linker_2010.py` (módulo y CLI) sobre `aoki_pc_bridge.check_ps3` para validar la cabecera; sin duplicar la lógica de CRC |
++| 5. Solo lectura | Hecha: `players`, `show`, `faces`, `stats` |
++| 6. Edición de Face y Hair | Implementada y reversible (`edit`, `undo`), **sin tocar flags**. Pendiente de validar en PS3 |
++| 7. Validación en PS3 | Pendiente (sección 7) |
++
++## 2. Auditoría de `WE2009 Face Relinker PS3 v0.1`
++
++Archivos: `we2009_face_relinker.py` (Python estándar, GUI Tkinter y CLI), `Face_Relinker_GUI.bat`, `face_and_hair.csv` (1.500 filas `nombre;FaceID;HairID`), `face_assignments_template.csv`, `LEEME_Face_Relinker.txt`.
++
++| Pregunta | Respuesta (código del Relinker) |
++|---|---|
++| Entrada | `EDIT01` de PS3 **descifrado** (`DATA.BIN`); se exige longitud en `+4` (= tamaño − 0x20) y CRC32 big-endian en `+8` válidos |
++| Registros | 6.660 ranuras de **216 bytes** desde `0x20`; ID `u32` big-endian en `+0`; las de ID 0 se omiten; IDs duplicados se detectan y no se editan |
++| Slots | `u16` big-endian en `+0xA0` y copia en `+0xA2`; índice = valor `>> 5` (11 bits, máximo `0x7FF`) |
++| Relación con recursos | `FaceID = índice + 726`; `HairID = FaceID + 3592`; ambos vienen de un catálogo de PC (`face_and_hair.csv`) |
++| Flags | Byte `+0x9F`; máscara `0x06` = Special; conjuntos de estados observados Default y Special; **al asignar activa los bits `0x06`** y conserva los demás |
++| Qué modifica | Solo `+0x9F`, `+0xA0`, `+0xA2` de los jugadores aprobados y el CRC; conserva los 5 bits bajos de cada `u16` |
++| Seguridad | Nunca sobrescribe, plan previo con estados `LISTO`/`OMITIDO`/`ERROR`, verificación posterior de que solo cambiaron los bytes autorizados, informe CSV |
++| Validación declarada | Una asignación (Klose, `68210`, FaceID 925) probada: el juego **acepta el estado Special**. El propio LEEME aclara que no prueba que cada FaceID de PC sea visualmente idéntico en PS3 |
++
++**Reutilizable:** la arquitectura plan → aplicar → verificar, el formato CSV por jugador, la comprobación de cabecera y CRC, el rechazo de IDs duplicados, la conservación de los 5 bits bajos y el informe de cambios.
++**Específico de WE2009:** registro de 216 bytes, tabla en `0x20`, `+0x9F`, `+0xA0/+0xA2`, `FACE_BASE = 726`, `HAIR_DELTA = 3592`, y escribir el mismo índice en las dos palabras.
++
++### Diferencias estructurales WE2009 → WE2010
++
++| Aspecto | WE2009 PS3 (Relinker v0.1) | WE2010 PS3 |
++|---|---|---|
++| Tamaño de registro | 216 | 220 |
++| Inicio de la tabla | `0x20` | `0xFC` (cabecera de 252 bytes) |
++| Flag de modo | `+0x9F` | `+163` (`0xA3`); además `+215` |
++| Slots | `+0xA0` y copia `+0xA2` | `HairSlot +164` y `FaceSlot +166`, distintos entre sí |
++| Índice | `>> 5` | `>> 5` (igual) |
++| Recursos de PC | cara = índice + 726, pelo = cara + 3592 | cara = índice + 258, pelo = índice + 3832 (`FaceRelink` y mapa AFS del repo) |
++| Cabecera | longitud `BE` en `+4`, CRC `BE` en `+8` | igual |
++
++No se asumen los offsets de WE2009 en WE2010. En 2010, `HairSlot` y `FaceSlot` son palabras independientes (1.469 de 6.743 jugadores tienen el mismo índice y 1.124 el mismo slot completo).
++
++### Referencia de PC: `FaceRelink` del Editing Studio 2010 (IL)
++
++Carga `Ressources\Faces.txt` con las constantes 259, 3833 y 1499 (índice + 258 y índice + 3832). `ButtonUseFaceAndHair_Click` pone `LinkingFace` y `LinkingHair` en verdadero, escribe `FaceSlot` y `Hairslot` y fija `FaceMode = Special`; `ButtonUseFaceOnly_Click` hace lo mismo con `LinkingHair` en falso. Es lógica de PC: no se asume que el motor de PS3 se comporte igual.
++
++## 3. Módulo `face_linker_2010.py`
++
++```
++python face_linker_2010.py players --ps3 DATA.BIN --catalog Faces.txt --name LUCHO
++python face_linker_2010.py show    --ps3 DATA.BIN --catalog Faces.txt --id 72
++python face_linker_2010.py faces   --catalog Faces.txt --search "LEO FRANCO" --ps3 DATA.BIN
++python face_linker_2010.py stats   --ps3 DATA.BIN --catalog Faces.txt
++python face_linker_2010.py edit    --ps3 DATA.BIN --catalog Faces.txt --id 72 --face-index 37 --dry-run
++python face_linker_2010.py edit    --ps3 DATA.BIN --catalog Faces.txt --id 72 --face-index 37 --out NUEVO.BIN --log cambios.json
++python face_linker_2010.py undo    --ps3 NUEVO.BIN --log cambios.json --out RESTAURADO.BIN
++```
++
++- **Lectura:** muestra ID, nombres, slot completo, índice (`slot >> 5`) y cinco bits inferiores **por separado**, la etiqueta de `Faces.txt` y los flags `+163` y `+215` en hexadecimal.
++- **Edición:** se elige el índice; el slot nuevo es `(índice << 5) | bits_inferiores_actuales`. Cada cambio de `HairSlot` o `FaceSlot` es independiente. Se rechazan índices fuera de 1..2047, fuera del catálogo y las líneas `********` (salvo `--allow-placeholder`).
++- **Seguridad:** valida cabecera, longitud, CRC y tabla antes de abrir; nunca sobrescribe la entrada ni una salida existente; muestra el plan y el diff byte a byte antes de escribir (`--dry-run` no escribe nada); tras generar, reabre el archivo y comprueba que solo cambiaron los slots aprobados y el CRC32; registra en JSON los valores anteriores y nuevos con el SHA-256 de entrada y salida; `undo` restaura el original y exige que el SHA-256 coincida.
++- **Flags fuera de la edición:** `FaceMode`, `Activation` y los bytes `+163`/`+215` nunca se modifican (hay una comprobación explícita en `verify_edit`).
++- **Rotación de PC:** `to_pc_layout(slot) = ((slot & 31) << 11) | (slot >> 5)`. Es solo una función de apoyo y comprobación; la herramienta escribe siempre en la disposición de PS3.
++
++## 4. Evidencia
++
++| Punto | Estado | Fundamento |
++|---|---|---|
++| `HairSlot +164` y `FaceSlot +166`, `u16` big-endian | Confirmado | lectura de los 6.743 registros; casos del enunciado |
++| `índice = slot >> 5` | Confirmado | Lucho `0480/0481` → 36 («LUCHO»); Leo Franco `04A3/04A0` → 37 («LEO FRANCO»); Abe `4A20` → 593 («ABE»), con la base maestra y con `BLJM60224EEDIT.BIN` |
++| Bits inferiores con valores 0–7 y 25–31 | Confirmado (observación) | los 6.743 `HairSlot` y `FaceSlot` |
++| Significado de los bits inferiores | **Sin establecer** | la herramienta solo los muestra y conserva |
++| El getter de PC calcula `ToUInt16(164) % 2048` | Confirmado (IL de `get_HairSlot`/`get_FaceSlot`) | el setter reemplaza esos 11 bits y conserva los 5 altos |
++| El getter de PC coincide con el índice de PS3 solo tras rotar 5 bits | Confirmado | sin rotar coincide en 1 de 6.743; rotando, en 6.743 de 6.743 (DLL real bajo Mono) |
++| `FaceMode` con la DLL real | Confirmado | Default 6.393, Special 22, Build 156, Scan 172 (igual que el repo) |
++| Recursos de PC = índice + 258 / + 3832 | Identificado | `FaceRelink` y `Map_AFS_PES2010` (961 de 961 pares); no verificado con recursos de PS3 |
++| El juego respeta un cambio de slot sin tocar flags | **Hipótesis** | requiere prueba en PS3 |
++| Qué flags habría que cambiar en WE2010 | **Hipótesis** | en WE2009 el Relinker activa `0x06`; en 2010 las máscaras están en `PLAYER10_FACEMODE_RECONSTRUCTION.md` y no se validaron en PS3 |
++
++### Observaciones de la base maestra (6.743 jugadores, índices máximo 1.483)
++
++- 5.741 jugadores usan el índice de cara 1 (5.458 de ellos en modo Default); es el valor genérico dominante.
++- 935 jugadores Default tienen una cara individual (por ejemplo Abe → 593); en 899 de los 1.002 con índice distinto de 1, la etiqueta de `Faces.txt` coincide con su nombre.
++- 84 jugadores (todos Default) apuntan a líneas `********` de `Faces.txt`, que tiene 149 de esas líneas. No se sabe si son caras de la edición Aoki sin etiqueta en el catálogo de PC; por eso la edición las rechaza por defecto.
++- Hay 19 etiquetas repetidas en el catálogo.
++
++### Corrección al puente Option File
++
++Para el temporal del editor de PC, `aoki_pc_bridge.py` solo invierte el orden de bytes de `HairSlot` y `FaceSlot`. Como el getter de la DLL calcula `u16 % 2048`, el editor muestra ese resto y no el índice: en la base maestra el valor mostrado difiere del índice real en 6.742 de 6.743 jugadores (Abe: 544 en lugar de 593). Además, en 5.172 `HairSlot` y 953 `FaceSlot` el resto descarta bits altos activos. Aplicar `to_pc_layout` en la vista del puente haría que el getter diera el índice correcto en los 6.743. Es una decisión pendiente: este cambio **no** se ha hecho.
++
++## 5. Pruebas
++
++`test_face_linker_2010.py`: 35 pruebas correctas con `BLJM60224EEDIT.BIN` y con la base maestra del 14-12.
++
++| Requisito | Cubierto por |
++|---|---|
++| 1. Leer sin modificar | `test_reading_does_not_change_the_bytes`, `test_reads_every_record_without_modifying` |
++| 2. Slots big-endian | `test_reads_big_endian_slots_and_indexes`, casos reales |
++| 3. `slot >> 5` | `test_index_is_slot_shift_5…`, `test_known_case_*` (Lucho, Leo Franco, Abe) |
++| 4. Conservar los 5 bits bajos | `test_change_both_and_low_bits_are_preserved`, `test_real_edit_cycle…` |
++| 5–7. Solo Hair, solo Face, ambos | `test_change_only_hair`, `test_change_only_face`, `test_change_both…` |
++| 8. Resto de bytes intacto | `test_everything_else_is_intact_and_flags_never_change`, `test_verify_detects_stray_changes…` |
++| 9. Flags | los flags `+163`/`+215` no cambian en ninguna edición; no se interpretan |
++| 10. Reabrir y verificar | `test_reopening_shows_the_new_assignment` |
++| Además | archivos incompatibles (CRC, cabecera, tamaño, aleatorio, archivo de PC), IDs no crecientes, entrada nunca sobrescrita, undo con SHA-256 idéntico, `--dry-run` sin escritura |
++
++Prueba de mutación (manual): se introdujeron seis errores en copias (perder los bits bajos, tocar un flag, calcular el índice con `>> 4`, no recalcular el CRC, un `undo` que no restaura, intercambiar hair y face). Las pruebas detectan los seis.
++
++Una prueba binaria correcta **no** demuestra que el juego reconozca el modelo.
++
++## 6. Limitaciones
++
++- Faltan los archivos del juego con los modelos físicos (`dtoc.img` o equivalente en PS3), por lo que el índice no se ha podido asociar a un recurso concreto en PS3.
++- No hay interfaz gráfica todavía: la primera versión es de línea de comandos.
++- El módulo exige un `DATA.BIN` descifrado y válido; usa `aoki_pc_bridge.check_ps3` (IDs estrictamente crecientes).
++- No se ha tocado la base maestra ni ningún archivo original.
++
++## 7. Plan de pruebas en PS3 (propuesta)
++
++Cada prueba se genera con `edit --log`, de modo que `undo` restaura el original byte a byte.
++
++1. Un jugador Default con cara individual (Abe, ID 72): `--face-index 37` (la cara de Leo Franco). ¿Cambia la cara en el juego?
++2. Un jugador Default con el índice genérico 1: asignarle `--face-index 593`. ¿Aparece esa cara?
++3. Solo `--hair-index`, en un jugador distinto.
++4. Los mismos cambios de las pruebas 1 y 2 pero con flags Special (solo después de leer la reconstrucción y de aprobar esa prueba por separado).
++5. Registrar para cada una: archivo, SHA-256, resultado en el juego, y si cambian otros datos del jugador.
++
++## 8. Próximo paso
++
++1. Decidir si `to_pc_layout` se incorpora a la vista del puente Option File.
++2. Ejecutar las pruebas 1 a 3 en PS3 y registrar el resultado.
++3. Si hace falta cambiar flags, diseñar esa edición como una fase aparte a partir de `PLAYER10_FACEMODE_RECONSTRUCTION.md` y de los resultados.
++4. Conseguir el archivo del juego con los modelos para probar índice → recurso.
+diff --git a/research/players/PLAYER10_INVESTIGATION_INDEX.md b/research/players/PLAYER10_INVESTIGATION_INDEX.md
+index e417df7..d5c4ada 100644
+--- a/research/players/PLAYER10_INVESTIGATION_INDEX.md
++++ b/research/players/PLAYER10_INVESTIGATION_INDEX.md
+@@ -295,3 +295,7 @@ Conseguir dos Option Files de la misma edición con el mismo ID y una modificaci
+ 
+ Detalle, pruebas y límites: [OPTION_FILE_BRIDGE_STATUS.md](../../OPTION_FILE_BRIDGE_STATUS.md), sección 9.
+ 
++## 18. Face Linker 2010 — 2026-12-16
++
++Rama `feature/face-linker-2010` (base `fix/option-file-id-mapping`). Se auditó `WE2009 Face Relinker PS3 v0.1`, se añadió `face_linker_2010.py` (lectura de slots con índice y cinco bits inferiores por separado, vista de `Faces.txt` y edición reversible con diff y registro, sin tocar flags) y 35 pruebas. El índice `slot >> 5` se confirmó con Lucho, Leo Franco y Abe. Los flags `FaceMode`/`Activation` quedan fuera de la edición hasta probarlos en PS3. Detalle, evidencia, límites y plan de pruebas: [docs/FACE_LINKER_2010.md](../../docs/FACE_LINKER_2010.md).
++
+-- 
+2.43.0
+

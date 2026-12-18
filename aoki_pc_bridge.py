@@ -297,7 +297,14 @@ def export_to_ps3(ps3, pc_edited, view=True):
         # Al detectar una edición, aplicar la rotación inversa y guardar big-endian.
         # Si el slot no cambió, el valor PS3 original queda intacto.
         for off in (164, 166):
-            if edit[off:off + 2] != base[off:off + 2]:
+            original_slot = struct.unpack_from(">H", ps3[so:so + REC], off)[0]
+            raw_pc_slot = struct.pack("<H", original_slot)
+            rotated_pc_slot = struct.pack("<H", rotate_ps3_slot_to_pc(original_slot))
+            # Si el archivo temporal se generó con un modo de vista distinto al
+            # indicado al exportar, cualquiera de las dos representaciones intactas
+            # debe conservar el original. Para editar slots, ambos comandos deben
+            # usar el mismo modo; el formato PC no guarda una marca de ese modo.
+            if edit[off:off + 2] not in (raw_pc_slot, rotated_pc_slot):
                 pc_slot = struct.unpack_from("<H", edit, off)[0]
                 # Solo se desrota si el archivo temporal se creó con la vista activa.
                 # En view=False el editor recibió el valor de 16 bits sin rotación.

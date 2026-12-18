@@ -268,6 +268,21 @@ class TestViewLayer(unittest.TestCase):
         for off in (164, 166):
             self.assertEqual(rec[off:off + 2], raw[off:off + 2][::-1])
 
+    def test_view_false_slot_edit_exports_without_rotation(self):
+        pc, _ = bridge.build_pc_file(self.ps3, self.template, view=False)
+        edited = bytearray(pc)
+        po = bridge._pc_id_index(pc)[72]
+        hair_value, face_value = 0x1234, 0x5678
+        struct.pack_into("<H", edited, po + 164, hair_value)
+        struct.pack_into("<H", edited, po + 166, face_value)
+        edited = bridge.fix_pc_crc(bytes(edited))
+        restored, report = bridge.export_to_ps3(self.ps3, edited, view=False)
+        so = bridge._ps3_slot_offset(0)
+        self.assertEqual(struct.unpack_from(">H", restored, so + 164)[0], hair_value)
+        self.assertEqual(struct.unpack_from(">H", restored, so + 166)[0], face_value)
+        self.assertEqual(report["changed"], [72])
+        bridge.verify_export(self.ps3, restored, report["changed"])
+
     def test_editing_both_slots_roundtrips_independently(self):
         edited = bytearray(self.pc)
         po = bridge._pc_id_index(self.pc)[72]

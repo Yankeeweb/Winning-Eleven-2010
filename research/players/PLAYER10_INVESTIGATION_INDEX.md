@@ -366,3 +366,12 @@ La comparación controlada adicional encontró que, dentro de FaceSlot índice 1
 ### Comparación byte a byte de FaceSlot.low5 — 2026-12-18
 
 Dentro de FaceSlot índice principal 1, se encontraron 545 subgrupos con la misma tupla `(HairSlot completo, Activation +163, ActivationDefault +215)` y más de un FaceSlot.low5. Son 334 grupos HairSlot distintos y contienen 1.560 pares cruzados. Ningún par difiere solo en FaceSlot: el par más parecido sigue presentando 46 diferencias adicionales en offsets 112–219 y 29 en offsets 0–111. Por lo tanto, el BIN de una sola edición no permite aislar el significado de low5 por correlación. Ver [el informe de comparación byte a byte](FACE_SLOT_VIEW_ROTATION.md#comparación-byte-a-byte-de-los-grupos-controlados).
+
+
+### Comparación exacta entre ediciones de FaceSlot.low5 — 2026-12-18
+
+La comparación directa por ID entre las tablas principales de `BLJM60176EEDIT.BIN` (6.676 registros) y `BLJM60224EEDIT.BIN` (6.678 registros) emparejó 5.708 jugadores. Los 45 FaceSlot completos que cambian corresponden a cambios del índice principal (`word >> 5`); **FaceSlot.low5 (`word & 0x1F`) no cambia en ninguno de los 5.708 pares**.
+
+Como control, HairSlot.low5 sí cambia en un caso: DE SUTTER (ID 38838), de 0 a 31. Esto confirma que no debe generalizarse la estabilidad observada en FaceSlot a HairSlot. La comparación no determina la semántica de low5; conservar los bits intactos.
+
+Informe: [resultado exacto de FaceSlot.low5 entre BLJM60176 y BLJM60224](FACE_SLOT_CROSS_EDITION_LOW5_RESULT.md).

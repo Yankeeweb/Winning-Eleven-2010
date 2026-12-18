@@ -44,6 +44,7 @@ La transformación es una permutación reversible de los 16 bits: los 11 bits de
 - Biyectividad exhaustiva para los 65.536 valores de 16 bits.
 - Presentación rotada de HairSlot y FaceSlot.
 - Modo `view=False` sin rotación, incluida la exportación de slots editados sin aplicar la inversa.
+- Detección del modo real cuando el indicador de exportación no coincide, incluso si el valor editado coincide con la representación alternativa.
 - Edición simultánea de ambos slots y verificación de exportación.
 - Pruebas preexistentes de edición individual de HairSlot/FaceSlot, conservación del slot no editado y preservación de campos no exportables.
 

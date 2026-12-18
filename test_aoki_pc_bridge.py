@@ -268,6 +268,34 @@ class TestViewLayer(unittest.TestCase):
         for off in (164, 166):
             self.assertEqual(rec[off:off + 2], raw[off:off + 2][::-1])
 
+    def test_export_detects_raw_view_even_if_export_flag_disagrees(self):
+        pc, _ = bridge.build_pc_file(self.ps3, self.template, view=False)
+        edited = bytearray(pc)
+        po = bridge._pc_id_index(pc)[72]
+        original = struct.unpack_from(">H", self.ps3, bridge._ps3_slot_offset(0) + 164)[0]
+        rotated_value = bridge.rotate_ps3_slot_to_pc(original)
+        struct.pack_into("<H", edited, po + 164, rotated_value)
+        edited = bridge.fix_pc_crc(bytes(edited))
+        restored, report = bridge.export_to_ps3(self.ps3, edited, view=True)
+        so = bridge._ps3_slot_offset(0)
+        self.assertEqual(struct.unpack_from(">H", restored, so + 164)[0], rotated_value)
+        self.assertEqual(report["changed"], [72])
+        bridge.verify_export(self.ps3, restored, report["changed"])
+
+    def test_export_detects_rotated_view_even_if_export_flag_disagrees(self):
+        pc, _ = bridge.build_pc_file(self.ps3, self.template, view=True)
+        edited = bytearray(pc)
+        po = bridge._pc_id_index(pc)[72]
+        original = struct.unpack_from(">H", self.ps3, bridge._ps3_slot_offset(0) + 164)[0]
+        raw_value = original
+        struct.pack_into("<H", edited, po + 164, raw_value)
+        edited = bridge.fix_pc_crc(bytes(edited))
+        restored, report = bridge.export_to_ps3(self.ps3, edited, view=False)
+        so = bridge._ps3_slot_offset(0)
+        self.assertEqual(struct.unpack_from(">H", restored, so + 164)[0], bridge.rotate_pc_slot_to_ps3(raw_value))
+        self.assertEqual(report["changed"], [72])
+        bridge.verify_export(self.ps3, restored, report["changed"])
+
     def test_view_false_slot_edit_exports_without_rotation(self):
         pc, _ = bridge.build_pc_file(self.ps3, self.template, view=False)
         edited = bytearray(pc)

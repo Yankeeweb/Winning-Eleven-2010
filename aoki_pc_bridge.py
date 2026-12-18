@@ -275,6 +275,28 @@ def export_to_ps3(ps3, pc_edited, view=True):
             "no se puede correlacionar con seguridad. Primeros faltantes: %s."
             % (len(missing), missing[:20]))
 
+    # El Option File PC no guarda una marca del modo de vista. Inferimos cómo
+    # están representados los slots intactos comparándolos con el BIN de origen.
+    # Esto evita confundir una edición legítima cuyo valor coincida con la otra
+    # representación. Si no hay votos (p. ej. todos los slots fueron editados),
+    # se usa el modo indicado por el usuario como fallback.
+    raw_votes = rotated_votes = 0
+    for i, pid in enumerate(ps3_ids):
+        so = _ps3_slot_offset(i)
+        po = pc_index[pid]
+        for off in (164, 166):
+            original_slot = struct.unpack_from(">H", ps3[so:so + REC], off)[0]
+            raw_pc = struct.pack("<H", original_slot)
+            rotated_pc = struct.pack("<H", rotate_ps3_slot_to_pc(original_slot))
+            current = pc_edited[po + off:po + off + 2]
+            if raw_pc == rotated_pc:
+                continue
+            if current == raw_pc:
+                raw_votes += 1
+            elif current == rotated_pc:
+                rotated_votes += 1
+    slot_view = rotated_votes > raw_votes if raw_votes != rotated_votes else view
+
     out = bytearray(ps3)
     changed, ignored_fields = [], {}
     for i, pid in enumerate(ps3_ids):
@@ -300,15 +322,10 @@ def export_to_ps3(ps3, pc_edited, view=True):
             original_slot = struct.unpack_from(">H", ps3[so:so + REC], off)[0]
             raw_pc_slot = struct.pack("<H", original_slot)
             rotated_pc_slot = struct.pack("<H", rotate_ps3_slot_to_pc(original_slot))
-            # Si el archivo temporal se generó con un modo de vista distinto al
-            # indicado al exportar, cualquiera de las dos representaciones intactas
-            # debe conservar el original. Para editar slots, ambos comandos deben
-            # usar el mismo modo; el formato PC no guarda una marca de ese modo.
-            if edit[off:off + 2] not in (raw_pc_slot, rotated_pc_slot):
+            expected_pc_slot = rotated_pc_slot if slot_view else raw_pc_slot
+            if edit[off:off + 2] != expected_pc_slot:
                 pc_slot = struct.unpack_from("<H", edit, off)[0]
-                # Solo se desrota si el archivo temporal se creó con la vista activa.
-                # En view=False el editor recibió el valor de 16 bits sin rotación.
-                ps3_slot = rotate_pc_slot_to_ps3(pc_slot) if view else pc_slot
+                ps3_slot = rotate_pc_slot_to_ps3(pc_slot) if slot_view else pc_slot
                 struct.pack_into(">H", new, off, ps3_slot)
                 touched = True
 

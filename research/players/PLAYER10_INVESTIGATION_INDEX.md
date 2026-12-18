@@ -45,6 +45,13 @@ Referencias:
 - [Comparación de BIN Aoki, 6.743 registros](../../PLAYER10_AOKI_6743_BIN_COMPARISON.md)
 - [Base de jugadores Aoki](../../AOKI_PLAYERS_DATABASE.md)
 
+
+### 3.1.1 Auditoría de HairSlot/FaceSlot en el BIN Aoki
+
+La comprobación directa de los 6.743 registros de `BLJM60224EEDIT.BIN` encontró que todos los índices (`word >> 5`) de HairSlot y FaceSlot están dentro de las 1.500 entradas de `Faces.txt`. Los cinco bits bajos originales solo toman valores 0–7 o 25–31; en esta muestra los bits 4 y 3 siempre coinciden. El significado de esos bits continúa desconocido y se preservan íntegramente. HairSlot y FaceSlot comparten exactamente el mismo valor bajo en 2.036 jugadores (30,19%); no se presupone que sean un flag común.
+
+Informe y fórmulas: [Rotación reversible de HairSlot/FaceSlot](FACE_SLOT_VIEW_ROTATION.md).
+
 ### 3.2 Campos de apariencia conocidos
 
 | Offset | Campo / propiedad | Estado |

@@ -58,7 +58,7 @@ class TestBridgeMatchesById(unittest.TestCase):
         index = bridge._pc_id_index(converted)
         for i, pid in enumerate([72, 80, 135]):
             so = bridge._ps3_slot_offset(i)
-            expected = bridge.ps3_to_pc_record(self.ps3[so:so + bridge.REC])
+            expected = bridge.ps3_to_pc_editor_record(self.ps3[so:so + bridge.REC])
             po = index[pid]
             self.assertEqual(converted[po:po + bridge.REC], expected)
         # El jugador exclusivo de la plantilla PC se conserva.
@@ -94,7 +94,7 @@ class TestBridgeMatchesById(unittest.TestCase):
         edited = bridge.fix_pc_crc(bytes(edited))
         restored, report = bridge.export_to_ps3(self.ps3, edited)
         so = bridge._ps3_slot_offset(1)
-        self.assertEqual(struct.unpack_from(">H", restored, so + 164)[0], 0x1234)
+        self.assertEqual(struct.unpack_from(">H", restored, so + 164)[0], bridge.rotate_pc_slot_to_ps3(0x1234))
         self.assertEqual(struct.unpack_from(">H", restored, so + 166)[0], old_face)
         self.assertEqual(report["changed"], [80])
 
@@ -107,7 +107,7 @@ class TestBridgeMatchesById(unittest.TestCase):
         edited = bridge.fix_pc_crc(bytes(edited))
         restored, report = bridge.export_to_ps3(self.ps3, edited)
         so = bridge._ps3_slot_offset(1)
-        self.assertEqual(struct.unpack_from(">H", restored, so + 166)[0], 0x2345)
+        self.assertEqual(struct.unpack_from(">H", restored, so + 166)[0], bridge.rotate_pc_slot_to_ps3(0x2345))
         self.assertEqual(struct.unpack_from(">H", restored, so + 164)[0], old_hair)
         self.assertEqual(report["changed"], [80])
 
@@ -168,7 +168,7 @@ class TestBridgeMatchesById(unittest.TestCase):
 
 
 class TestViewLayer(unittest.TestCase):
-    """Capa de visualización de solo lectura: edad (+218) y nacionalidad (+216)."""
+    """Vista del editor: edad/nacionalidad decodificadas y slots con rotación reversible."""
 
     def setUp(self):
         # ID 72: edad bruta 104 (28 años), nacionalidad 52 (<< 3). ID 80: edad 56 (22), nacionalidad 1040 (desconocida).
@@ -239,6 +239,47 @@ class TestViewLayer(unittest.TestCase):
         back, report = bridge.export_to_ps3(self.ps3, self.pc)
         self.assertEqual(back, self.ps3)
         self.assertEqual(report["changed"], [])
+
+
+    def test_slot_view_rotation_preserves_index_and_low_five_bits(self):
+        ps3_slot = 0x4A20
+        pc_slot = bridge.rotate_ps3_slot_to_pc(ps3_slot)
+        self.assertEqual(pc_slot, 0x0251)
+        self.assertEqual(pc_slot & 0x07FF, ps3_slot >> 5)
+        self.assertEqual(pc_slot >> 11, ps3_slot & 0x001F)
+        self.assertEqual(bridge.rotate_pc_slot_to_ps3(pc_slot), ps3_slot)
+
+    def test_rotation_is_bijective_for_all_u16_values(self):
+        for value in range(0x10000):
+            self.assertEqual(bridge.rotate_pc_slot_to_ps3(bridge.rotate_ps3_slot_to_pc(value)), value)
+
+    def test_both_slots_are_rotated_in_editor_view(self):
+        raw = self.ps3[bridge._ps3_slot_offset(0):bridge._ps3_slot_offset(0) + bridge.REC]
+        shown = self._pc_record(self.pc, 72)
+        for off in (164, 166):
+            ps3_slot = struct.unpack_from(">H", raw, off)[0]
+            pc_slot = struct.unpack_from("<H", shown, off)[0]
+            self.assertEqual(pc_slot, bridge.rotate_ps3_slot_to_pc(ps3_slot))
+
+    def test_no_view_conversion_keeps_raw_slot_words(self):
+        pc, _ = bridge.build_pc_file(self.ps3, self.template, view=False)
+        rec = self._pc_record(pc, 72)
+        raw = self.ps3[bridge._ps3_slot_offset(0):bridge._ps3_slot_offset(0) + bridge.REC]
+        for off in (164, 166):
+            self.assertEqual(rec[off:off + 2], raw[off:off + 2][::-1])
+
+    def test_editing_both_slots_roundtrips_independently(self):
+        edited = bytearray(self.pc)
+        po = bridge._pc_id_index(self.pc)[72]
+        struct.pack_into("<H", edited, po + 164, 0x1234)
+        struct.pack_into("<H", edited, po + 166, 0x5678)
+        edited = bridge.fix_pc_crc(bytes(edited))
+        restored, report = bridge.export_to_ps3(self.ps3, edited)
+        so = bridge._ps3_slot_offset(0)
+        self.assertEqual(struct.unpack_from(">H", restored, so + 164)[0], bridge.rotate_pc_slot_to_ps3(0x1234))
+        self.assertEqual(struct.unpack_from(">H", restored, so + 166)[0], bridge.rotate_pc_slot_to_ps3(0x5678))
+        self.assertEqual(report["changed"], [72])
+        bridge.verify_export(self.ps3, restored, report["changed"])
 
     def test_export_never_writes_age_or_nationality(self):
         po = bridge._pc_id_index(self.pc)[72]

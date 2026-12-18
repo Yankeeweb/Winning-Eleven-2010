@@ -13,12 +13,12 @@ Uso:
   python aoki_pc_bridge.py diagnose --ps3 BLJM60224EEDIT.BIN --nationality-ini nationality.ini [--csv-out diag.csv] [--player-id 72]
 
 Qué se convierte (ver DB_ROUTE_HALLAZGOS.md para la evidencia y el estado de cada campo):
-  - ID (+0) y HairSlot/FaceSlot (+164, +166), CallName (+112): orden de bytes big-endian <-> little-endian.
+  - ID (+0), CallName (+112): orden de bytes big-endian <-> little-endian. HairSlot/FaceSlot (+164, +166): rotación reversible de 5 bits para presentar el índice correcto al editor; inversa al exportar.
   - Nombres (+4 japonés, +50 latino, +96 camiseta): UTF-8 idéntico en ambos formatos.
   - El resto de bytes del registro se copia SIN convertir: PS3 usa otra disposición de bits
     (estadísticas, altura, peso...), así que el editor los mostrará mal y NO deben editarse.
     La edad y la nacionalidad tienen además la capa de visualización descrita más abajo.
-Al exportar solo se aplican cambios en nombres y HairSlot/FaceSlot; todo lo demás se restaura del BIN original.
+Al exportar solo se aplican cambios en nombres y HairSlot/FaceSlot (desrotados); todo lo demás se restaura del BIN original.
 
 Capa de visualización (solo lectura, experimental): para que el editor pueda mostrar a los jugadores, el archivo
 temporal presenta la edad (+218) y la nacionalidad (+216) decodificadas:
@@ -149,14 +149,34 @@ def ps3_to_pc_record(rec):
 pc_to_ps3_record = ps3_to_pc_record  # los intercambios de orden de bytes son su propia inversa
 
 
+def rotate_ps3_slot_to_pc(slot):
+    """Reordena los 16 bits del slot PS3 para mostrar el índice correcto en el editor PC.
+
+    PS3: [índice de 11 bits | low5]. Vista PC: [low5 | índice de 11 bits].
+    No altera el valor lógico: solo rota el campo 5 bits a la izquierda.
+    """
+    return ((slot & 0x001F) << 11) | (slot >> 5)
+
+
+def rotate_pc_slot_to_ps3(slot):
+    """Inversa exacta de rotate_ps3_slot_to_pc()."""
+    return ((slot & 0x07FF) << 5) | (slot >> 11)
+
+
 def ps3_to_pc_editor_record(rec):
-    """Registro PS3 -> registro que se entrega al editor: conversión de orden de bytes más la vista de edad y
-    nacionalidad. Es una VISTA: pierde los 3 bits bajos de esos campos, por lo que no es invertible y nunca debe
-    usarse para escribir en el BIN (la exportación parte del registro PS3 original)."""
+    """Registro PS3 -> vista para el editor: orden de bytes, edad/nacionalidad y slots rotados.
+
+    La rotación de HairSlot/FaceSlot es una permutación reversible de los 16 bits.
+    La edad y nacionalidad siguen siendo transformaciones de visualización no invertibles;
+    nunca se exportan. La exportación siempre parte del registro PS3 original.
+    """
     out = bytearray(ps3_to_pc_record(rec))
     out[AGE_OFFSET] = rec[AGE_OFFSET] >> VIEW_SHIFT
     nat = struct.unpack_from(">H", rec, NAT_OFFSET)[0]
     struct.pack_into("<H", out, NAT_OFFSET, nat >> VIEW_SHIFT)
+    for off in (164, 166):
+        slot = struct.unpack_from(">H", rec, off)[0]
+        struct.pack_into("<H", out, off, rotate_ps3_slot_to_pc(slot))
     return bytes(out)
 
 
@@ -273,11 +293,14 @@ def export_to_ps3(ps3, pc_edited, view=True):
             new[4:112] = edit[4:112]
             touched = True
 
-        # HairSlot y FaceSlot se guardan big-endian en PS3. Si uno no cambió,
-        # queda intacto en su orden original; nunca se copia su versión PC cruda.
+        # HairSlot y FaceSlot llegan al editor con los 16 bits rotados.
+        # Al detectar una edición, aplicar la rotación inversa y guardar big-endian.
+        # Si el slot no cambió, el valor PS3 original queda intacto.
         for off in (164, 166):
             if edit[off:off + 2] != base[off:off + 2]:
-                new[off:off + 2] = edit[off:off + 2][::-1]
+                pc_slot = struct.unpack_from("<H", edit, off)[0]
+                ps3_slot = rotate_pc_slot_to_ps3(pc_slot)
+                struct.pack_into(">H", new, off, ps3_slot)
                 touched = True
 
         # Cambios en campos no exportables (incluidas edad +218 y nacionalidad +216..217): se cuentan y se descartan.

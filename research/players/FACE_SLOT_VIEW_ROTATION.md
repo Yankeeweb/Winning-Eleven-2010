@@ -145,3 +145,22 @@ Se profundizó el grupo FaceSlot índice principal 1 (5.741 jugadores), agrupand
 
 Esto proporciona pares/grupos más controlados que comparar jugadores arbitrarios: comparten HairSlot completo y el mismo par de bytes de activación, pero difieren en FaceSlot.low5. Aun así, no son pares diferenciales del mismo jugador ni prueban qué representa el campo; otros datos del registro también pueden variar. El resultado descarta que FaceSlot.low5 quede determinado únicamente por HairSlot exacto más esos dos campos, dentro de esta muestra.
 
+
+
+## Comparación byte a byte de los grupos controlados — 2026-12-18
+
+Se volvió a examinar el conjunto FaceSlot índice principal 1, ahora agrupando por la tupla exacta `(HairSlot completo, Activation +163, ActivationDefault +215)` y comparando registros que tienen distinto `FaceSlot.low5`.
+
+Resultados de la pasada:
+
+- 545 grupos de esa tupla contienen al menos dos valores FaceSlot.low5 distintos.
+- Esos 545 grupos pertenecen a 334 valores HairSlot completos distintos. Esto precisa el conteo anterior: **334 es el número de grupos HairSlot**, mientras que **545 es el número de subgrupos HairSlot + Activation + ActivationDefault**.
+- Se encontraron 1.560 pares de registros con distinto FaceSlot.low5 dentro de esos subgrupos.
+- **Ningún par difiere exclusivamente en los dos bytes de FaceSlot.** En todos los pares hay otras diferencias en el registro.
+- Excluyendo el bloque de identidad/nombres (offsets 0–111) y los dos bytes de FaceSlot (166–167), el par más parecido todavía difiere en 46 offsets adicionales del tramo 112–219. Ese par es VORSBAHN (ID 53607) / RECHARD (ID 53757), HairSlot `0x1AFE`, FaceSlot.low5 3 frente a 1; además difieren en 29 offsets del tramo 0–111.
+
+### Interpretación
+
+La comparación no encontró un par diferencial que permita atribuir el cambio visual o funcional únicamente a FaceSlot.low5. Incluso después de fijar HairSlot, Activation y ActivationDefault, los registros siguen siendo demasiado distintos para inferir causalidad. Los offsets variables aparecen repartidos por el registro, incluidos campos aún opacos; no deben etiquetarse como efectos del slot.
+
+**Conclusión:** la correlación está documentada, pero el significado de FaceSlot.low5 sigue sin resolverse. La siguiente vía válida requiere una fuente con registros equivalentes controlados (por ejemplo, la misma identidad en dos Option Files/ediciones donde solo cambie FaceSlot) o una prueba aislada en el juego. No modificar low5 ni otros flags a partir de esta estadística.
